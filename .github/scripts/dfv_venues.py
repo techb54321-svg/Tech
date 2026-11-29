@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Turn an osmium GeoJSON-sequence export into the Paw Sign app's venue lists.
 
-Usage: dfv_venues.py <export.geojsonseq> <venues.json> <venues-nosign.json>
+Usage: dfv_venues.py <export.geojsonseq> <venues.json> <venues-nosign.json> <venues-parks.json>
 
 venues.json         places in Victoria with dog-access information: food, drink,
                     retail and places to stay that carry a `dog` tag, parks and
                     beaches that carry one, and every dog park.
 venues-nosign.json  named cafes, pubs, bars and restaurants with no `dog` tag,
                     as compact rows [type, id, lat, lon, name, kind].
+venues-parks.json   named parks with no `dog` tag, as rows [type, id, lat, lon, name].
 """
 import json
 import re
@@ -81,11 +82,13 @@ def classify(tags):
                 or tags.get("leisure") in GREEN or tags.get("natural") == "beach"):
             return "info"
         return None
-    return "ask" if tags.get("amenity") in ASK else None
+    if tags.get("amenity") in ASK:
+        return "ask"
+    return "park" if tags.get("leisure") in ("park", "nature_reserve") else None
 
 
-def main(src, dst, dst_ask):
-    info, ask = {}, {}
+def main(src, dst, dst_ask, dst_parks):
+    info, ask, parks = {}, {}, {}
     with open(src, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip().lstrip("\x1e")
@@ -104,14 +107,19 @@ def main(src, dst, dst_ask):
             if kind == "info":
                 info[ref] = {"type": ref[0], "id": ref[1], "lat": lat, "lon": lon,
                              "tags": {k: v for k, v in tags.items() if k in KEEP}}
-            else:
+            elif kind == "ask":
                 ask[ref] = [ref[0][0], ref[1], lat, lon, tags["name"][:60], ASK[tags["amenity"]]]
+            else:
+                parks[ref] = [ref[0][0], ref[1], lat, lon, tags["name"][:60]]
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     elements = [info[k] for k in sorted(info)]
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump({"generated": stamp, "elements": elements}, fh, ensure_ascii=False, separators=(",", ":"))
     with open(dst_ask, "w", encoding="utf-8") as fh:
         json.dump({"generated": stamp, "rows": [ask[k] for k in sorted(ask) if k not in info]}, fh,
+                  ensure_ascii=False, separators=(",", ":"))
+    with open(dst_parks, "w", encoding="utf-8") as fh:
+        json.dump({"generated": stamp, "rows": [parks[k] for k in sorted(parks) if k not in info]}, fh,
                   ensure_ascii=False, separators=(",", ":"))
     groups = {}
     for e in elements:
@@ -127,8 +135,9 @@ def main(src, dst, dst_ask):
         fence[f] = fence.get(f, 0) + 1
     print("Off-lead areas: %d; fencing: %s" % (len(parks), ", ".join("%s %d" % kv for kv in sorted(fence.items()))))
     print("Saved %d venues with no dog info yet" % len(ask))
+    print("Saved %d parks with no dog rules recorded" % len(parks))
     return 0 if elements else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], sys.argv[2], sys.argv[3]))
+    sys.exit(main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]))

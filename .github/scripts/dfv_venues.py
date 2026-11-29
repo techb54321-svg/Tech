@@ -128,12 +128,12 @@ def main(src, dst, dst_ask, dst_parks):
              else "stay" if t.get("tourism") else "food, drink or shop")
         groups[g] = groups.get(g, 0) + 1
     print("Saved %d places with dog info: %s" % (len(elements), ", ".join("%s %d" % kv for kv in sorted(groups.items()))))
-    parks = [e["tags"] for e in elements if e["tags"].get("leisure") == "dog_park" or e["tags"].get("dog") == "unleashed"]
+    offlead = [e["tags"] for e in elements if e["tags"].get("leisure") == "dog_park" or e["tags"].get("dog") == "unleashed"]
     fence = {}
-    for t in parks:
+    for t in offlead:
         f = t.get("fenced") or ("yes" if t.get("barrier") in ("fence", "wall") else "not recorded")
         fence[f] = fence.get(f, 0) + 1
-    print("Off-lead areas: %d; fencing: %s" % (len(parks), ", ".join("%s %d" % kv for kv in sorted(fence.items()))))
+    print("Off-lead areas: %d; fencing: %s" % (len(offlead), ", ".join("%s %d" % kv for kv in sorted(fence.items()))))
     print("Saved %d venues with no dog info yet" % len(ask))
     print("Saved %d parks with no dog rules recorded" % len(parks))
     return 0 if elements else 1

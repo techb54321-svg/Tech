@@ -1227,14 +1227,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
         var web = typeof z.u === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(z.u) ? z.u : '', page = typeof z.src === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(z.src) ? z.src : 'https://data.gov.au/';
         var v = { key: 'council/' + z.id, osm: '', council: String(z.c || ''), name: String(z.n), type: 'park', lat: z.lat, lon: z.lon, status: z.s === 'no' ? 'free' : 'welcome',
           offlead: z.s === 'off' || z.s === 'timed', timed: z.s === 'timed', leash: z.s === 'on', fenced: z.f === 'yes' || z.f === 'no' ? z.f : '', rules: String(z.r || ''), addr: String(z.a || ''), web: web, page: page, year: z.y ? String(z.y) : '',
-          geom: Array.isArray(z.g) ? z.g : null, gk: z.k, fromMap: !!z.m };
+          geom: Array.isArray(z.g) ? z.g : null, gk: z.k, fromMap: !!z.m, typed: !!z.h };
         venues[v.key] = v; councilN++;
         (grid[cell(v.lat, v.lon)] = grid[cell(v.lat, v.lon)] || []).push(v);
       });
       var src = d.sources || [], names = {};
       $('srcs').innerHTML = src.filter(function (s) { if (names[s.council]) return false; names[s.council] = 1; return true; }).map(function (s) { return '<li><a href="' + esc(/^https:\/\//.test(s.page) ? s.page : '#') + '" target="_blank" rel="noopener">' + esc(s.council) + '</a></li>'; }).join('');
       var nc = Object.keys(names).filter(function (n) { return !/committee/i.test(n); }).length;
-      $('srcs-note').textContent = 'Zones come from the ' + nc + ' Victorian councils below (of 79) that publish them as open data or on a public online map, plus one foreshore committee. Everywhere else relies on OpenStreetMap volunteers, so parks there may be missing or show no rules.';
+      $('srcs-note').textContent = 'Zones come from the ' + nc + ' Victorian councils below (of 79) that publish them as open data, on a public online map, or in a written dog order, plus one foreshore committee. Everywhere else relies on OpenStreetMap volunteers, so parks there may be missing or show no rules.';
       dedupe(); window.__paw.council = councilN;
     }).catch(function () {});
   }
@@ -1294,9 +1294,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     if (v.year) h += '<p class="old">This council\'s published data dates from ' + esc(v.year) + '. Rules may have changed, so check the council page.</p>';
     h += '<div class="row2"><a class="cta ghost" href="' + esc(dirUrl(v)) + '" target="_blank" rel="noopener">Directions</a>' +
-      (v.council ? '<a class="cta ghost" href="' + esc(v.web || v.page) + '" target="_blank" rel="noopener nofollow">' + (v.web ? 'Council page' : 'Data source') + '</a>'
+      (v.council ? '<a class="cta ghost" href="' + esc(v.web || v.page) + '" target="_blank" rel="noopener nofollow">' + (v.web || v.typed ? 'Council page' : 'Data source') + '</a>'
         : v.web ? '<a class="cta ghost" href="' + esc(v.web) + '" target="_blank" rel="noopener nofollow">Website</a>' : '<a class="cta ghost" href="https://www.openstreetmap.org/' + esc(v.osm) + '" target="_blank" rel="noopener">Correct this</a>') + '</div>' +
-      (v.council ? '<p class="src">' + (v.fromMap ? 'From the public online map of ' : 'Official open data from ') + esc(v.council) + '. Signs on site take priority.</p>'
+      (v.council ? '<p class="src">' + (v.typed ? 'Entered from the published dog order or guide of ' + esc(v.council) + '. The pin marks the park, not the exact off-lead area.' : (v.fromMap ? 'From the public online map of ' : 'Official open data from ') + esc(v.council) + '.') + ' Signs on site take priority.</p>'
         : '<p class="src">From OpenStreetMap volunteers; may be out of date or incomplete. Check signs on site.</p>');
     sheet.innerHTML = h; sheet.classList.add('up'); sheet.scrollTop = 0;
   }

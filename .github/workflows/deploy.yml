@@ -149,6 +149,8 @@ jobs:
           cp -r dog-friendly-victoria/. site/dog-friendly-victoria/
           if [ -d dfv-data ]; then cp dfv-data/*.json site/dog-friendly-victoria/app/; fi
           if [ -s wish-config.json ]; then cp wish-config.json site/dog-friendly-victoria/app/config.json; fi
+          # One zip of the finished Dog Friendly Victoria site, for uploading to a web host
+          (cd site/dog-friendly-victoria && zip -r -q -X ../dog-friendly-victoria-upload.zip . && cd .. && ls -la dog-friendly-victoria-upload.zip && unzip -l dog-friendly-victoria-upload.zip | tail -n +1 | head -40)
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

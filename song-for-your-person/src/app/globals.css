@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #2b1d3a;
+  --color-ink-soft: #6b5a7d;
+  --color-cream: #fff8ef;
+  --color-berry: #e8457c;
+  --color-berry-dark: #c42f63;
+  --color-tangerine: #ff8a3d;
+  --color-sunny: #ffc93c;
+  --color-mint: #2ec4a6;
+  --color-sky: #4d9de0;
+  --color-grape: #7b5cd6;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Soft confetti-dot background used on every page. */
+.bg-party {
+  background-color: var(--color-cream);
+  background-image:
+    radial-gradient(circle at 12% 8%, #ffd6e4 0 90px, transparent 91px),
+    radial-gradient(circle at 92% 18%, #ffe7b0 0 70px, transparent 71px),
+    radial-gradient(circle at 85% 88%, #c9f2e8 0 110px, transparent 111px),
+    radial-gradient(circle at 5% 70%, #e3dcff 0 60px, transparent 61px);
+  background-attachment: fixed;
+}
+
+.text-rainbow {
+  background: linear-gradient(90deg, var(--color-berry), var(--color-tangerine) 45%, var(--color-grape));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+.animate-bob { animation: bob 1.6s ease-in-out infinite; }
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar { transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bob, .eq-bar { animation: none; }
+}

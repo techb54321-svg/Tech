@@ -1,3 +1,7 @@
+> **Also in this repo:** [`song-for-your-person/`](song-for-your-person/) — a web app that
+> writes and produces a personalised song for someone (Claude lyrics, ElevenLabs music,
+> Stripe payments). See its README to run it.
+
 > **Also in this repo:** [`clip-forge/`](clip-forge/) — a browser app that makes
 > "breakout" social video ads in 3 clicks: your flat picture sits on a 3D
 > phone / TV / picture frame and pops out of the screen. Exports MP4. See its

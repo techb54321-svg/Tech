@@ -203,6 +203,26 @@
   .foot-nav a:hover { background: var(--aqua); color: var(--navy); box-shadow: none; }
   .note { margin-top: 30px; font-size: .86rem; color: #9fb8c3; }
 
+  /* Wish Map */
+  .mapsec { background: var(--navy); color: #fff; overflow: hidden; }
+  .mapsec .wrap { display: grid; grid-template-columns: 1.050fr .95fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .mapsec .kicker { color: var(--aqua); }
+  .mapsec h2 { color: #fff; }
+  .mapsec .sub { color: #b9cfd8; }
+  .map-points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+  .map-points li { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 14px 16px; }
+  .map-points b { display: block; font-size: 1.080rem; }
+  .map-points span { color: #b9cfd8; font-size: .95rem; }
+  .map-points i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; }
+  .map-points i svg { width: 24px; height: 24px; }
+  .mapsec .btn { margin-top: 26px; }
+  .mapsec .btn-go { background: var(--aqua); color: var(--navy); }
+  .mapsec .btn-go:hover { background: #fff; color: var(--navy); }
+  .map-art { position: relative; justify-self: center; width: min(100%, 360px); aspect-ratio: .8; border-radius: 34px; background: #dfe9e6; box-shadow: 0 0 0 10px #021a29, 0 0 0 12px #2b5a72, 0 40px 70px -30px rgba(0,0,0,.7); overflow: hidden; }
+  .map-art svg { width: 100%; height: 100%; display: block; }
+  .map-art .lab { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(255,255,255,.95); color: var(--navy); border-radius: 14px; padding: 10px 12px; font-weight: 700; font-size: .9rem; text-align: center; }
+  @media (max-width: 860px) { .mapsec .wrap { grid-template-columns: 1fr; } .map-art { width: min(100%, 300px); } }
+
   /* Join */
   .join { background: var(--mist); text-align: center; }
   .join .sub { margin: 16px auto 0; }
@@ -265,6 +285,7 @@
       <a href="#principles">Principles</a>
       <a href="#mission">Mission</a>
       <a href="#policy">Our policy</a>
+      <a href="#wishmap">Wish Map</a>
       <a class="pill" href="#join">Join</a>
     </nav>
   </div>
@@ -342,6 +363,24 @@
     </div>
   </section>
 
+  <!-- Wish Map -->
+  <section class="mapsec" id="wishmap">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">The Wish Map</p>
+        <h2>Find dog-friendly places. <span style="color:var(--aqua)">Ask for more.</span></h2>
+        <p class="sub">Our free map shows where your dog is welcome across Victoria today, and lets you tell local venues you'd visit with your dog.</p>
+        <ul class="map-points">
+          <li><i style="background:#2f9d7f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12M7 12c-2.500 0-4-1.800-4-4 0-2.700 2.400-4.500 4.500-4.200C8.300 2 10 1 12 1s3.700 1 4.500 2.800C18.600 3.500 21 5.300 21 8c0 2.200-1.500 4-4 4z"/></svg></i><span><b>Off-lead parks</b>Official council zones, with fencing where it's recorded.</span></li>
+          <li><i style="background:#00706b"><svg viewBox="0 0 64 64" fill="#fff"><use href="#paw"/></svg></i><span><b>Dog-friendly places</b>Caf&eacute;s, pubs, beaches and places to stay that welcome dogs.</span></li>
+          <li><i style="background:#e2583e"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21S3 15.2 3 8.8A4.8 4.8 0 0 1 12 6.3 4.8 4.8 0 0 1 21 8.8C21 15.2 12 21 12 21z"/></svg></i><span><b>Wish for a venue</b>Tap a local caf&eacute; or pub to say you'd bring your dog.</span></li>
+        </ul>
+        <a class="btn btn-go" href="app.html"><svg aria-hidden="true"><use href="#paw" /></svg>Open the Wish Map</a>
+      </div>
+      <a class="map-art reveal" href="app.html" aria-label="Open the Wish Map"><svg viewBox="0 0 300 375" aria-hidden="true"><rect width="300" height="375" fill="#e4ece9"/><g stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M-10 80H310M-10 200H310M-10 310H310M70-10V390M190-10V390"/></g><g stroke="#fff" stroke-width="5" fill="none" opacity=".9"><path d="M130 80V200M-10 140H70M190 250H310M250 200V310"/></g><path d="M84 94h92v92H84z" fill="#2f9d7f" opacity=".28" stroke="#2f9d7f" stroke-width="3"/><path d="M204 214h84v84h-84z" fill="#d18b12" opacity=".25" stroke="#d18b12" stroke-width="3"/><path d="M10 214h48v84H10z" fill="#e2583e" opacity=".18" stroke="#e2583e" stroke-width="3"/><g transform="translate(110 100)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#2f9d7f" stroke="#fff" stroke-width="2.500"/><use href="#paw" x="10" y="8" width="20" height="20" fill="#fff"/></g><g transform="translate(226 220)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#d18b12" stroke="#fff" stroke-width="2.500"/><use href="#paw" x="10" y="8" width="20" height="20" fill="#fff"/></g><g transform="translate(150 250)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#00706b" stroke="#fff" stroke-width="2.500"/><use href="#paw" x="10" y="8" width="20" height="20" fill="#fff"/></g><g transform="translate(14 230)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#e2583e" stroke="#fff" stroke-width="2.500"/><use href="#paw" x="10" y="8" width="20" height="20" fill="#fff"/></g><g transform="translate(220 96)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#00706b" stroke="#fff" stroke-width="2.500"/><use href="#paw" x="10" y="8" width="20" height="20" fill="#fff"/></g><g transform="translate(36 30)"><path d="M20 46C8 32 3 26 3 18a17 17 0 0 1 34 0c0 8-5 14-17 28z" fill="#fff" stroke="#9fb3bd" stroke-width="2.500"/><path d="M20 30s-8-5-8-10a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 5-8 10-8 10z" fill="#e2583e"/></g></svg><span class="lab">Tap to open the map</span></a>
+    </div>
+  </section>
+
   <!-- Join -->
   <section class="join" id="join">
     <div class="wrap">
@@ -356,7 +395,7 @@
         <p class="status" role="status" aria-live="polite"></p>
         <button class="btn btn-go" type="submit">Join Dog Friendly Victoria</button>
       </form>
-      <p class="privacy">We collect your first name and email only to send you updates about Dog Friendly Victoria and our campaign. We won't sell or share them. Every email has an unsubscribe link. Our mailing list is run by Mailchimp. <a href="join/">Share the sign-up page</a></p>
+      <p class="privacy">We collect your first name and email only to send you updates about Dog Friendly Victoria and our campaign. We won't sell or share them. Every email has an unsubscribe link. Our mailing list is run by Mailchimp. <a href="join.html">Share the sign-up page</a></p>
     </div>
   </section>
 
@@ -380,7 +419,8 @@
       <a href="#objectives">Objectives</a>
       <a href="#principles">Principles</a>
       <a href="#mission">Mission</a>
-      <a href="join/">Join</a>
+      <a href="app.html">Wish Map</a>
+      <a href="join.html">Join</a>
       <a href="#top">Back to top ↑</a>
     </nav>
     <p class="note">Dog Friendly Victoria is an independent, single-issue organisation.</p>
@@ -543,6 +583,6 @@
   }
 })();
 </script>
-<script src="join/signup.js?v=2"></script>
+<script src="signup.js?v=3"></script>
 </body>
 </html>

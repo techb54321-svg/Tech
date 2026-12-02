@@ -6,7 +6,7 @@
  * https://xxxx.us21.list-manage.com/subscribe/post?u=abc123&id=def456&f_id=00a1b2
  * It is not secret: every Mailchimp embedded form shows it publicly.
  */
-var DFV_MAILCHIMP_URL = '';
+var DFV_MAILCHIMP_URL = 'https://dogfriendlyvictoria.us14.list-manage.com/subscribe/post?u=0e85880fcae11aa48f0db3dde&amp;id=b170f185a7&amp;f_id=0023a0e1f0';
 
 (function () {
   'use strict';

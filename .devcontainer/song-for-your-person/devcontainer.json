@@ -5,6 +5,8 @@
   "name": "Song for Your Person",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
   "postCreateCommand": "cd song-for-your-person && npm install && (test -f .env.local || cp .env.example .env.local)",
+  // Each time the codespace starts, fetch the latest version of the app.
+  "postStartCommand": "git pull --ff-only || true; cd song-for-your-person && npm install",
   "postAttachCommand": "cd song-for-your-person && npm run dev",
   "forwardPorts": [3000],
   "portsAttributes": {

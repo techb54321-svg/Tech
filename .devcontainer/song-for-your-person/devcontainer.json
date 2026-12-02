@@ -1,0 +1,13 @@
+{
+  // GitHub Codespaces setup for "Song for Your Person".
+  // Opens a cloud computer with Node.js 22, installs the app and starts it
+  // in fake test mode. The app opens in a new browser tab on port 3000.
+  "name": "Song for Your Person",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "cd song-for-your-person && npm install && (test -f .env.local || cp .env.example .env.local)",
+  "postAttachCommand": "cd song-for-your-person && npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Song for Your Person", "onAutoForward": "openBrowser" }
+  }
+}

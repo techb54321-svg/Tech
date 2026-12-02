@@ -15,6 +15,16 @@ fake responses, so you can click through the whole flow for free.
 
 ---
 
+## ▶️ Try it in your browser (no install)
+
+1. Open this link while signed in to GitHub:
+   https://codespaces.new/techb54321-svg/Tech?ref=claude/lucid-cray-q2j0pc&devcontainer_path=.devcontainer/song-for-your-person/devcontainer.json
+2. Click **Create codespace** and wait 2–3 minutes while it sets up.
+3. The app starts on its own and opens in a new tab. If it doesn't, open the **Ports** tab
+   at the bottom and click the globe icon next to port 3000.
+4. When you're done, stop the codespace at https://github.com/codespaces so it doesn't use
+   up your free monthly hours.
+
 ## ✅ Checklist: run it on your computer
 
 1. **Install Node.js 22 or newer** from https://nodejs.org (pick the "LTS" version).

@@ -16,12 +16,13 @@ export function getStripe() {
 
 /** Creates a checkout and returns the address to send the customer to. */
 export async function createCheckout(order: Order, origin: string): Promise<string> {
-  const base = config.siteUrl ?? origin;
   const s = getStripe();
   if (!s) {
     assertFakeAllowed("Payments (STRIPE_SECRET_KEY)");
-    return `${base}/fake-checkout/${order.id}`;
+    return `/fake-checkout/${order.id}`; // a page on this same site
   }
+  // Stripe needs full addresses to send the customer back to.
+  const base = config.siteUrl ?? origin;
 
   const session = await s.checkout.sessions.create({
     mode: "payment",

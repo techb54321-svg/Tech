@@ -203,6 +203,28 @@
   .foot-nav a:hover { background: var(--aqua); color: var(--navy); box-shadow: none; }
   .note { margin-top: 30px; font-size: .86rem; color: #9fb8c3; }
 
+  /* Join */
+  .join { background: var(--mist); text-align: center; }
+  .join .sub { margin: 16px auto 0; }
+  .join form { max-width: 520px; margin: 30px auto 0; background: #fff; border-radius: 26px; padding: clamp(18px, 4vw, 30px); box-shadow: 0 30px 60px -40px rgba(0,39,61,.65); display: grid; gap: 16px; text-align: left; }
+  .join label.f { display: grid; gap: 6px; font-weight: 700; font-size: .95rem; }
+  .join input[type="text"], .join input[type="email"] { width: 100%; border: 2px solid #cfe3e0; border-radius: 14px; padding: 13px 15px; background: var(--ice); font: inherit; font-weight: 500; color: inherit; }
+  .join input[type="text"]:focus, .join input[type="email"]:focus { outline: none; border-color: var(--teal); background: #fff; }
+  .join .consent { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: .95rem; cursor: pointer; }
+  .join .consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--teal); }
+  .join .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .join .btn { justify-content: center; }
+  .join .btn:disabled { opacity: .6; cursor: default; transform: none; }
+  .join .status { margin: 0; border-radius: 14px; padding: 12px 14px; font-weight: 600; display: none; }
+  .join .status.show { display: block; }
+  .join .status.ok { background: var(--mist); color: var(--teal); }
+  .join .status.bad { background: #fdeeea; color: #a8361f; }
+  .join .done { text-align: center; padding: 10px 0; }
+  .join .done .hand { font-family: var(--hand); font-weight: 700; font-size: 2.2rem; color: var(--teal); line-height: 1.05; }
+  .join .done p { margin: 8px 0 0; color: var(--soft); }
+  .join .privacy { max-width: 520px; margin: 16px auto 0; font-size: .84rem; color: var(--soft); }
+  .join .privacy a { color: var(--teal); }
+
   .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s cubic-bezier(.2,.9,.2,1); transition-delay: var(--d, 0s); }
   .js .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
@@ -242,7 +264,8 @@
       <a href="#objectives">Objectives</a>
       <a href="#principles">Principles</a>
       <a href="#mission">Mission</a>
-      <a class="pill" href="#policy">Our policy</a>
+      <a href="#policy">Our policy</a>
+      <a class="pill" href="#join">Join</a>
     </nav>
   </div>
 </header>
@@ -262,7 +285,7 @@
       <p class="hero-sub hand">…not by exception.</p>
       <div class="actions">
         <a class="btn btn-go" href="#policy"><svg aria-hidden="true"><use href="#paw" /></svg>See how it works</a>
-        <a class="btn btn-line" href="#mission">Our mission</a>
+        <a class="btn btn-line" href="#join">Join us</a>
       </div>
     </div>
   </div>
@@ -319,6 +342,24 @@
     </div>
   </section>
 
+  <!-- Join -->
+  <section class="join" id="join">
+    <div class="wrap">
+      <p class="kicker">Join the movement</p>
+      <h2>Help open <span class="teal">more doors.</span></h2>
+      <p class="sub">Add your name to support a more dog-friendly Victoria. We'll keep you posted on our campaign and ways to help.</p>
+      <form data-dfv-join method="post" target="_blank" novalidate>
+        <label class="f">First name<input type="text" name="FNAME" autocomplete="given-name" maxlength="60" required /></label>
+        <label class="f">Email<input type="email" name="EMAIL" autocomplete="email" maxlength="254" required /></label>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>Yes, send me emails from Dog Friendly Victoria. I can unsubscribe at any time.</span></label>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <p class="status" role="status" aria-live="polite"></p>
+        <button class="btn btn-go" type="submit">Join Dog Friendly Victoria</button>
+      </form>
+      <p class="privacy">We collect your first name and email only to send you updates about Dog Friendly Victoria and our campaign. We won't sell or share them. Every email has an unsubscribe link. Our mailing list is run by Mailchimp. <a href="join/">Share the sign-up page</a></p>
+    </div>
+  </section>
+
   <!-- Mission -->
   <section class="mission" id="mission">
     <div class="wrap">
@@ -339,6 +380,7 @@
       <a href="#objectives">Objectives</a>
       <a href="#principles">Principles</a>
       <a href="#mission">Mission</a>
+      <a href="join/">Join</a>
       <a href="#top">Back to top ↑</a>
     </nav>
     <p class="note">Dog Friendly Victoria is an independent, single-issue organisation.</p>
@@ -501,5 +543,6 @@
   }
 })();
 </script>
+<script src="join/signup.js"></script>
 </body>
 </html>

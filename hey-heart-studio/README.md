@@ -1,24 +1,66 @@
 # Hey Body Studio (demo)
 
-A clickable demo for pitching to paediatricians and investors. A consult becomes a
-personalised, clinician-approved explainer video for the child, in the style of the
-*Hey Heart, Why Do You Beat?* book, plus a plain-English summary for parents.
+A clickable demo for pitching to paediatricians and investors. A clinician chooses approved
+scenes from a library, like picking ingredients for a recipe, and Hey Body turns them into a
+personalised explainer video for the child, in the style of the *Hey Heart, Why Do You Beat?*
+book, plus a plain-English summary for the parent. Made for children aged 3 to 10: the video
+speaks to the child, the summary speaks to the parent.
 
-**Everything is simulated in the browser.** There is no real recording, no AI model call,
-and no patient data is stored or sent.
+Hey Body does not record, listen to or read the consult, and no AI chooses the scenes. It only
+adds the child's name, the doctor's name, the age version and the language.
+
+**Everything runs in the browser.** No patient data is stored or sent. The only thing kept is
+saved recipes (see below), which hold no details about any child.
 
 ## The flow
 
-1. **Consult** (`#consult`): replays a sample consult (a 5-year-old with an innocent heart
-   murmur) as a live transcript. Hey Body picks out the diagnosis, the key messages, the
-   family's questions, the plan and the safety-net advice. Or paste consult notes instead.
-2. **Review** (`#review`): the storyboard. Every scene comes from a clinician-approved
-   library. The clinician switches scenes on or off, edits the wording, edits the parent
-   summary, and signs off.
-3. **Family video** (`#family`): the personalised video (book art with slow camera moves,
-   narration through the browser's text-to-speech, word-highlighted captions, heartbeat and
-   "whoosh" sound effects), with the parent summary underneath.
-4. **Scene library** (`#library`): the approved / in-production topics.
+1. **Choose** (`#choose`; old `#consult` links open this step):
+   - the child's name, age, parent, clinician, video buddy and language
+   - a topic: only approved topics can be picked; the others stay visible, greyed, with their status
+   - the scenes for that topic: core scenes are ticked and locked under "Always included"; every
+     other scene is a tick box, with a thumbnail, a one-line description and its length
+   - "Questions families often ask": the parent Q&A to include in the summary
+   - a running total (for example "12 scenes · about 2.5 min"), then **Build the video**.
+
+   The starting ticks give the standard film: 12 scenes, in the same order and with the same
+   recorded voices as before this change. "Start from a recipe" sits at the top of the step.
+2. **Review** (`#review`): the storyboard. The scene switches share one state with step 1. The
+   clinician can edit the wording (an edited scene is tagged "Edited · not the signed-off
+   wording" and edits are counted in the audit line), edit the parent summary, and sign off.
+3. **Family video** (`#family`): the personalised video, with the parent summary underneath.
+4. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
+
+## Rules that keep a mix safe
+
+- **Core scenes** cannot be unticked.
+- **Linked scenes.** A scene can list scenes it needs (`NEEDS` in `index.html`). Ticking it
+  ticks those too and says why; a needed scene is locked while a scene that needs it is ticked.
+  Current links:
+  - Recap card (`outro`) needs "Lots of children have a whoosh" (`common`): the recap says
+    "innocent murmur", which `common` explains.
+  - Fever (`fever`) needs `common`: the ages 8–10 wording says "normal for an innocent murmur".
+  - Keep playing (`play`) needs `common`: it starts "So keep running…", following on from the
+    lots-of-children reassurance.
+- If neither the growing-up nor the keep-playing scene is ticked, step 1 warns that quiz
+  question 3 ("Can you still run and play?") has nothing explaining it.
+- **"Get help if"** in the parent summary is always sent and cannot be emptied.
+- **The fever sentence** in the English parent summary follows the fever scene's tick. The
+  translated summaries have it built into one paragraph, so it is always there in other languages.
+- Scenes hidden for an age band (the toy-train scene for ages 3–4) stay hidden.
+
+## Saved recipes
+
+"Save as recipe" stores a name, the topic, the ticked scenes and the ticked questions, in
+`localStorage` (`heybody.recipes.v1`). It never stores anything about a child, and refuses a
+recipe name containing the child's name. If the browser blocks storage, recipes last for the
+session and the page says so. One recipe is built in: "Innocent murmur · standard".
+
+## Sign-off details
+
+Each topic shows a version, who approved it, when, and when it is due for review, on its card
+(step 1 and the library) and in the Review audit line. **The current values are samples**
+("Sample reviewer", "Sample date") and are marked as such on screen. Replace them in `TOPICS`
+in `index.html` with the real ones.
 
 ## Running it
 
@@ -34,11 +76,15 @@ wrapper; browsers still render it fine opened directly.
 ## Files
 
 - `index.html`: the whole app (HTML, CSS, JS).
-- `scenes/`: pages taken from the *Hey Heart* book proof (© 2026 Dr Sarah Hanieh).
-  Each scene is shown as a 16:9 crop that leaves out most of the book's printed text, so
-  the narration can use the child's own name.
+- `scenes/`: animated clips, stills and posters for each scene.
+- `voice/`: the narrator's recorded lines. `music/`, `sfx/`, `avatars/`: music, sound effects
+  (switched off) and video buddies.
+- `tools/`: scripts used to make and edit the clips.
+- `stories/`: scripts and recording lists.
 
 ## Medical content
 
-The scene scripts and parent summary in `index.html` (`SCENES`, `T`, `defaultSummary`)
-are draft wording for the demo and need clinical review before any real use.
+The scene scripts, age versions, translations, quiz and parent summary in `index.html`
+(`SCENES`, `AGE`, `TR`, `QZ`, `UI`, `SUM`, `defaultSummary`, `QA`) are draft wording for the
+demo and need clinical review before any real use. The scene descriptions in `DESC` are
+labels for the clinician only and are never narrated.

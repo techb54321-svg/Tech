@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
-/* Layout: clinic workspace (consult → review → family) in book colours; the video player is always a dark "screening room". */
+/* Layout: clinic workspace (choose → review → family) in book colours; the video player is always a dark "screening room". */
 :root{
   --bg:#F2F6F5; --surface:#FFFFFF; --sunk:#E8EFEE; --line:#D3DFDD;
   --ink:#1D2E3F; --muted:#5A6B74;
@@ -87,47 +87,49 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .pill.red{background:var(--danger-soft);color:var(--danger)}
 .pill.mute{background:var(--sunk);color:var(--muted)}
 
-/* consult */
-.consult-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+/* step 1: choose */
+.choose-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
 .patient{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--yellow-soft);font-size:14px}
-.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--red)}
-.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:99px}
-.tabs button{border:0;background:none;padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
-.rec-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.rec{width:64px;height:64px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 18%,transparent)}
-.rec[disabled]{opacity:.45;cursor:not-allowed}
-.rec svg{width:26px;height:26px}
-.rec.on{animation:pulse 1.2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 13px color-mix(in srgb,var(--red) 8%,transparent)}}
-.wave{display:flex;gap:3px;align-items:center;height:30px}
-.wave b{width:4px;border-radius:3px;background:var(--teal);height:6px;transition:height .12s}
-.rec-meta{font-size:14px;color:var(--muted)}
-.rec-meta strong{color:var(--ink);display:block;font-size:15px}
-.transcript{margin-top:16px;height:400px;overflow:auto;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.line{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;animation:rise .35s ease-out both}
-.line .who{font-size:12px;font-weight:800;color:var(--muted);padding-top:2px}
-.line.doc .who{color:var(--teal)}
-.line.kid .who{color:var(--red)}
-.line p{margin:0}
-.line mark{background:var(--yellow-soft);color:inherit;border-radius:4px;padding:0 2px}
-.empty{margin:auto;text-align:center;color:var(--muted);max-width:36ch;font-size:14px}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}}
-textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;resize:vertical;margin-top:14px}
-.ai-group{padding:12px 0;border-top:1px dashed var(--line)}
-.ai-group:first-child{border-top:0;padding-top:0}
-.ai-group h3{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;gap:8px;align-items:center}
-.ai-item{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 0;animation:rise .35s ease-out both}
-.ai-item .k{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--teal)}
-.ai-item small{display:block;color:var(--muted);font-size:12.5px}
-.g-dx .k{background:var(--red)} .g-safety .k{background:var(--warn)} .g-q .k{background:var(--yellow)}
-.ai-none{font-size:13px;color:var(--muted)}
-.build-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.recipe-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px}
+.recipe-bar .lab{font-weight:800;font-size:14px}
+.recipe-bar select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:700;color:var(--ink);min-width:0;flex:1 1 220px;max-width:420px}
+.recipe-note{font-size:12.5px;color:var(--muted);flex-basis:100%}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tcard{position:relative;display:grid;gap:5px;align-content:start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.tcard input{position:absolute;opacity:0;pointer-events:none}
+.tcard b{font-family:var(--display);font-weight:600;font-size:16px}
+.tcard.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 16%,transparent)}
+.tcard:has(input:focus-visible){outline:3px solid var(--yellow);outline-offset:2px}
+.tcard.locked{cursor:not-allowed;background:var(--sunk);opacity:.6}
+.meta{font-size:12.5px;color:var(--muted)}
+.meta .smp{font-style:italic}
+.pick-h{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 2px}
+.pick-h + .pick{border-top:0}
+.pick{display:grid;grid-template-columns:22px 112px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px dashed var(--line);cursor:pointer}
+.pick input{width:20px;height:20px;margin:0;accent-color:var(--red);cursor:pointer}
+.pick input:disabled{cursor:not-allowed;accent-color:var(--muted)}
+.pick.locked{cursor:default}
+.pick .thumb{width:112px}
+.pick .lbl{min-width:0;font-size:14.5px;font-weight:700}
+.pick .lbl small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.pick .len{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick.gone{opacity:.5}
+.pick.gone .thumb{filter:grayscale(1)}
+.warn-note{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:13.5px}
+.qpick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line);cursor:pointer;font-size:14.5px}
+.qpick:first-child{border-top:0}
+.qpick input{width:18px;height:18px;margin-top:3px;accent-color:var(--red);flex:none}
+.qpick small{display:block;color:var(--muted);font-size:12.5px}
+.total{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 8px}
+.order{margin:0 0 14px;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.order li::marker{color:var(--muted);font-weight:700}
+.sends{font-size:13px;color:var(--muted);margin:0 0 14px;display:grid;gap:3px}
+.sends b{color:var(--ink)}
+.save-row{display:flex;gap:8px;margin:2px 0 6px}
+.save-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:600;color:var(--ink)}
 .notice{font-size:13px;color:var(--muted)}
-.build-hint{margin:10px 2px 0;font-size:14px;line-height:1.45;color:var(--muted);text-align:center}
-.build-hint button{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.match-msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:14px;background:var(--sunk)}
+.tag-edit{background:var(--danger-soft);color:var(--danger)}
 
 /* processing overlay */
 .overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
@@ -206,7 +208,7 @@ textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-r
 .pers .lab,.f-lab{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.03em}
 .pers select,.lang-sel{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:700;color:var(--ink)}
 .pers .hint{font-size:12.5px;color:var(--muted)}
-.consult-extra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:14px}
+.who-extra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:14px}
 .fam-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fam-who{display:flex;gap:14px;align-items:center}
 .fam-who img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 22%;background:var(--sunk);border:3px solid var(--yellow)}
@@ -310,7 +312,7 @@ textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-r
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 
 @media (max-width:900px){
-  .consult-grid,.review-grid{grid-template-columns:minmax(0,1fr)}
+  .choose-grid,.review-grid{grid-template-columns:minmax(0,1fr)}
   .side{position:static}
   .grown,.principles{grid-template-columns:minmax(0,1fr)}
   .span2{grid-column:auto}
@@ -321,12 +323,14 @@ textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-r
   .scene .thumb{grid-column:1/-1}
   nav.steps{margin-left:0;width:100%}
   nav.steps a{padding:6px 9px;font-size:13px}
-  .transcript{height:340px}
-  .line{grid-template-columns:minmax(0,1fr);gap:0}
+  .pick{grid-template-columns:22px 84px minmax(0,1fr)}
+  .pick .thumb{width:84px}
+  .pick .len{grid-column:3}
+  .save-row{flex-wrap:wrap}
   .book{grid-template-columns:80px minmax(0,1fr)}
   .card-title{grid-template-columns:1.3fr .7fr}
   .card-title .sub{display:none}
-  .consult-extra{grid-template-columns:minmax(0,1fr)}
+  .who-extra{grid-template-columns:minmax(0,1fr)}
   .segs{order:-1;flex-basis:100%;padding:4px 2px 8px}
   .scene-count{margin-left:auto}
 }
@@ -335,84 +339,89 @@ textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-r
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#consult" aria-label="Hey Body Studio home"><span class="dot" aria-hidden="true"></span><b>Hey Body</b><span>Studio</span></a>
+    <a class="brand" href="#choose" aria-label="Hey Body Studio home"><span class="dot" aria-hidden="true"></span><b>Hey Body</b><span>Studio</span></a>
     <nav class="steps" aria-label="Steps">
-      <a href="#consult" data-nav="consult"><i>1</i>Consult</a>
+      <a href="#choose" data-nav="choose"><i>1</i>Choose</a>
       <a href="#review" data-nav="review"><i>2</i>Review</a>
       <a href="#family" data-nav="family"><i>3</i>Family video</a>
       <a href="#library" data-nav="library"><i>◎</i>Scene library</a>
     </nav>
-    <span class="demo-badge" title="Everything runs in this page. The AI steps are simulated and no patient data is stored or sent.">Demo · simulated AI</span>
+    <span class="demo-badge" title="Everything runs in this page. No patient data is stored or sent.">Demo · no patient data is stored or sent</span>
   </div>
 </header>
 
 <main class="wrap">
 
-<!-- ============ 1. CONSULT ============ -->
-<section class="view" data-view="consult">
+<!-- ============ 1. CHOOSE ============ -->
+<section class="view" data-view="choose">
   <div class="page-head">
     <div>
-      <div class="eyebrow">Step 1 · In the room</div>
-      <h1>Listen to the consult</h1>
-      <p class="lede">Hey Body listens while you talk to the family, picks out the diagnosis and the key messages, and matches them to scenes you've already approved. Try the sample: a 5-year-old referred by their GP for a heart murmur.</p>
+      <div class="eyebrow">Step 1 · Choose</div>
+      <h1>Choose from the library</h1>
+      <p class="lede">Pick a topic you've approved, then tick the scenes this family needs, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. The video speaks to the child; the summary speaks to the parent.</p>
     </div>
   </div>
 
-  <div class="consult-grid">
-    <div class="panel">
-      <div class="panel-b">
-        <div class="patient">
-          <label class="f">Child's first name<input id="f-name" value="Mia" autocomplete="off" maxlength="20"></label>
-          <label class="f">Age<select id="f-age"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
-          <label class="f">Parent / carer<input id="f-parent" value="Priya" autocomplete="off" maxlength="20"></label>
-          <label class="f">Clinician<input id="f-doc" value="Dr Sarah" autocomplete="off" maxlength="24"></label>
-        </div>
-        <div class="consult-extra">
-          <div class="row"><div class="f-lab" style="margin-bottom:6px">Video buddy: pick one that looks like the child</div><div class="avatars" data-avatars></div></div>
-          <label class="f">Family's language<select id="f-lang" data-lang></select></label>
-        </div>
-        <label class="consent"><input type="checkbox" id="f-consent" checked><span><b>Family has agreed to recording.</b> Audio is transcribed and then deleted. Only the approved video and summary are kept.</span></label>
-      </div>
-      <div class="panel-h" style="border-top:1px solid var(--line)">
-        <div class="tabs" role="tablist" aria-label="Input mode">
-          <button role="tab" id="tab-listen" aria-selected="true">Listen to consult</button>
-          <button role="tab" id="tab-notes" aria-selected="false">Paste notes</button>
-        </div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:8px">Speed
-          <select id="f-speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
-      </div>
-      <div class="panel-b" id="mode-listen">
-        <div class="rec-row">
-          <button class="rec" id="rec" aria-label="Start listening"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
-          <div class="wave" id="wave" aria-hidden="true"></div>
-          <div class="rec-meta" id="rec-meta"><strong>Ready to listen</strong>Press the button to replay the sample consult.</div>
-        </div>
-        <div class="transcript" id="transcript" aria-live="polite">
-          <p class="empty" id="t-empty">The live transcript appears here. Phrases the AI uses are highlighted so you can see why each scene was chosen.</p>
+  <div class="panel recipe-bar">
+    <label class="lab" for="recipe-sel">Start from a recipe</label>
+    <select id="recipe-sel"></select>
+    <button class="btn btn-ghost" id="recipe-use" type="button">Use recipe</button>
+    <button class="btn btn-ghost" id="recipe-del" type="button" hidden>Delete</button>
+    <span class="recipe-note" id="recipe-note"></span>
+  </div>
+
+  <div class="choose-grid">
+    <div class="stack">
+      <div class="panel">
+        <div class="panel-h"><h2>For this family</h2></div>
+        <div class="panel-b">
+          <div class="patient">
+            <label class="f">Child's first name<input id="f-name" value="Mia" autocomplete="off" maxlength="20"></label>
+            <label class="f">Age<select id="f-age"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+            <label class="f">Parent / carer<input id="f-parent" value="Priya" autocomplete="off" maxlength="20"></label>
+            <label class="f">Clinician<input id="f-doc" value="Dr Sarah" autocomplete="off" maxlength="24"></label>
+          </div>
+          <div class="who-extra">
+            <div class="row"><div class="f-lab" style="margin-bottom:6px">Video buddy: pick one that looks like the child</div><div class="avatars" data-avatars></div></div>
+            <label class="f">Family's language<select id="f-lang" data-lang></select></label>
+          </div>
         </div>
       </div>
-      <div class="panel-b" id="mode-notes" hidden>
-        <p class="notice" style="margin:0">Prefer not to record? Paste or type your consult notes. Try words like <em>innocent murmur</em>, <em>asthma</em> or <em>constipation</em>.</p>
-        <textarea class="notes" id="notes" aria-label="Consult notes">Innocent systolic murmur, heard at the left sternal edge. Structurally normal heart on examination. Reassured parents: very common, harmless. No activity restrictions. May be louder with fever. No echo needed. Safety-net advice given (syncope, exertional chest pain, breathlessness, cyanosis).</textarea>
-        <div class="build-bar"><span class="notice">The AI only matches notes to approved topics. It never writes new medical content.</span><button class="btn btn-ghost" id="analyse">Analyse notes</button></div>
-        <div id="match-msg"></div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>Topic</h2><span class="notice">Only approved topics can be chosen</span></div>
+        <div class="panel-b"><div class="topics" id="topics" role="radiogroup" aria-label="Topic"></div><div class="meta" id="topic-meta" style="margin-top:10px"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>Scenes</h2><span class="notice" id="scene-sub"></span></div>
+        <div class="panel-b" id="picks"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><h2>Questions families often ask</h2><span class="notice">Answered in the parent summary</span></div>
+        <div class="panel-b" id="qpicks"></div>
       </div>
     </div>
 
-    <div class="panel" aria-label="AI notes">
-      <div class="panel-h"><h2>What Hey Body heard</h2><span class="pill mute" id="ai-status">Waiting</span></div>
-      <div class="panel-b" id="ai">
-        <div class="ai-group g-dx"><h3>Diagnosis</h3><div class="ai-none" data-empty>Not detected yet</div></div>
-        <div class="ai-group g-msg"><h3>Messages for the child</h3><div class="ai-none" data-empty>Each one switches on a scene</div></div>
-        <div class="ai-group g-q"><h3>Questions the family asked</h3><div class="ai-none" data-empty>Answered in the video or summary</div></div>
-        <div class="ai-group g-plan"><h3>Plan</h3><div class="ai-none" data-empty>Goes in the parent summary</div></div>
-        <div class="ai-group g-safety"><h3>When to get help</h3><div class="ai-none" data-empty>Parent summary only</div></div>
+    <aside class="side">
+      <div class="panel">
+        <div class="panel-h"><h2 id="film-title">Mia's video</h2></div>
+        <div class="panel-b">
+          <p class="total" id="film-total"></p>
+          <ol class="order" id="film-order"></ol>
+          <div class="sends" id="film-sends"></div>
+          <button class="btn btn-primary btn-lg" id="build" style="width:100%">Build Mia's video</button>
+        </div>
       </div>
-      <div class="panel-b" style="border-top:1px solid var(--line)">
-        <button class="btn btn-primary btn-lg" id="build" style="width:100%" disabled>Build Mia's video</button>
-        <p class="build-hint" id="build-hint">This switches on once there's a consult to work from: press the microphone above, or paste notes and press <b>Analyse notes</b>. <button id="go-rec">Play the sample consult</button></p>
+      <div class="panel">
+        <div class="panel-h"><h2>Save as recipe</h2></div>
+        <div class="panel-b">
+          <div class="save-row"><input id="recipe-name" maxlength="60" placeholder="e.g. Murmur · sporty 8-year-old" aria-label="Recipe name"><button class="btn btn-ghost" id="recipe-save" type="button">Save</button></div>
+          <p class="notice" style="margin:0">Saves the topic, the ticked scenes and the ticked questions. Nothing about the child is saved, so don't put a child's name in the recipe name.</p>
+        </div>
       </div>
-    </div>
+    </aside>
   </div>
 </section>
 
@@ -500,12 +509,12 @@ textarea.notes{width:100%;min-height:260px;border:1px solid var(--line);border-r
     <div>
       <div class="eyebrow">The scene library</div>
       <h1>Every scene is written and signed off by a paediatrician</h1>
-      <p class="lede">The AI's job is narrow: match what was said in the room to scenes that already exist, then personalise the name and the plan. That keeps every video accurate, on-brand and ready in seconds.</p>
+      <p class="lede">You choose approved scenes for each family, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. That keeps every video accurate, on-brand and ready in seconds.</p>
     </div>
   </div>
   <div class="principles">
-    <div class="panel"><div class="panel-b"><b>Approved, not generated</b><p>Medical content is written once, checked by clinicians and version-controlled. The AI never invents an explanation.</p></div></div>
-    <div class="panel"><div class="panel-b"><b>Personal where it helps</b><p>The child's name, what the doctor actually said, the questions they asked, and the family's own plan.</p></div></div>
+    <div class="panel"><div class="panel-b"><b>Approved, not generated</b><p>Medical content is written once, checked by clinicians and version-controlled. Hey Body never writes an explanation of its own.</p></div></div>
+    <div class="panel"><div class="panel-b"><b>Personal where it helps</b><p>The child's name, the doctor's name, the age version and the family's language, plus the scenes and questions you choose.</p></div></div>
     <div class="panel"><div class="panel-b"><b>Clinician in the loop</b><p>One-tap sign-off before anything is sent. Every edit is logged against the library version.</p></div></div>
   </div>
   <div class="lib-grid" id="lib"></div>
@@ -530,8 +539,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 /* ---------- state ---------- */
 const S = {
   name: 'Mia', age: 5, parent: 'Priya', doc: 'Dr Sarah',
-  detected: new Set(['whoosh','common','fever','play','grow']), // sample defaults so review/family work on direct load
-  edits: {}, include: {}, summary: null, approved: false,
+  topic: 'heart-murmur',
+  picked: new Set(['common','grow']),   // optional scenes ticked; core scenes are always in. Starts as today's standard film.
+  questions: new Set([0, 1, 2]),        // family questions ticked (index into QA)
+  edits: {}, summary: null, sumEdited: new Set(), approved: false,
   lang: 'en', avatar: 'hazel',
 };
 const fill = t => t.replace(/\{name\}/g, S.name).replace(/\{parent\}/g, S.parent).replace(/\{doctor\}/g, S.doc);
@@ -545,26 +556,45 @@ const SCENES = [
   {id:'squeeze', clip:'v50-fist', clen:10, core:true, fx:[{f:'squish', at:3.3, v:.9}], task:'fist', voice:'n-squeeze', vdur:8.22, words:[0.12,0.52,0.64,0.76,1.08,1.32,1.64,1.72,2.58,2.68,2.8,3.59,3.92,4.6,5.6,5.72,6.04,6.68,7.04,7.24], text:"And do you know how big I am? Make a fist... that's me! Squeeze... and let go! That's me pumping!"},
   {id:'loop', clip:'v56-train', clen:11.96, rate:1, core:true, fx:[{f:'train', at:.2, v:.75}], voice:'n-loop', vdur:10.27, words:[0.08,0.24,0.56,0.88,1.12,1.44,1.92,2.24,2.56,2.96,3.84,4.32,4.88,5.2,5.36,5.76,6.4,6.8,7.04,7.44,7.6,7.76,8.24,8.4,8.56,9.2,9.36,9.6,9.76], text:"I work hard for you every day and every night! Every squeeze sends my blood zooming all round you, to your head, to your toes, and back to me!"},
   {id:'doors', clip:'v58-doors', clen:17.08, rate:1, core:true, clue:2, fx:[{f:'clack', at:5.16, v:1}, {f:'clack', at:5.84, v:.9}, {f:'clack', at:10.04, v:.8}, {f:'clack', at:14.65, v:.7}, {f:'clack', at:15.25, v:.7}], task:'say', voice:'n-doors', vdur:12.04, words:[0.12,0.23,0.55,0.71,1.03,1.51,1.75,1.99,2.43,2.67,2.87,3.15,4.09,4.63,5.31,5.99,6.31,6.55,6.75,7.72,7.79,7.99,8.39,8.55,8.95,9.59,10.6,10.87,11.19,11.43], text:"I have four little rooms full of blood, with doors in between. Listen... lub... dub! That's my doors shutting. Is the whoosh from my doors? No! So where's that whoosh?"},
-  {id:'whoosh', clip:'v50-listen', clen:5, cuts:[{at:6.96, atWord:11, clip:'v21-hose', clen:10}], core:true, clue:3, detect:'whoosh', lead:450, fx:[{f:'murmur', at:1.75, v:.55}, {f:'hose', at:4.3, v:.55}], voice:'n-whoosh', vdur:12.62, words:[0.24,1.28,2.16,3.12,3.97,4.04,4.24,4.51,4.88,5.6,6.08,6.96,7.2,7.44,8,8.4,8.64,8.84,9.04,9.36,10,10.24,10.56,10.68,10.76,11.56,11.8,11.92], text:"Shhh... lub... whoosh... dub. Is it a tiny rocket? No, silly! It's my blood rushing out through my open doors, like water in a hose! Found the whoosh!"},
+  {id:'whoosh', clip:'v50-listen', clen:5, cuts:[{at:6.96, atWord:11, clip:'v21-hose', clen:10}], core:true, clue:3, lead:450, fx:[{f:'murmur', at:1.75, v:.55}, {f:'hose', at:4.3, v:.55}], voice:'n-whoosh', vdur:12.62, words:[0.24,1.28,2.16,3.12,3.97,4.04,4.24,4.51,4.88,5.6,6.08,6.96,7.2,7.44,8,8.4,8.64,8.84,9.04,9.36,10,10.24,10.56,10.68,10.76,11.56,11.8,11.92], text:"Shhh... lub... whoosh... dub. Is it a tiny rocket? No, silly! It's my blood rushing out through my open doors, like water in a hose! Found the whoosh!"},
   {id:'tryit', clip:'v21-jump', clen:8, rate:1, cuts:[{at:3.9, atWord:12, clip:'v55-racing', clen:2.96, rate:1}, {at:6.61, atWord:20, clip:'v55-drum', clen:9.1, rate:1}], core:true, fx:[{f:'bounce', at:.5, v:.8}, {f:'drum', at:2.6, v:.85}], task:'jump', voice:'n-tryit', vdur:9.2, words:[0.13,0.22,0.38,0.54,0.7,0.86,0.98,1.1,1.34,2.3,2.7,3.02,3.9,4.06,4.3,4.46,4.74,5.34,5.58,5.7,6.61,7.02,7.42,7.66,7.9,8.3], text:"Do you know how to make me go faster? Jump five times! Now hand on your chest... feel me racing? Faster blood means a bigger whoosh!"},
   {id:'listen', clip:'v19-listen', clen:10, off:true, voice:'listen', vdur:8.27, voicedFor:{doctor:'Dr Sarah'}, words:[0,.5,1,1.41,1.78,1.9,2.09,2.33,2.49,3.98,4.35,4.63,5.03,5.26,5.57,5.74,5.9,6.54,7.09,7.5], text:"Today {doctor} listened to me with a stethoscope. It's like putting your ear on a grown-up's chest, only louder!"},
-  {id:'common', clip:'v21-photo', clen:10, detect:'common', fx:[{f:'kids', at:.6, v:.7}], voice:'n-common', vdur:12.11, words:[0.15,0.25,0.41,0.57,0.89,1.21,1.45,1.77,1.93,2.17,2.33,2.41,2.97,3.13,3.37,4.41,4.57,4.69,4.81,5.29,5.61,5.77,5.93,6.69,6.97,7.61,8.57,9.13,9.41,9.61,9.77,10.01,10.49,11.05], text:"Did you know that lots and lots of kids have a whoosh, just like you? Doctors have a special name for my whoosh: an innocent murmur. Innocent means it's not doing anything wrong! Phew!"},
+  {id:'common', clip:'v21-photo', clen:10, fx:[{f:'kids', at:.6, v:.7}], voice:'n-common', vdur:12.11, words:[0.15,0.25,0.41,0.57,0.89,1.21,1.45,1.77,1.93,2.17,2.33,2.41,2.97,3.13,3.37,4.41,4.57,4.69,4.81,5.29,5.61,5.77,5.93,6.69,6.97,7.61,8.57,9.13,9.41,9.61,9.77,10.01,10.49,11.05], text:"Did you know that lots and lots of kids have a whoosh, just like you? Doctors have a special name for my whoosh: an innocent murmur. Innocent means it's not doing anything wrong! Phew!"},
   {id:'fever', clip:'v19-fever', clen:10, off:true, optional:true, sfx:'drumfast', voice:'fever', vdur:9.89, text:"When you have a fever, or you've been running really fast, I beat faster. So my whoosh can sound louder. That's okay too!"},
   {id:'play', clip:'v20-play', clen:10, off:true, voice:'play', vdur:7.57, words:[0,.38,.81,1.42,1.9,2.35,2.51,2.94,3.22,3.47,4.23,4.61,4.78,5.52,5.81,6.37,6.7,6.83], text:"So keep running, jumping, dancing and playing, just like always. I'm a muscle, and muscles love to move!"},
-  {id:'grow', clip:'v47-grow', clen:12.17, rate:1, detect:'grow', fx:[{f:'night', at:.2, v:.5}, {f:'pencil', at:.9, v:1}], voice:'m-grow', vdur:11.22, words:[0.2,0.3,0.46,0.7,1.42,1.66,2.06,2.26,2.46,3.34,3.5,3.78,4.62,4.98,5.46,5.98,6.3,6.46,7.24,7.34,7.5,7.66,7.98,8.66,8.94,9.3,9.74,9.98,10.22], text:"When you grow bigger, my whoosh might go quiet, or go away. Either way, I'm strong and healthy, and you can keep running, jumping and playing, just like normal!"},
+  {id:'grow', clip:'v47-grow', clen:12.17, rate:1, fx:[{f:'night', at:.2, v:.5}, {f:'pencil', at:.9, v:1}], voice:'m-grow', vdur:11.22, words:[0.2,0.3,0.46,0.7,1.42,1.66,2.06,2.26,2.46,3.34,3.5,3.78,4.62,4.98,5.46,5.98,6.3,6.46,7.24,7.34,7.5,7.66,7.98,8.66,8.94,9.3,9.74,9.98,10.22], text:"When you grow bigger, my whoosh might go quiet, or go away. Either way, I'm strong and healthy, and you can keep running, jumping and playing, just like normal!"},
   {id:'outro', kind:'end', off:true, voice:'outro', vdur:10.59, words:[0,1.21,1.51,2.23,2.71,3.22,3.56,4.28,5.6,5.93,6.42,6.65,7.64,7.98,8.17,8.41,8.81,9.23,9.56], text:"Remember: my whoosh is called an innocent murmur. I'm healthy and strong. And you can play just like always!"},
   {id:'quiz', kind:'quiz', core:true, voice:'k-quiz', vdur:1.45, words:[0.19,0.29], text:"Quiz time!"},
   {id:'award', kind:'award', core:true, fx:[{f:'jingle', at:.05, v:.9}], voice:'k-expert', vdur:2.98, voicedFor:{name:'Mia'}, words:[0.07,0.31,0.55,0.71,1.11,1.63], text:"You found the whoosh, {name}! Hooray!"},
   {id:'bye', clip:'v21-night', clen:8, core:true, fx:[{f:'night', at:0, v:.6}, {f:'heartbeat', at:1.75, v:.35}], voice:'m-bye2', vdur:6.19, voicedFor:{name:'Mia'}, words:[0.11,0.47,1.37,2.34,3.48,3.70,3.85,4.23,5.02,5.25,5.47], text:"Goodnight, {name}. Lub... dub... I'll be right here, all night long."},
 ];
-const WHY = {
-  whoosh:'From the consult: "a soft whooshing sound as blood flows through the heart"',
-  common:'From the consult: "Innocent means harmless" + "No restrictions at all"',
-  fever:'From the consult: "sounds louder when {name} has a fever"',
-  play:'From the consult: "No restrictions at all"',
-  grow:'From the consult: "get quieter, or go away completely, as children grow"',
+// what each scene tells the child, in one plain line (shown to the clinician, never narrated)
+const DESC = {
+  intro:"Title card: a special video for the child, from you",
+  hello:"Heart knocks, says hello and asks what the doctor heard",
+  home:"Where the heart lives: hand on chest",
+  squeeze:"How big the heart is: make a fist",
+  loop:"Blood goes all round the body and back (toy train)",
+  doors:"Four rooms with doors: the lub and dub sounds",
+  whoosh:"The whoosh is blood rushing through, like water in a hose",
+  tryit:"Jump five times: a faster heart makes a bigger whoosh",
+  listen:"The doctor listened with a stethoscope",
+  common:"Lots of children have a whoosh: it's called an innocent murmur",
+  fever:"A fever or running fast can make the whoosh louder",
+  play:"Keep running and playing, just like always",
+  grow:"The whoosh may go quiet as the child grows",
+  outro:"Recap card: innocent murmur, healthy and strong, can play",
+  quiz:"Three picture questions to check what the child understood",
+  award:"Heart Detective badge with the child's name",
+  bye:"Goodnight from Heart",
 };
-
+// a scene that uses something another scene introduces lists it here: ticking it ticks those too,
+// and a needed scene can't be left out while a scene that needs it is in
+const NEEDS = {
+  outro: {ids:['common'], why:'the recap says "innocent murmur", which the lots-of-children scene explains'},
+  fever: {ids:['common'], why:'for ages 8–10 it says "normal for an innocent murmur", which the lots-of-children scene explains'},
+  play:  {ids:['common'], why:'it starts "So keep running…", following on from the lots-of-children reassurance'},
+};
 
 /* ---------- age, language, avatars ---------- */
 const band = () => S.age <= 4 ? 'little' : S.age >= 8 ? 'big' : 'mid';
@@ -757,39 +787,21 @@ function setAge(a){
   if (had) toast('Age changed, so the wording was reset to the version for that age.');
 }
 function setLang(l){
-  S.lang = l; S.edits = {}; S.summary = null; S.approved = false;
+  S.lang = l; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
   renderPickers(); refresh();
 }
 function refresh(){
   const v = location.hash.slice(1);
+  if (v === 'choose' || v === 'consult' || !v) renderChoose();
   if (v === 'review') renderReview();
   if (v === 'family') renderFamily();
 }
 
-/* ---------- sample consult ---------- */
-const T = [
-  {s:'doc', t:"Hi {name}, hi {parent}. Thanks for coming in. I've had a really good listen to {name}'s heart today."},
-  {s:'par', t:"The GP said they could hear a murmur. Honestly, I've been so worried about it.", d:[{g:'q', l:'Parent is worried about the murmur', n:'Reassurance scenes given priority'}]},
-  {s:'doc', t:"That's completely understandable. What I can hear is [a soft whooshing sound as blood flows through the heart]. It's what we call an [innocent murmur].", d:[{g:'dx', l:'Innocent (functional) heart murmur', n:'Matched: Heart · Innocent murmur v1.0'},{g:'msg', l:'The whoosh is blood flowing through the heart', key:'whoosh'}]},
-  {s:'par', t:"Innocent?"},
-  {s:'doc', t:"[Innocent means harmless.] {name}'s heart is healthy and working normally. [Lots of children have one], more than half at some point.", d:[{g:'msg', l:'Harmless and very common', key:'common'}]},
-  {s:'kid', t:"[Is my heart broken?]", d:[{g:'q', l:'Child asked: "Is my heart broken?"', n:'Answered in the video: "I\'m healthy and strong!"'}]},
-  {s:'doc', t:"Not at all, {name}! Your heart is super strong. It just makes a little whoosh while it pumps."},
-  {s:'par', t:"Does {name} need to [stop sport] or anything?", d:[{g:'q', l:'Parent asked about sport', n:'Answered in the video and summary'}]},
-  {s:'doc', t:"[No restrictions at all.] Running, swimming, dancing, everything as normal.", d:[{g:'msg', l:'No activity restrictions', key:'play'}]},
-  {s:'doc', t:"You might notice it [sounds louder when {name} has a fever] or has been running around. That's expected.", d:[{g:'msg', l:'May sound louder with fever or exercise', key:'fever'}]},
-  {s:'doc', t:"And many innocent murmurs [get quieter, or go away completely, as children grow].", d:[{g:'msg', l:'Often fades as children grow', key:'grow'}]},
-  {s:'par', t:"Will {name} need an [echo] or any more tests?", d:[{g:'q', l:'Parent asked about an echo', n:'Answer goes in the parent summary'}]},
-  {s:'doc', t:"[Not based on today's examination.] The GP can keep listening at routine check-ups.", d:[{g:'plan', l:'No echo needed. GP to listen again at routine checks'}]},
-  {s:'doc', t:"If {name} ever [faints, has chest pain with exercise, gets unusually breathless, or looks blue around the lips], see your GP or go to the emergency department.", d:[{g:'safety', l:'Fainting, chest pain with exercise, unusual breathlessness, blue lips', n:'See GP or go to ED'}]},
-  {s:'par', t:"Okay. That's a huge relief. Thank you so much."},
-];
-const WHO = {doc:()=>S.doc, par:()=>`${S.parent} (parent)`, kid:()=>S.name};
-
 /* ---------- summary ---------- */
 function defaultSummary(){
   if (SUM[S.lang]) { const x = SUM[S.lang]; return {found: fill(x.found), means: fill(x.means), todo: fill(x.todo), seek: fill(x.seek)}; }
-  const f = S.detected.has('fever') ? ' It may sound louder with a fever or after exercise.' : '';
+  // the fever sentence follows the fever scene's tick
+  const f = S.picked.has('fever') ? ' It may sound louder with a fever or after exercise.' : '';
   return {
     found: fill("{doctor} listened to {name}'s heart and heard an innocent murmur: a soft whooshing sound made by blood flowing through a healthy heart."),
     means: fill("Innocent means harmless. {name}'s heart is healthy and working normally. Innocent murmurs are very common in children and often get quieter or disappear as they grow.") + f,
@@ -797,19 +809,49 @@ function defaultSummary(){
     seek: fill("See your GP, or go to the emergency department, if {name} faints, has chest pain during exercise, gets unusually breathless, or looks blue around the lips."),
   };
 }
-const QA = () => SUM[S.lang] ? SUM[S.lang].qa.map(([q, a]) => [fill(q), fill(a)]) : [
+// keep the summary in step with the ticks, except for parts the clinician has edited by hand
+function refreshSummary(){
+  if (!S.summary) return;
+  const d = defaultSummary();
+  Object.keys(d).forEach(k => { if (!S.sumEdited.has(k)) S.summary[k] = d[k]; });
+}
+const QA = (lang = S.lang) => SUM[lang] ? SUM[lang].qa.map(([q, a]) => [fill(q), fill(a)]) : [
   [fill('Is my heart broken?'), fill("No. {name}'s heart is healthy and strong. (This is answered in the video too.)")],
   [fill('Does {name} need to stop sport?'), 'No. There are no restrictions at all.'],
   [fill('Will {name} need an echo?'), "Not based on today's examination."],
 ];
+const chosenQA = () => QA().filter((_, i) => S.questions.has(i));
+
+/* ---------- topics and sign-off ---------- */
+// Sign-off details below are SAMPLE values, clearly marked on screen. Replace them with the real version, reviewer and dates.
+const TOPICS = [
+  {id:'heart-murmur', t:'Heart · Innocent murmur', d:'Why some hearts make a whoosh, and why it\'s harmless.', st:'ok', s:'Approved', img:'celebrate', r:[0,24,90],
+   approved:true, version:'v1.0', by:'Sample reviewer', on:'Sample date', due:'Sample date', sample:true},
+  {id:'heart-fever', t:'Heart · Fast heartbeat with fever', d:'Why hearts speed up when you\'re sick or running.', st:'teal', s:'Script written', img:'faster', r:[8,20,86]},
+  {id:'tummy-constipation', t:'Tummy · Constipation', d:'Hey Tummy explains poos, water and fibre, and how to sit on the toilet.', st:'warn', s:'In production', img:'hey-tummy', r:[14,30,72]},
+  {id:'tummy-gastro', t:'Tummy · Gastro and staying hydrated', d:'Small sips, rest, and when to come back.', st:'warn', s:'In production', img:'hey-tummy', r:[30,40,46]},
+  {id:'lungs-asthma', t:'Lungs · Asthma and using a spacer', d:'Squeezy tubes, puffers, and the spacer step by step.', st:'teal', s:'Script written'},
+  {id:'ears-otitis', t:'Ears · Middle ear infection', d:'Why ears hurt after a cold, and how they get better.', st:'mute', s:'Planned'},
+  {id:'skin-eczema', t:'Skin · Eczema and moisturising', d:'Itchy skin, gentle washes and lots of cream.', st:'mute', s:'Planned'},
+  {id:'bones-fracture', t:'Bones · Broken arm and plaster cast', d:'How bones knit back together inside a cast.', st:'mute', s:'Planned'},
+  {id:'proc-blood', t:'Procedures · Having a blood test', d:'What happens, what it feels like, and brave breathing.', st:'mute', s:'Planned'},
+];
+const topic = () => TOPICS.find(x => x.id === S.topic) || TOPICS[0];
+const signoffText = x => x.approved ? `${x.t} ${x.version} · approved by ${x.by} on ${x.on} · review due ${x.due}${x.sample ? ' (sample details)' : ''}` : `${x.t} · ${x.s} · not yet approved`;
+const signoffHTML = x => x.approved
+  ? `${esc(x.version)} · approved by <span class="smp">${esc(x.by)}</span> on <span class="smp">${esc(x.on)}</span> · review due <span class="smp">${esc(x.due)}</span>${x.sample ? ' <span class="pill warn">Sample details: real sign-off needed</span>' : ''}`
+  : 'Not yet approved';
 
 /* ---------- routing ---------- */
-const VIEWS = ['consult','review','family','library'];
+const VIEWS = ['choose','review','family','library'];
 function route(){
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'consult';
+  let v = location.hash.slice(1);
+  if (v === 'consult') { try { history.replaceState(null, '', '#choose'); } catch {} v = 'choose'; }   // old links open the new step 1
+  if (!VIEWS.includes(v)) v = 'choose';
   $$('.view').forEach(el => el.hidden = el.dataset.view !== v);
   $$('nav.steps a').forEach(a => { if (a.dataset.nav !== v) a.removeAttribute('aria-current'); else a.setAttribute('aria-current','page'); });
   if (v !== 'family') player.stop();
+  if (v === 'choose') renderChoose();
   if (v === 'review') renderReview();
   if (v === 'family') renderFamily();
   window.scrollTo(0, 0);
@@ -819,7 +861,7 @@ const go = v => { if (location.hash === '#' + v) route(); else location.hash = v
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3600);
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 5200);
 }
 
 /* ---------- names ---------- */
@@ -830,123 +872,19 @@ function syncNames(){
   if (S.age !== +$('#f-age').value) { S.age = +$('#f-age').value; S.edits = {}; }
   $('#build').textContent = `Build ${S.name}'s video`;
   $('#proc-title').textContent = `Building ${S.name}'s video`;
-  S.summary = null;
+  S.summary = null; S.sumEdited = new Set();
   if (typeof renderPickers === 'function') renderPickers();
+  if (location.hash.slice(1) === 'choose' || !location.hash) renderFilm();
 }
 ['#f-name','#f-parent','#f-doc','#f-age'].forEach(s => $(s).addEventListener('input', syncNames));
+$('#f-age').addEventListener('change', () => renderChoose());
 
-/* ---------- consult: listen mode ---------- */
-const wave = $('#wave');
-for (let i = 0; i < 22; i++) wave.appendChild(document.createElement('b'));
-let waveTimer = 0;
-function waveOn(on){
-  clearInterval(waveTimer);
-  const bars = $$('b', wave);
-  if (!on) { bars.forEach(b => b.style.height = '6px'); return; }
-  waveTimer = setInterval(() => bars.forEach(b => b.style.height = (6 + Math.random() * 24) + 'px'), 120);
-}
-function resetAI(){
-  $$('#ai .ai-group').forEach(g => { $$('.ai-item', g).forEach(x => x.remove()); $('[data-empty]', g).hidden = false; });
-  $('#ai-status').className = 'pill mute'; $('#ai-status').textContent = 'Waiting';
-}
-function addAI(d){
-  const g = $('#ai .g-' + d.g); if (!g) return;
-  $('[data-empty]', g).hidden = true;
-  const el = document.createElement('div');
-  el.className = 'ai-item';
-  const adds = d.key && SCENES.find(s => s.detect === d.key);   // some messages (no restrictions, fever) have no scene of their own any more
-  el.innerHTML = `<span class="k"></span><div>${esc(d.l)}${d.n ? `<small>${esc(d.n)}</small>` : ''}${adds ? `<small>Adds scene: ${esc(fill(adds.text).split('.')[0].slice(0,46))}…</small>` : ''}</div>`;
-  g.appendChild(el);
-}
-let listening = false, runId = 0;
-$('#rec').addEventListener('click', async () => {
-  if (listening) { runId++; listening = false; stopRec('Paused'); return; }
-  if (!$('#f-consent').checked) { toast('Tick the consent box before recording.'); return; }
-  syncNames();
-  const id = ++runId; listening = true;
-  $('#transcript').innerHTML = ''; resetAI();
-  S.detected = new Set(); $('#build').disabled = true;
-  $('#rec').classList.add('on'); $('#rec').setAttribute('aria-label','Stop listening'); waveOn(true);
-  $('#rec-meta').innerHTML = '<strong>Listening…</strong>Transcribing on the fly';
-  $('#ai-status').className = 'pill warn'; $('#ai-status').textContent = 'Listening';
-  for (let i = 0; i < T.length; i++) {
-    const L = T[i];
-    const words = L.t.split(' ').length;
-    await sleep((700 + words * 230) / +$('#f-speed').value);
-    if (id !== runId) return;
-    const line = document.createElement('div');
-    line.className = 'line ' + L.s;
-    const html = esc(fill(L.t)).replace(/\[(.+?)\]/g, '<mark>$1</mark>');
-    line.innerHTML = `<span class="who">${esc(WHO[L.s]())}</span><p>${html}</p>`;
-    $('#transcript').appendChild(line);
-    $('#transcript').scrollTop = 1e6;
-    (L.d || []).forEach(d => { if (d.key) S.detected.add(d.key); addAI({...d, l: fill(d.l), n: d.n && fill(d.n)}); });
-  }
-  listening = false; stopRec('Consult captured');
-  $('#ai-status').className = 'pill ok'; $('#ai-status').textContent = 'Ready';
-  $('#build').disabled = false;
-});
-function stopRec(msg){
-  setTimeout(() => window.buildHint && buildHint(), 0);
-  $('#rec').classList.remove('on'); $('#rec').setAttribute('aria-label','Start listening'); waveOn(false);
-  $('#rec-meta').innerHTML = `<strong>${esc(msg)}</strong>${msg === 'Paused' ? 'Press again to restart the sample.' : `${T.length} turns · audio deleted after transcription`}`;
-}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- consult: notes mode ---------- */
-function setTab(listen){
-  $('#tab-listen').setAttribute('aria-selected', listen); $('#tab-notes').setAttribute('aria-selected', !listen);
-  $('#mode-listen').hidden = !listen; $('#mode-notes').hidden = listen;
-}
-$('#tab-listen').onclick = () => setTab(true);
-$('#tab-notes').onclick = () => setTab(false);
-const OTHER = [
-  [/asthma|wheez|puffer|spacer|inhaler/i, 'Lungs · Asthma and using a spacer'],
-  [/constipat|stool|poo|movicol|laxative/i, 'Tummy · Constipation'],
-  [/gastro|vomit|diarrh|hydrat/i, 'Tummy · Gastro and staying hydrated'],
-  [/otitis|ear infection|eardrum/i, 'Ears · Middle ear infection'],
-  [/eczema|dermatitis|moisturis/i, 'Skin · Eczema and moisturising'],
-  [/fractur|broken|cast|plaster/i, 'Bones · Broken arm and plaster cast'],
-  [/blood test|cannula|needle/i, 'Procedures · Having a blood test'],
-];
-$('#analyse').addEventListener('click', () => {
-  syncNames();
-  const txt = $('#notes').value; const box = $('#match-msg');
-  resetAI();
-  if (/murmur/i.test(txt)) {
-    S.detected = new Set(['whoosh','common','grow']);
-    if (/no (activity )?restriction|sport|normal activit|play/i.test(txt)) S.detected.add('play');
-    if (/fever|louder|febrile/i.test(txt)) S.detected.add('fever');
-    addAI({g:'dx', l:'Innocent (functional) heart murmur', n:'Matched: Heart · Innocent murmur v1.0'});
-    [...S.detected].forEach(k => addAI({g:'msg', l:{whoosh:'The whoosh is blood flowing through the heart',common:'Harmless and very common',grow:'Often fades as children grow',play:'No activity restrictions',fever:'May sound louder with fever'}[k], key:k}));
-    if (/echo/i.test(txt)) addAI({g:'plan', l: /no echo/i.test(txt) ? 'No echo needed' : 'Echo mentioned: check plan wording'});
-    if (/safety|syncope|faint|cyanos|chest pain/i.test(txt)) addAI({g:'safety', l:'Safety-net advice given', n:'Standard red flags added to parent summary'});
-    $('#ai-status').className = 'pill ok'; $('#ai-status').textContent = 'Ready';
-    box.innerHTML = `<div class="match-msg">Matched <b>Heart · Innocent murmur</b> with ${[...S.detected].filter(k => SCENES.some(s => s.detect === k)).length} personalised scenes.</div>`;
-    $('#build').disabled = false;
-  } else {
-    const hit = OTHER.find(([re]) => re.test(txt));
-    $('#build').disabled = true;
-    box.innerHTML = hit
-      ? `<div class="match-msg">Matched <b>${esc(hit[1])}</b>. Scenes for this topic are still in production, so no video can be made yet. See the <a href="#library">scene library</a>.</div>`
-      : `<div class="match-msg">No approved topic matched these notes. Hey Body won't make a video unless it matches a topic you've approved.</div>`;
-  }
-});
-
 /* ---------- build (processing) ---------- */
-// explain the greyed-out button, and offer a one-tap way to start the sample consult
-const buildHint = window.buildHint = () => { $('#build-hint').hidden = !$('#build').disabled || listening; };
-new MutationObserver(buildHint).observe($('#build'), {attributes: true, attributeFilter: ['disabled']});
-$('#go-rec').addEventListener('click', () => {
-  setTab(true);
-  $('#rec').scrollIntoView({behavior: 'smooth', block: 'center'});
-  if (!listening) $('#rec').click();
-  setTimeout(buildHint, 50);
-});
-buildHint();
 $('#build').addEventListener('click', async () => {
-  syncNames(); S.edits = {}; S.include = {}; S.summary = null; S.approved = false;
-  const steps = ['Removing the audio recording', 'Finding the diagnosis', 'Matching approved scenes', `Personalising for ${S.name}`, 'Writing the parent summary'];
+  syncNames(); S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
+  const steps = ['Putting the scenes in order', `Personalising for ${S.name}`, 'Preparing the parent summary'];
   const ol = $('#proc-steps');
   ol.innerHTML = steps.map(s => `<li><span class="s"></span>${esc(s)}</li>`).join('');
   $('#overlay').hidden = false;
@@ -963,18 +901,177 @@ function frame(img, r, aspect = 9/16){
   const [x, y, w] = r; const sc = 100 / w;
   return `scale(${sc}) translate(${-x}%, ${-y}%)`;
 }
-const isOn = s => S.include[s.id] ?? ((NOTFOR[s.id] || []).includes(band()) ? false : (s.core || (s.detect ? S.detected.has(s.detect) : !s.off)));
+
+/* ---------- which scenes are in: one state shared by step 1 and Review ---------- */
+const sceneById = id => SCENES.find(s => s.id === id);
+const hiddenForBand = s => (NOTFOR[s.id] || []).includes(band());     // e.g. the blood-vessel scene for ages 3–4
+const ticked = s => !!s.core || S.picked.has(s.id);
+const isOn = s => !hiddenForBand(s) && ticked(s);
+const needsOf = id => NEEDS[id]?.ids || [];
+const neededBy = id => SCENES.filter(s => !s.core && S.picked.has(s.id) && needsOf(s.id).includes(id)).map(s => s.id);
+const closeNeeds = () => { let grew = true; while (grew) { grew = false; [...S.picked].forEach(id => needsOf(id).forEach(n => { const x = sceneById(n); if (x && !x.core && !S.picked.has(n)) { S.picked.add(n); grew = true; } })); } };
+// tick or untick an optional scene, keeping the links between scenes intact; returns false if refused
+function setPick(id, on){
+  const s = sceneById(id); if (!s || s.core) return false;
+  const before = new Set(S.picked);
+  if (on) {
+    S.picked.add(id); closeNeeds();
+    const added = [...S.picked].filter(x => !before.has(x) && x !== id);
+    if (added.length) toast(`Also ticked "${added.map(x => DESC[x]).join('", "')}" because ${NEEDS[id].why}.`);
+  } else {
+    const by = neededBy(id);
+    if (by.length) { toast(`"${DESC[id]}" stays in: "${by.map(x => DESC[x]).join('", "')}" needs it. Untick that first.`); return false; }
+    S.picked.delete(id);
+  }
+  S.approved = false;
+  if (id === 'fever' && S.summary && S.sumEdited.has('means')) toast('You edited "What it means" by hand, so add or remove the fever sentence there yourself.');
+  refreshSummary();
+  return true;
+}
 const baseText = s => S.lang !== 'en' ? (TR[S.lang]?.[s.id] ?? s.text) : (AGE[band()]?.[s.id] ?? s.text);
 const sceneText = s => fill(S.edits[s.id] ?? baseText(s));
 const activeScenes = () => SCENES.filter(isOn);
-// an animated, voiced clip is used only while its words still match what was recorded
+// an animated, voiced clip is used only while its words still match the narrator's voiced line
 const voiceOK = s => !!s.voice && S.lang === 'en' && !(s.id in S.edits) && baseText(s) === s.text && (!s.voicedFor || ((s.voicedFor.name === undefined || S.name === s.voicedFor.name) && (s.voicedFor.doctor === undefined || S.doc === s.voicedFor.doctor)));
-const voiceWhy = s => S.lang !== 'en' ? 'Recorded in English. Other languages use the computer voice for now.'
-  : s.id in S.edits ? 'Wording changed, so the recorded voice no longer matches. The new line is recorded before sending.'
-  : baseText(s) !== s.text ? 'The wording for this age differs from the recording, so it uses the computer voice until that version is recorded.'
-  : `Recorded for ${[s.voicedFor?.name, s.voicedFor?.doctor].filter(Boolean).join(' and ')}. A new line is recorded for each family.`;
+const voiceWhy = s => S.lang !== 'en' ? 'Narrated in English. Other languages use the computer voice for now.'
+  : s.id in S.edits ? 'Wording changed, so the narrator\'s voice no longer matches. The narrator voices the new line before sending.'
+  : baseText(s) !== s.text ? 'The wording for this age differs from the narrated version, so it uses the computer voice until the narrator voices it.'
+  : `Narrated for ${[s.voicedFor?.name, s.voicedFor?.doctor].filter(Boolean).join(' and ')}. The narrator voices a new line for each family.`;
+const BANDLABEL = () => BANDS.find(b => b[0] === band())[1];
+const fmtMin = ms => `about ${Math.round(ms / 60000 * 10) / 10} min`;
+const fmtSec = ms => ms >= 60000 ? fmtMin(ms) : `about ${Math.round(ms / 1000)} s`;
+function thumbHTML(s){
+  if (s.kind === 'title') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#B3163A;font-size:clamp(12px,2vw,22px)">Hey ${esc(S.name)}!</div>`;
+  if (s.kind === 'quiz') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(11px,1.8vw,20px);text-align:center">Quiz · 3 questions</div>`;
+  if (s.kind === 'award') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#FFD45C;font-size:clamp(11px,1.8vw,20px);text-align:center">Heart Detective award</div>`;
+  if (s.kind === 'end') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#FFD45C;font-size:clamp(10px,1.6vw,17px);text-align:center">${esc(S.name)}'s heart facts</div>`;
+  if (s.clip) return `<div class="thumb"><img src="scenes/${s.clip}.jpg" alt="" loading="lazy"></div>`;
+  return `<div class="thumb"><img src="scenes/${s.img}.jpg" alt="" style="transform:${frame(null, s.a)}" loading="lazy"></div>`;
+}
+
+/* ---------- step 1: choose ---------- */
+function renderChoose(){ renderTopics(); renderPicks(); renderQuestions(); renderFilm(); renderRecipes(); }
+function renderTopics(){
+  $('#topics').innerHTML = TOPICS.map(x => `<label class="tcard${x.id === S.topic ? ' on' : ''}${x.approved ? '' : ' locked'}">
+      <input type="radio" name="topic" value="${x.id}" ${x.id === S.topic ? 'checked' : ''} ${x.approved ? '' : 'disabled'}>
+      <span class="pill ${x.st}">${esc(x.approved ? `${x.s} · ${x.version}` : x.s)}</span>
+      <b>${esc(x.t)}</b><span class="meta">${esc(x.d)}</span></label>`).join('');
+  $('#topic-meta').innerHTML = `<b>${esc(topic().t)}</b> · ${signoffHTML(topic())}`;
+}
+$('#topics').addEventListener('change', e => { const x = TOPICS.find(t => t.id === e.target.value); if (x?.approved) { S.topic = x.id; S.approved = false; renderChoose(); } });
+function pickRow(s){
+  const gone = hiddenForBand(s), by = neededBy(s.id), locked = !!s.core || gone || by.length > 0;
+  const note = gone ? `Left out for ages ${BANDLABEL()}`
+    : s.core ? 'Always included'
+    : by.length ? `Needed by: ${by.map(x => DESC[x]).join('; ')}`
+    : NEEDS[s.id] ? `Also brings in: ${needsOf(s.id).map(x => DESC[x]).join('; ')}` : '';
+  return `<label class="pick${locked ? ' locked' : ''}${gone ? ' gone' : ''}" title="${esc(note)}">
+      <input type="checkbox" data-pick="${s.id}" ${isOn(s) || (by.length && !gone) ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="${esc(DESC[s.id])}">
+      ${thumbHTML(s)}
+      <span class="lbl">${esc(DESC[s.id])}${note ? `<small>${esc(note)}</small>` : ''}</span>
+      <span class="len">${gone ? '–' : fmtSec(estimate(s))}</span></label>`;
+}
+function renderPicks(){
+  const core = SCENES.filter(s => s.core), opt = SCENES.filter(s => !s.core);
+  const quizGap = isOn(sceneById('quiz')) && !S.picked.has('grow') && !S.picked.has('play');
+  $('#picks').innerHTML = `<h3 class="pick-h">Always included</h3>${core.map(pickRow).join('')}
+    <h3 class="pick-h" style="margin-top:14px">Choose for this family</h3>${opt.map(pickRow).join('')}
+    ${quizGap ? '<div class="warn-note">The quiz asks "Can you still run and play?". The growing-up and keep-playing scenes are the ones that explain that. Tick one of them, or check the quiz before you approve.</div>' : ''}`;
+  $('#scene-sub').textContent = `${topic().t} · ages ${BANDLABEL()}`;
+}
+$('#picks').addEventListener('change', e => {
+  const id = e.target.dataset.pick; if (!id) return;
+  setPick(id, e.target.checked);
+  renderPicks(); renderFilm();
+});
+function renderQuestions(){
+  $('#qpicks').innerHTML = QA('en').map(([q, a], i) => `<label class="qpick"><input type="checkbox" data-q="${i}" ${S.questions.has(i) ? 'checked' : ''}><span>${esc(q)}<small>${esc(a)}</small></span></label>`).join('');
+}
+$('#qpicks').addEventListener('change', e => {
+  const i = e.target.dataset.q; if (i === undefined) return;
+  if (e.target.checked) S.questions.add(+i); else S.questions.delete(+i);
+  S.approved = false; renderFilm();
+});
+function renderFilm(){
+  const on = activeScenes();
+  $('#film-title').textContent = `${S.name}'s video`;
+  $('#film-total').textContent = `${on.length} scenes · ${fmtMin(estTotal())}`;
+  $('#film-order').innerHTML = on.map(s => `<li>${esc(DESC[s.id])}</li>`).join('');
+  const nq = S.questions.size;
+  $('#film-sends').innerHTML = `<b>Parent summary, sent with the video</b>
+    <span>What we found · What it means${S.lang === 'en' ? (S.picked.has('fever') ? ' (with the fever sentence)' : ' (without the fever sentence)') : ''} · What to do</span>
+    <span>Get help if: always sent</span>
+    <span>${nq ? `${nq} famil${nq > 1 ? 'y questions' : 'y question'}` : 'No family questions'}</span>`;
+  $('#build').textContent = `Build ${S.name}'s video`;
+  $('#build').disabled = !topic().approved || !on.length;
+}
+
+/* ---------- saved recipes (topic, ticked scenes, ticked questions; never anything about a child) ---------- */
+const RKEY = 'heybody.recipes.v1';
+const BUILTIN = [{id:'builtin-murmur-standard', name:'Innocent murmur · standard', topic:'heart-murmur', scenes:['common','grow'], questions:[0, 1, 2], builtin:true}];
+let storeOK = true, sessionRecipes = [];
+function loadRecipes(){
+  try { const r = JSON.parse(localStorage.getItem(RKEY) || '[]'); storeOK = true; return Array.isArray(r) ? r : []; }
+  catch { storeOK = false; return sessionRecipes; }
+}
+function saveRecipes(list){
+  sessionRecipes = list;
+  try { localStorage.setItem(RKEY, JSON.stringify(list)); storeOK = true; } catch { storeOK = false; }
+}
+const allRecipes = () => [...BUILTIN, ...loadRecipes()];
+function renderRecipes(keep){
+  const sel = $('#recipe-sel'), cur = keep ?? sel.value;
+  const saved = loadRecipes();
+  sel.innerHTML = `<option value="builtin-murmur-standard">Innocent murmur · standard (built in)</option>` + saved.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  $('#recipe-del').hidden = !saved.some(r => r.id === sel.value);
+  $('#recipe-note').textContent = storeOK
+    ? `${saved.length ? `${saved.length} saved recipe${saved.length > 1 ? 's' : ''} in this browser. ` : ''}Recipes stay in this browser and hold no details about any child.`
+    : 'This browser is blocking storage, so saved recipes last only until you close this page.';
+}
+$('#recipe-sel').addEventListener('change', () => renderRecipes());
+$('#recipe-use').addEventListener('click', () => {
+  const r = allRecipes().find(x => x.id === $('#recipe-sel').value); if (!r) return;
+  const tp = TOPICS.find(x => x.id === r.topic);
+  if (!tp?.approved) { toast('That recipe\'s topic is not approved, so it can\'t be used.'); return; }
+  S.topic = tp.id;
+  S.picked = new Set((r.scenes || []).filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
+  S.questions = new Set((r.questions || []).filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
+  S.approved = false; refreshSummary();
+  renderChoose(); toast(`Using "${r.name}".`);
+});
+$('#recipe-save').addEventListener('click', () => {
+  const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
+  const kid = S.name.trim().toLowerCase();
+  if (kid && new RegExp(`(^|[^\\p{L}])${kid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(name)) { toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }
+  const list = loadRecipes().filter(r => r.name.toLowerCase() !== name.toLowerCase());
+  const r = {id: 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
+  list.push(r); saveRecipes(list);
+  $('#recipe-name').value = '';
+  renderRecipes(r.id);
+  toast(storeOK ? `Saved "${name}". It will be here next time in this browser.` : `Saved "${name}" for this session only: this browser is blocking storage.`);
+});
+$('#recipe-del').addEventListener('click', () => {
+  const id = $('#recipe-sel').value, list = loadRecipes(), r = list.find(x => x.id === id); if (!r) return;
+  saveRecipes(list.filter(x => x.id !== id)); renderRecipes('builtin-murmur-standard'); toast(`Deleted "${r.name}".`);
+});
 
 /* ---------- review ---------- */
+function reviewTags(s){
+  const vtag = (s.clip ? '<span class="pill ok">Animated</span>' : '') + (voiceOK(s) ? '<span class="pill ok">Voiced</span>' : s.voice ? '<span class="pill warn">Computer voice</span>' : '');
+  const edited = s.id in S.edits ? '<span class="pill tag-edit">Edited · not the signed-off wording</span>' : '';
+  const tag = hiddenForBand(s) ? `<span class="pill mute">Left out for ages ${BANDLABEL()}</span>`
+    : s.core ? '<span class="pill mute">Core scene</span>'
+    : S.picked.has(s.id) ? `<span class="pill teal">Chosen for ${esc(S.name)}</span>` : '<span class="pill warn">Optional</span>';
+  const by = neededBy(s.id);
+  const why = DESC[s.id] + '.' + (s.task ? ' The video pauses so the child can join in.' : '') + (by.length ? ` Needed by: ${by.map(x => DESC[x]).join('; ')}.` : '') + (s.voice && !voiceOK(s) ? ' ' + voiceWhy(s) : '');
+  return vtag + edited + tag + `<span class="why">${esc(why)}</span>`;
+}
+function renderAudit(){
+  const n = activeScenes().length, edited = Object.keys(S.edits).length, nq = S.questions.size;
+  $('#audit').innerHTML = `<span>Library: ${esc(signoffText(topic()))}</span><span>${n} scenes · ${fmtMin(estTotal())} · ${nq} family question${nq === 1 ? '' : 's'}</span><span>${edited ? `${edited} wording change${edited > 1 ? 's' : ''} will be logged` : 'No wording changes'}</span>`;
+}
 function renderReview(){
   $('#rv-title').textContent = `Check ${S.name}'s video`;
   const story = $('#story'); story.innerHTML = '';
@@ -984,45 +1081,41 @@ function renderReview(){
     if (on) n++;
     const el = document.createElement('div');
     el.className = 'scene' + (on ? '' : ' off');
-    let thumb;
-    if (s.kind === 'title') thumb = `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#B3163A;font-size:22px">Hey ${esc(S.name)}!</div>`;
-    else if (s.kind === 'quiz') thumb = `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:20px">Quiz · 3 questions</div>`;
-    else if (s.kind === 'award') thumb = `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#FFD45C;font-size:20px">Heart Detective award</div>`;
-    else if (s.kind === 'end') thumb = `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#FFD45C;font-size:17px">${esc(S.name)}'s heart facts</div>`;
-    else if (s.clip) thumb = `<div class="thumb"><img src="scenes/${s.clip}.jpg" alt="" loading="lazy"></div>`;
-    else thumb = `<div class="thumb"><img src="scenes/${s.img}.jpg" alt="" style="transform:${frame(null, s.a)}" loading="lazy"></div>`;
-    const vtag = (s.clip ? '<span class="pill ok">Animated</span>' : '') + (voiceOK(s) ? '<span class="pill ok">Voiced</span>' : s.voice ? '<span class="pill warn">Computer voice</span>' : '');
-    const tag = vtag + (s.detect && S.detected.has(s.detect) ? '<span class="pill teal">From this consult</span>'
-      : s.core ? '<span class="pill mute">Core scene</span>' : '<span class="pill warn">Optional</span>');
-    const why = s.kind === 'quiz' ? 'Three picture questions check what the child understood. Heart cheers a right answer and gently encourages another go.'
-      : s.kind === 'award' ? "A reward badge with the child's name and video buddy."
-      : s.task ? 'Interactive: the video pauses so the child can join in. ' + (s.voice && !voiceOK(s) ? voiceWhy(s) : '')
-      : s.voice && !voiceOK(s) ? voiceWhy(s) : s.detect ? fill(WHY[s.detect]) : s.id === 'tryit' ? 'Optional activity. Good for children who learn by doing.' : s.kind ? 'Personalised with the child and clinician names.' : 'Explains how the heart works. Always included.';
-    el.innerHTML = `${thumb}
+    const locked = !!s.core || hiddenForBand(s) || neededBy(s.id).length > 0;
+    const title = s.core ? 'Core scenes are always included' : hiddenForBand(s) ? `Left out for ages ${BANDLABEL()}` : neededBy(s.id).length ? 'Another chosen scene needs this one' : 'Include this scene';
+    el.innerHTML = `${thumbHTML(s)}
       <div class="scene-b">
-        <div class="tags">${tag}<span class="why">${esc(why)}</span></div>
-        <textarea id="ed-${s.id}" aria-label="Narration for scene ${s.id}" rows="2">${esc(sceneText(s))}</textarea>
+        <div class="tags">${reviewTags(s)}</div>
+        <textarea id="ed-${s.id}" aria-label="Narration for scene: ${esc(DESC[s.id])}" rows="2">${esc(sceneText(s))}</textarea>
       </div>
-      <label class="switch" title="${s.core ? 'Core scenes are always included' : 'Include this scene'}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${s.core ? 'disabled' : ''} aria-label="Include scene"><span></span></label>`;
+      <label class="switch" title="${esc(title)}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Include scene: ${esc(DESC[s.id])}"><span></span></label>`;
     const th = $('.thumb', el); if (on) th.insertAdjacentHTML('beforeend', `<span class="n">${n}</span>`);
-    $('textarea', el).addEventListener('input', e => { S.edits[s.id] = e.target.value; S.approved = false; updateApprove(); });
-    $('input[type=checkbox]', el).addEventListener('change', e => { S.include[s.id] = e.target.checked; S.approved = false; renderReview(); });
+    $('textarea', el).addEventListener('input', e => {
+      // a line typed back to the signed-off wording is no longer an edit
+      if (e.target.value === fill(baseText(s))) delete S.edits[s.id]; else S.edits[s.id] = e.target.value;
+      S.approved = false; $('.tags', el).innerHTML = reviewTags(s); renderAudit(); updateApprove();
+    });
+    $('input[type=checkbox]', el).addEventListener('change', e => { setPick(s.id, e.target.checked); renderReview(); });
     story.appendChild(el);
   });
   renderPickers();
-  $('#pers-pill').textContent = `Age ${BANDS.find(b => b[0] === band())[1]} · ${LANG().label.split(' (')[0]}`;
+  $('#pers-pill').textContent = `Age ${BANDLABEL()} · ${LANG().label.split(' (')[0]}`;
   $('#band-hint').textContent = {little:'Shorter, simpler words. Skips the blood-vessel scene.', mid:'The standard script.', big:'More detail: valves, arteries and veins, and the term "innocent murmur".'}[band()];
   $('#lang-hint').textContent = S.lang === 'en' ? '' : 'Draft translation for the demo. Needs certified medical translation before real use. Age versions are English-only for now.';
   if (!S.summary) S.summary = defaultSummary();
   const labels = {found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if'};
-  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}</b><textarea id="sum-${k}" rows="3">${esc(S.summary[k])}</textarea></label>`).join('');
-  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; S.approved = false; updateApprove(); }));
-  const edited = Object.keys(S.edits).length;
-  $('#audit').innerHTML = `<span>Library: Heart · Innocent murmur v1.0</span><span>${n} scenes · about ${Math.round(estTotal() / 60000 * 10) / 10} min</span><span>${edited ? `${edited} wording change${edited > 1 ? 's' : ''} will be logged` : 'No wording changes'}</span>`;
+  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always sent</span>' : ''}</b><textarea id="sum-${k}" rows="3">${esc(S.summary[k])}</textarea></label>`).join('')
+    + '<p class="notice" id="seek-note" hidden style="margin:0;color:var(--danger)">"Get help if" is always sent, so it can\'t be empty.</p>';
+  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; S.sumEdited.add(k); S.approved = false; updateApprove(); }));
+  renderAudit();
   $('#signoff').checked = S.approved;
   updateApprove();
 }
-function updateApprove(){ $('#approve').disabled = !$('#signoff').checked; }
+function updateApprove(){
+  const seekOK = !!(S.summary?.seek || '').trim();
+  $('#approve').disabled = !$('#signoff').checked || !seekOK;
+  const note = $('#seek-note'); if (note) note.hidden = seekOK;
+}
 $('#signoff').addEventListener('change', updateApprove);
 $('#approve').addEventListener('click', () => {
   S.approved = true;
@@ -1044,13 +1137,14 @@ function renderFamily(){
   $('#fam-badge').textContent = S.approved ? `✓ Approved by ${S.doc}` : 'Preview: not yet approved';
   $('#fam-badge').className = 'pill ' + (S.approved ? 'ok' : 'warn');
   $('#start-label').textContent = t('play');
-  const sm = S.summary;
+  const sm = {...S.summary, seek: (S.summary.seek || '').trim() || defaultSummary().seek};   // "Get help if" is always sent
+  const qa = chosenQA();
   $('#grown').innerHTML = `
     <div class="panel"><div class="panel-b"><h3>${esc(t('found'))}</h3><p>${esc(sm.found)}</p></div></div>
     <div class="panel"><div class="panel-b"><h3>${esc(t('means'))}</h3><p>${esc(sm.means)}</p></div></div>
     <div class="panel"><div class="panel-b"><h3>${esc(t('todo'))}</h3><p>${esc(sm.todo)}</p></div></div>
     <div class="panel seek-card"><div class="panel-b"><h3>${esc(t('seek'))}</h3><p>${esc(sm.seek)}</p></div></div>
-    <div class="panel span2"><div class="panel-b"><h3>${esc(t('questions'))}</h3><div class="qa">${QA().map(([q,a]) => `<div><b>${esc(q)}</b>${esc(a)}</div>`).join('')}</div></div></div>
+    ${qa.length ? `<div class="panel span2"><div class="panel-b"><h3>${esc(t('questions'))}</h3><div class="qa">${qa.map(([q,a]) => `<div><b>${esc(q)}</b>${esc(a)}</div>`).join('')}</div></div></div>` : ''}
     <div class="panel span2"><div class="panel-b book"><img src="scenes/book-cover.jpg" alt="Cover of Hey Heart, Why Do You Beat?"><div><h3>Keep the conversation going</h3><p>Read <b>Hey Heart, Why Do You Beat?</b> together at bedtime. It's by Dr Sarah Hanieh and features the same heart friend from ${esc(S.name)}'s video.</p></div></div></div>
     <div class="panel"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
   player.load(activeScenes());
@@ -1461,20 +1555,9 @@ const player = (() => {
 })();
 
 /* ---------- library ---------- */
-const LIB = [
-  {t:'Heart · Innocent murmur', d:'Why some hearts make a whoosh, and why it\'s harmless.', st:'ok', s:'Approved · 15 scenes', img:'celebrate', r:[0,24,90]},
-  {t:'Heart · Fast heartbeat with fever', d:'Why hearts speed up when you\'re sick or running.', st:'teal', s:'Script written', img:'faster', r:[8,20,86]},
-  {t:'Tummy · Constipation', d:'Hey Tummy explains poos, water and fibre, and how to sit on the toilet.', st:'warn', s:'In production', img:'hey-tummy', r:[14,30,72]},
-  {t:'Tummy · Gastro and staying hydrated', d:'Small sips, rest, and when to come back.', st:'warn', s:'In production', img:'hey-tummy', r:[30,40,46]},
-  {t:'Lungs · Asthma and using a spacer', d:'Squeezy tubes, puffers, and the spacer step by step.', st:'teal', s:'Script written'},
-  {t:'Ears · Middle ear infection', d:'Why ears hurt after a cold, and how they get better.', st:'mute', s:'Planned'},
-  {t:'Skin · Eczema and moisturising', d:'Itchy skin, gentle washes and lots of cream.', st:'mute', s:'Planned'},
-  {t:'Bones · Broken arm and plaster cast', d:'How bones knit back together inside a cast.', st:'mute', s:'Planned'},
-  {t:'Procedures · Having a blood test', d:'What happens, what it feels like, and brave breathing.', st:'mute', s:'Planned'},
-];
-$('#lib').innerHTML = LIB.map(x => `<div class="panel topic">
+$('#lib').innerHTML = TOPICS.map(x => `<div class="panel topic">
   <div class="art">${x.img ? `<img src="scenes/${x.img}.jpg" alt="" loading="lazy" style="transform:scale(${100 / x.r[2]}) translate(${-x.r[0]}%,${-x.r[1]}%)">` : `<div class="ph">${esc(x.t.split(' · ')[0])}</div>`}</div>
-  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p></div></div>`).join('');
+  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.approved ? `${x.s} · ${SCENES.length} scenes` : x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><p class="meta">${signoffHTML(x)}</p></div></div>`).join('');
 
 renderPickers();
 syncNames();

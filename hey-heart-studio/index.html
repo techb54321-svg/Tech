@@ -1509,8 +1509,14 @@ function voiceLine(){
 const recipeName = () => { const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; return r.builtin ? null : r.name; };
 // the ticked library tile's own title: the topic's short name for the standard recipe, the saved recipe's name otherwise
 const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().t.split(' · ').pop();
-// is this name (the child's or the grown-up's) in this text as whole words? Apostrophes are ignored, so D’Arcy, D'Arcy and DArcy match
-const nameIn = (w, s) => { const ap = t => t.replace(/['‘’ʼ]/g, ''); const x = ap(cleanName(w || '')).trim().toLowerCase(); return !!x && hasLetter(x) && new RegExp(`(^|[^\\p{L}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(ap(s || '')); };
+// is this name (the child's or the grown-up's) in this text as whole words? Every kind of apostrophe counts as the same one, and the
+// words are also compared with apostrophes and accents left out: so "Yusuf's mix" holds Yusuf, D’Arcy, D'Arcy and DArcy all match, and Zoë matches Zoe
+const nameIn = (w, s) => {
+  const one = t => (t || '').normalize('NFC').replace(/['‘’ʼ]/g, "'"), none = t => one(t).normalize('NFD').replace(/\p{M}|'/gu, '');
+  const x = one(cleanName(w || '')).trim().toLowerCase(); if (!x || !hasLetter(x)) return false;
+  const has = (y, t) => !!y && new RegExp(`(^|[^\\p{L}])${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(t);
+  return has(x, one(s)) || has(none(x), none(s));
+};
 // a grown-up typed as a role ("Mum", "Dad") is not a name to keep out of recipe names
 const ROLE = /^(mum|mom|mummy|mommy|mam|dad|daddy|papa|mother|father|parents?|nan|nana|gran|granny|grandma|grandpa|grandad|grandparents?|carer|guardian|aunt|auntie|aunty|uncle|family)$/i;
 // saved recipes whose names hold this family's name: not the demo's sample child, not a role, and not a word of the clinician's own name

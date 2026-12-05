@@ -215,7 +215,8 @@ box, and **Done** and **Start again** clear the box too, so it can't be saved la
 
 Because the library comes before the name, a recipe can be saved before the child's name is
 typed. So a saved recipe whose name holds this family's name (the child's or the grown-up's, as a
-whole word, ignoring apostrophes, so "D’Arcy" and "D'Arcy" match but "Kaiser" doesn't match Kai)
+whole word: "Kai's mix" holds Kai and "Kaiser" doesn't; any kind of apostrophe, or none, and
+accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match, and so do "Zoë" and "Zoe")
 is removed by the app itself: as soon as the name is in (the box is left), and again at approval,
 **Start again**, **Done** and when the page closes. Nothing needs deleting by hand, and Approve
 is never held up by it. A message says so ("Removed the saved recipe “Kai heart mix”, because

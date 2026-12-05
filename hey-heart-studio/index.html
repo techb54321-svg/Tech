@@ -1584,17 +1584,22 @@ const childWords = n => n ? [...new Set([n, ...nameWords(n)])] : [];
 const parentWords = n => [...new Set(nameWords(n, NOTNAME))];
 // this family's names, as above (not the demo's sample child; a grown-up typed alongside still counts)
 const familyWords = () => ({c: S.sample ? [] : childWords(kid()), p: parentWords(S.parent)});
-// a recipe's name as the checks read it: the clinician's own name written in it ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set",
-// "Dr Wei Lee standard") is left out, so it doesn't count as a family's name. That is the clinician's own title (Dr, Prof, or whatever their box
-// says) followed by words of their name, or their whole name of two words or more. The same word written any other way still counts: "For the
-// Patels" or "Mrs Patel version" when the clinician is Dr Patel
+// a recipe's name as the checks read it: the clinician's own name written in it is left out, so it doesn't count as a family's name. That is
+// their box as typed, of two words or more ("Dr A Patel standard", "Dr. Wei J. Lee standard", "Dra. García – corta"; a title's full stop is
+// optional), the same without its title ("Wei Lee short"), or their own title (Dr or Prof if the box has none) and one word of their name
+// ("Dr Patel – short", "Dr Evans's set", "Dr da Silva – short"). Anything after that still counts: "Dr Jones - Sarah's mix" holds Sarah, and
+// "For the Patels" or "Mrs Patel version" hold Patel when the clinician is Dr Patel
 const recipeText = t => {
-  const ws = splitWords(S.doc || ''); if (!ws.length) return t;
-  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), names = ws.filter(x => !TITLE.test(x.w)).map(x => esc(x.w)); if (!names.length) return t;
-  const titles = [...new Set(ws.filter(x => TITLE.test(x.w)).map(x => x.w.toLowerCase()))], any = `(?:${names.join('|')})`;
-  const pats = [`(?:${(titles.length ? titles : ['dr', 'prof']).join('|')})\\.?\\s+${any}(?:[\\s-]+${any})*`];
-  if (names.length > 1) pats.push(names.join('[\\s-]+'));
-  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]s|s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
+  const d = (S.doc || '').trim(); if (!d) return t;
+  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), tok = y => esc(y.replace(/\.$/, '')) + '\\.?';
+  const toks = d.split(/\s+/), rest = toks.filter(y => !TITLE.test(y.replace(/\.$/, ''))), ws = splitWords(d);
+  const titles = [...new Set(ws.filter(x => TITLE.test(x.w)).map(x => x.w.toLowerCase()))];
+  const parts = ws.filter(x => PARTICLE.test(x.w)).map(x => esc(x.w)), names = ws.filter(x => !TITLE.test(x.w) && !PARTICLE.test(x.w)).map(x => esc(x.w));
+  const pats = [];
+  if (toks.length > 1) pats.push(toks.map(tok).join('\\s+'));
+  if (rest.length > 1 && rest.length < toks.length) pats.push(rest.map(tok).join('\\s+'));
+  if (names.length) pats.push(`(?:${(titles.length ? titles : ['dr', 'prof']).join('|')})\\.?\\s+${parts.length ? `(?:(?:${parts.join('|')})[\\s-]+)*` : ''}(?:${names.join('|')})`);
+  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
 };
 const holdsChild = (c, name) => { const t = recipeText(name); return c.some(w => nameIn(w, t)); };
 const parentWordIn = (p, name) => { const t = recipeText(name); return p.find(w => nameIn(w, t, true)); };

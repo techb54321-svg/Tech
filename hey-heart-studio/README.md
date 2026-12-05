@@ -277,12 +277,14 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   buttons underneath. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
-  counts), and the clinician's own name where it is written as their name: their own title (or
-  Dr or Prof if their box has none) followed by words of their name, or their whole name of two
-  words or more ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set", "Dr Wei Lee standard",
-  "Wei Lee short" all stay). The same word written any other way still counts: when Dr Patel sees
-  the Patels, "For the Patels" and "Mrs Patel version" are removed, and when Dr Sarah Jones sees a
-  Sarah, "Sarah's mix" is. A family's own page never touches recipes.
+  counts), and the clinician's own name where it is written as their name: their box as typed,
+  of two words or more (a title's full stop optional: "Dr A Patel standard", "Dr. Wei J. Lee
+  standard", "Dra. García – corta"), the same without its title ("Wei Lee short"), or their own
+  title (Dr or Prof if the box has none) and one word of their name ("Dr Patel – short", "Dr
+  Evans's set", "Dr da Silva – short"). Anything after that still counts: for Dr Sarah Jones, "Dr
+  Jones - Sarah's mix" holds a child called Sarah. The same word written any other way counts too:
+  when Dr Patel sees the Patels, "For the Patels" and "Mrs Patel version" are removed, and when Dr
+  Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.

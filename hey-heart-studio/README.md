@@ -282,7 +282,11 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   standard", "Dra. García – corta", "Dr.Lee short"), the same without its title ("Wei Lee
   short"), or their own title (Dr or Prof if the box has none) and one word of their name,
   hyphenated or after a particle ("Dr Patel – short", "Dr Das – short", "Dr Jean-Paul set", "Dr da
-  Silva – short", "Dr Evans's set", "Dr Patels set"). Anything after that still counts: for Dr
+  Silva – short", "Dr Evans's set", "Dr Patels set"). That one word is never an initial on its own
+  ("A.J." counts only inside the whole box "A.J. Patel", and "A." at the start of a box is an
+  initial, not a title like "Lic."), never a particle unless it ends their name ("Dr Das" for Dr
+  Anita Das, but not "Mr Das" for Mr João da Silva), and never part of a longer word ("Mr D'Souza",
+  "Dr Lee-Kai" still count). Anything after that still counts: for Dr
   Sarah Jones, "Dr Jones - Sarah's mix" holds a child called Sarah. The same word written any other
   way counts too: when Dr Patel sees the Patels, "For the Patels" and "Mrs Patel version" are
   removed, and when Dr Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.

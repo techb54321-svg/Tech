@@ -1595,15 +1595,18 @@ const recipeText = t => {
   const d = (S.doc || '').trim().replace(/\.(?=\p{L})/gu, '. '); if (!d) return t;      // "Dr.Lee" reads as "Dr. Lee"
   const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), bare = y => y.replace(/\.$/, ''), SEP = '(?:\\.\\s*|\\.?\\s+)';
   const uniq = a => [...new Map(a.map(y => [y.toLowerCase(), y])).values()];      // (each word once: repeated words would make the pattern slow)
-  const toks = d.split(/\s+/), title = (y, i) => TITLE.test(bare(y)) || CLINTITLE.test(bare(y)) || (i === 0 && toks.length > 1 && /\.$/.test(y));
+  const toks = d.split(/\s+/), letters = y => (y.match(/\p{L}/gu) || []).length;
+  const title = (y, i) => TITLE.test(bare(y)) || CLINTITLE.test(bare(y)) || (i === 0 && toks.length > 1 && /\.$/.test(y) && letters(y) > 1);      // "Lic." is a title, "A." an initial
   const rest = toks.filter((y, i) => !title(y, i)).map(bare), titles = uniq(toks.filter(title).map(y => bare(y).toLowerCase()));
   const whole = rest.map(y => y.replace(/[^\p{L}\p{M}'‘’ʼ-]/gu, '').replace(/^-+|-+$/g, '')).filter(hasLetter);
-  const words = uniq([...whole, ...whole.flatMap(y => y.split('-'))].filter(hasLetter)).sort((x, y) => y.length - x.length), parts = words.filter(y => PARTICLE.test(y));
+  const all = uniq([...whole, ...whole.flatMap(y => y.split('-'))].filter(y => letters(y) > 1));      // an initial on its own isn't their name: it counts only in the whole box
+  const last = (whole[whole.length - 1] || '').toLowerCase(), parts = all.filter(y => PARTICLE.test(y));      // de/da/le…: before a word, or on its own only as the last word (Dr Anita Das)
+  const words = all.filter(y => !PARTICLE.test(y) || y.toLowerCase() === last).sort((x, y) => y.length - x.length);
   const pats = [];
   if (toks.length > 1) pats.push(toks.map(y => esc(bare(y))).join(SEP));
   if (rest.length > 1 && rest.length < toks.length) pats.push(rest.map(esc).join(SEP));
   if (words.length) pats.push(`(?:${(titles.length ? titles : ['dr', 'prof']).map(esc).join('|')})${SEP}${parts.length ? `(?:(?:${parts.map(esc).join('|')})[\\s-]+)*` : ''}(?:${words.map(esc).join('|')})`);
-  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]?s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
+  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]?s)?(?=$|[^\\p{L}'‘’ʼ-]|['‘’ʼ-](?!\\p{L}))`, 'giu'), '$1 '), t);      // never cut a word in two (D'Souza, Lee-Kai)
 };
 const holdsChild = (c, name) => { const t = recipeText(name); return c.some(w => nameIn(w, t)); };
 const parentWordIn = (p, name) => { const t = recipeText(name); return p.find(w => nameIn(w, t, true)); };

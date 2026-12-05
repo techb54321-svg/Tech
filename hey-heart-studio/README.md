@@ -19,7 +19,7 @@ anything about a child.
 **Name, age, tap.** The first screen is one card. For a typical family the clinician types the
 child's first name, taps the age and taps **Approve**. That tap is the sign-off and shows the QR
 code straight away: there is no build step, waiting screen or tick box. The first time on a
-computer the clinician also types their own name once.
+device the clinician also types their own name once.
 
 1. **New video** (`#choose`; old `#consult` links open it). The card opens **blank** for every
    family, with the cursor in the name box:
@@ -29,19 +29,23 @@ computer the clinician also types their own name once.
    - **Try a sample child** (or the link `#choose:sample`) fills in the demo sample: Mia, age 5,
      English, and "Dr Sarah" only if no clinician name is set yet. Sample values are marked
      "Sample" on screen and are never stored. Typing a different name leaves the sample, and
-     clears the sample clinician name.
+     clears the sample's age and clinician name. A name needs at least one letter ("123" is
+     refused with "Use letters for the child's first name.").
    - **You're approving** (the read-back next to the approve button) says, in words, exactly what
      the tap will send: "Mia's heart video · about 2½ min · plus a summary for the grown-ups",
-     the age version, the language and whether the voice is recorded or a computer voice, and
+     the age version, the language and the voice ("Heart's own voice", or "computer voice for 10
+     of 12 lines (Heart's own voice is recorded for ages 5–7 only)"), and
      what differs from the recipe (for example "+ Keep playing", "1 line reworded by you"), or
      "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
      **Read the whole summary** (shows the summary exactly as the family will read it; for a
-     translation it shows the translated text, with a switch to the English source) and
-     **▶ Watch the video**.
+     translation it shows the English version to check, with a switch to the translated text, and
+     says when the translation also has the fever sentence that the English has only with the
+     fever scene) and **▶ Watch the video** (shown once the clinician's name is in).
    - **Your name, as families will see it** appears only when no clinician name is set. It is
-     remembered on this computer (`heybody.clinician`) so it is asked for once. The approve
+     remembered on this device (`heybody.clinician`) so it is asked for once. The approve
      button says whose name goes on the page ("Approve as Dr Sarah"); **Not Dr Sarah?** under it
-     opens the name box on a shared computer, and **Forget my name on this computer** removes it.
+     opens the name box on a shared computer, and **Forget my name on this device** removes it.
+     Until a clinician name is in, summary text shows the gap as "[your name]".
    - **Approve** (Enter on the button) stays greyed until the name, age and clinician name are in,
      the topic is approved, at least one scene is chosen and "Get help if" is filled in. Tapping it
      while greyed says what is missing and moves to it. Pressing Enter in a box moves to the next
@@ -59,33 +63,42 @@ computer the clinician also types their own name once.
    **No phone camera? Play it on this screen** opens the family page on this screen. Along the
    bottom: **← Change something** (back to the card, with the details kept; approval is cleared
    only if something is changed), **Copy link** (falls back to showing the link to copy by hand)
-   and **Done · next family**. Escape also goes back to the card, which then says "Mia's code has
-   been shown" with **Show it again** and **Done · next family**.
+   and **Done · next family**. Escape, or the browser's Back (an iPad edge-swipe), also goes back to
+   the card, which then says "Mia's code has been shown" with **Show it again** and
+   **Done · next family**.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The scenes and questions go back to the recipe in
-   use, and the cursor goes to the name box. For 15 seconds a message offers **Show Mia's code
-   again**, in case the parent hadn't scanned it; only the link itself is held in memory for those
-   15 seconds. **Start again** (the link next to the name) clears the card without showing a code.
+   use, and the cursor goes to the name box. The hidden storyboard, preview and hand-over are
+   emptied too. For 15 seconds a message offers **Show Mia's code again**, in case the parent
+   hadn't scanned it; only the link is held in memory for those 15 seconds, and the offer goes as
+   soon as the next child's details are typed or tapped, so it can never be shown to the next
+   family. **Start again** (the link next to the name) clears the card without showing a code.
 4. **Change the wording** (`#review`, optional, from "Change what's in the video"): the
-   storyboard. The clinician can switch optional scenes, edit a line (an edited scene is tagged
+   storyboard. It opens once the child's name, age and the clinician's name are in, so it never
+   shows stand-in names; before that the link goes back to what is missing. The clinician can switch optional scenes, edit a line (an edited scene is tagged
    "Edited · not the signed-off wording") or the parent summary, change the language or buddy,
    watch the video and approve from there. The age is shown, not changed, here (it is set on the
    card). Any change is listed on the card's read-back before approving. Changing the child's or
    doctor's name, or the age, resets hand edits (they carry the old name or age wording) and
    clears approval.
 5. **Watch the video** (`#family` in the clinician's browser): the family page as the parent will
-   see it, with a bar on top to go back to the card or approve. With the teach-back scene in, the
+   see it, with a bar on top to go back to the card or approve. Like the storyboard, it needs the
+   names and the age first. With the teach-back scene in, the
    page starts with "Did Mia teach you?": the three things from the film as tick boxes for the
    parent. The ticks stay in that page; nothing is sent anywhere.
 6. **About the scenes** (`#library`): every topic, approved or on the way, with its sign-off
    details.
 
-Reloading the page, or coming back to it, starts blank (and says why): details about a child are
-never kept.
+Reloading the page, or coming back to it, starts blank at the top (and says why): details about a
+child are never kept.
+
+On wide screens (900px and up) the card has two columns: the boxes on the left, and the read-back
+with the approve button on the right, kept on screen while scrolling. On narrower screens it is
+one column and the approve row stays at the bottom of the screen.
 
 The standard recipe gives the standard film: the original 12 scenes, in the same order and with
-the same recorded voices, plus the teach-back scene before goodnight (13 scenes). The recorded
-voice is used for English, for unedited lines and for the names it was recorded with (Mia, Dr
+the same recorded voices, plus the teach-back scene before goodnight (13 scenes). Heart's own
+(recorded) voice is used for English, for unedited lines and for the names it was recorded with (Mia, Dr
 Sarah); anything else uses the computer voice, and the read-back says so.
 
 ## Rules that keep a mix safe
@@ -131,7 +144,8 @@ like the rest.** The line is voiced by the narrator (`voice/n-teach.mp3`).
 The QR code opens `index.html#family:<code>`. The code packs the names, age, language, buddy,
 chosen scenes and questions, hand edits and approval into the link itself, after the `#`, which
 browsers never send to a server. Opening it shows only the family page (no clinician steps).
-A damaged code falls back to the sample video. The approval travels in the link, so the
+A damaged code falls back to the sample video (Mia, from Dr Sarah, "for Mia and family"; the
+sample grown-up name "Priya" is no longer used). The approval travels in the link, so the
 parent's page says "Approved by" the clinician. The link uses the page's own address, so a
 parent can open it when the app is hosted at an ordinary web address. Inside the claude.ai
 artifact preview, the page's address belongs to the preview, so the code may only open for

@@ -59,15 +59,23 @@ nav.steps a i{font-style:normal;width:21px;height:21px;border-radius:50%;display
 nav.steps a[aria-current="page"]{background:var(--ink);color:var(--surface)}
 nav.steps a[aria-current="page"] i{background:var(--yellow);color:#1D2E3F}
 .demo-badge{font-size:12px;font-weight:700;color:var(--muted);background:var(--sunk);padding:3px 9px;border-radius:99px;white-space:nowrap}
-.demo-badge .db-short{display:none}
-@media (max-width:760px),(max-height:700px){header.top{position:static}}
+.demo-badge .db-short,.demo-badge .db-fam{display:none}
+/* studio only: the header scrolls away on short screens and shrinks on phones */
+@media (max-width:760px),(max-height:700px){body:not(.family-only) header.top{position:static}}
 @media (max-width:560px){
-  .brand span,nav.steps{display:none}
-  .demo-badge{margin-left:auto} .demo-badge .db-long{display:none} .demo-badge .db-short{display:inline}
-  .top .wrap{flex-wrap:nowrap;gap:10px}
+  body:not(.family-only) .brand span:not(.dot),body:not(.family-only) nav.steps{display:none}
+  body:not(.family-only) .demo-badge{margin-left:auto} body:not(.family-only) .demo-badge .db-long{display:none} body:not(.family-only) .demo-badge .db-short{display:inline}
+  body:not(.family-only) .top .wrap{flex-wrap:nowrap;gap:10px}
 }
 
 main{padding-block:16px 64px}
+/* a family opening their link sees only their video, with the same header and spacing as before */
+body.family-only nav.steps{display:none}
+body.family-only .brand{pointer-events:none}
+body.family-only .demo-badge{color:var(--warn);background:var(--warn-soft)}
+body.family-only .demo-badge .db-long{display:none}
+body.family-only .demo-badge .db-fam{display:inline}
+body.family-only main{padding-block:26px 64px}
 .view[hidden]{display:none!important}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
 .lede{color:var(--muted);max-width:66ch;margin:6px 0 0}
@@ -146,7 +154,8 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .fld{display:grid;gap:6px;min-width:0;align-content:start}
 .fld.wide{grid-column:1/-1}
 .lab-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:20px}
-.lab-row label{display:inline-flex;gap:6px;align-items:center}
+.lab-row{flex-wrap:wrap}
+.lab-row label,.lab-row .linkish{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 .fld input,.doc-row input{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:17px;font-weight:700;color:var(--ink);min-width:0;width:100%}
 .fld input::placeholder,.doc-row input::placeholder{font-weight:600;color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -156,7 +165,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .chip[aria-checked="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .linkish,.backlink,.rb-links a{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
-.hit{padding:12px 6px;margin:-12px -6px}
+.hit{padding:12.5px 6px;margin:-12.5px -6px}
 .approve-block{position:sticky;bottom:0;z-index:2;background:var(--surface);margin:0 -22px -22px;padding:12px 22px 16px;border-radius:0 0 var(--r) var(--r);display:grid;gap:10px;box-shadow:0 -10px 14px -14px rgba(29,46,63,.35)}
 .readback{background:var(--sunk);border-radius:12px;padding:11px 14px;display:grid;gap:4px;font-size:14px}
 .rb-h{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -176,17 +185,34 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .doc-row label{font-size:13px;font-weight:800;color:var(--muted)}
 .doc-row .notice{margin:0}
 .go{width:100%;min-height:52px;position:relative}
-.go .kbd{display:none;position:absolute;right:16px;font-size:12px;font-weight:800;opacity:.8;border:1px solid currentColor;border-radius:6px;padding:1px 6px}
-@media (pointer:fine){.go:focus-visible .kbd{display:inline-block}}
-.go-why{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.go .kbd{display:none;position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;opacity:.8;border:1px solid currentColor;border-radius:6px;padding:1px 6px}
+@media (pointer:fine){.go:focus-visible{padding-inline:86px}.go:focus-visible .kbd{display:inline-block}}
+.go-why{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .go-why.bad{color:var(--danger);font-weight:700}
 .go-recap{display:none;margin:0 0 6px;font-size:13px;font-weight:700;text-align:center}
+#go-row{background:var(--surface)}
+.doc-row .notice .linkish{white-space:nowrap}
+/* the header's height when it stays on screen, so the sticky approve column sits below it */
+:root{--hdr:0px}
+@media (min-width:761px) and (min-height:701px){:root{--hdr:64px}}
 /* wide screens: the form on the left, what you're approving and the button on the right, nothing covering anything */
 @media (min-width:900px){
   .quick,details.more.panel{max-width:1040px}
   .card-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:14px}
   .card-grid .fields{margin:0}
-  .approve-block{position:sticky;top:12px;bottom:auto;margin:0;padding:0;background:none;box-shadow:none;border-radius:0}
+  /* the column never grows taller than the screen: the summary scrolls inside it and the button stays at its foot */
+  .approve-block{position:sticky;top:calc(var(--hdr) + 8px);bottom:auto;background:none;box-shadow:none;border-radius:0;display:flex;flex-direction:column;max-height:calc(100dvh - var(--hdr) - 16px);overflow:auto;padding:4px;margin:-4px}
+  .approve-block>*{flex:none}
+  .approve-block .peek{flex:0 1 auto;min-height:96px;max-height:none}
+  #go-row{position:sticky;bottom:0;z-index:1;padding-top:2px}
+}
+/* narrower screens: everything in one column, only the button row stays at the bottom, and focused fields scroll clear of it */
+@media (max-width:899px){
+  html{scroll-padding-bottom:var(--gorow,150px)}
+  .approve-block{display:contents}
+  .readback,.peek{margin-bottom:10px}
+  #go-row{position:sticky;bottom:0;z-index:2;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -4px;box-shadow:0 -10px 14px -14px rgba(29,46,63,.35)}
+  .go-recap:not([hidden]){display:block}
 }
 details.more{max-width:860px;margin:0 auto}
 details.more>summary{cursor:pointer;padding:14px 18px;font-weight:800;list-style:none}
@@ -207,11 +233,6 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .quick{padding:16px 16px 18px}
   .fields{grid-template-columns:minmax(0,1fr)}
   .chip{height:40px;min-width:40px;padding:0 10px}
-  .approve-block{display:contents}
-  .readback{margin-bottom:10px}
-  .doc-row{margin-bottom:10px}
-  #go-row{position:sticky;bottom:0;z-index:2;background:var(--surface);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -4px}
-  .go-recap:not([hidden]){display:block}
   .go-long{display:none}
 }
 /* hand-over: the screen turns to the family */
@@ -251,7 +272,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .ho-buddies{margin-top:0;gap:4px}
   .ho-buddies .notice{display:none}
   .ho-scan .l{display:none} .ho-scan .s{display:inline}
-  .qr{width:min(240px,62vw,38vh)}
+  .qr{width:min(320px,62vw,38vh)}
 }
 @media (max-width:560px){
   #ho-recap{display:none}
@@ -259,6 +280,12 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .ho-btns .btn{padding:10px 8px;font-size:14px}
   #ho-done{grid-column:1/-1}
 }
+/* teach-back (family page) */
+.tb .tb-list{display:grid;gap:8px;margin-top:10px}
+.tb label{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--sunk);cursor:pointer}
+.tb input{width:20px;height:20px;accent-color:var(--ok)}
+.tb .tb-done{margin:10px 0 0;font-weight:800;color:var(--ok)}
+.full{grid-column:1/-1}
 /* processing overlay */
 .overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
 .proc{width:min(440px,100%);padding:22px}
@@ -444,7 +471,8 @@ body:not(.family-only) #fam-lang-wrap{display:none}
 .principles p{margin:0;font-size:14px;color:var(--muted)}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
-.toast-act{margin-left:8px;background:var(--yellow);color:#1D2E3F;vertical-align:middle}
+.toast{pointer-events:none}
+.toast-act{margin-left:8px;background:var(--yellow);color:#1D2E3F;vertical-align:middle;pointer-events:auto}
 
 @media (max-width:900px){
   .review-grid{grid-template-columns:minmax(0,1fr)}
@@ -469,6 +497,8 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .scene-count{margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* studio boxes are 16px on touch-size screens, so phones don't zoom in when one is tapped */
+@media (max-width:899px){.save-row input,.scene-b textarea,.sum-field textarea,.pers select{font-size:16px}}
 </style>
 
 <header class="top">
@@ -477,7 +507,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
     <nav class="steps" aria-label="Studio">
       <a href="#library" data-nav="library">About the scenes</a>
     </nav>
-    <span class="demo-badge" title="Everything runs in this page. No patient data is stored or sent."><span class="db-long">Demo · nothing about a child is stored or sent</span><span class="db-short">Demo · nothing stored or sent</span></span>
+    <span class="demo-badge" title="Everything runs in this page. No patient data is stored or sent."><span class="db-long">Demo · nothing about a child is stored or sent</span><span class="db-short">Demo · nothing stored or sent</span><span class="db-fam">Demo · no patient data is stored or sent</span></span>
   </div>
 </header>
 
@@ -506,7 +536,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
       </div>
       <div class="fld">
         <div class="lab-row"><label for="f-parent">Grown-up's name (optional)</label></div>
-        <input id="f-parent" value="" placeholder="Leave blank for “the family”" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        <input id="f-parent" value="" placeholder="If blank: “the family”" maxlength="20" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
       </div>
       <div class="fld wide">
         <div class="lab-row"><span id="age-lab">Age</span></div>
@@ -517,19 +547,19 @@ body:not(.family-only) #fam-lang-wrap{display:none}
         <div class="lab-row"><span id="lang-lab">Language</span></div>
         <div class="chips" id="lang-chips" role="radiogroup" aria-labelledby="lang-lab"></div>
       </div>
+      <div class="fld wide doc-row" id="doc-row" hidden>
+        <label for="f-doc">Your name, as families will see it</label>
+        <input id="f-doc" value="" placeholder="Dr …" maxlength="24" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        <p class="notice">Remembered on this device. Nothing about the child is. <button type="button" class="linkish" id="forget-doc" hidden>Forget my name on this device</button></p>
+      </div>
     </div>
     <div class="approve-block" id="approve-block">
       <div class="readback" id="readback"></div>
       <div class="peek" id="peek" hidden></div>
-      <div class="doc-row" id="doc-row" hidden>
-        <label for="f-doc">Your name, as families will see it</label>
-        <input id="f-doc" value="" placeholder="Dr …" maxlength="24" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
-        <p class="notice">Remembered on this computer. Nothing about the child is. <button type="button" class="linkish" id="forget-doc" hidden>Forget my name on this computer</button></p>
-      </div>
       <div class="go-row" id="go-row">
         <p class="go-recap" id="go-recap" hidden></p>
         <button class="btn btn-primary btn-lg go" id="go-qr" type="button" aria-disabled="true"><span id="go-label">Approve<span class="go-long"> and show QR code</span></span><span class="kbd" aria-hidden="true">Enter ⏎</span></button>
-        <p class="go-why" id="go-why" aria-live="polite"></p>
+        <p class="go-why" id="go-why"></p>
       </div>
     </div>
     </div>
@@ -659,7 +689,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
       <div class="ho-face"><img id="ho-av" src="avatars/hazel.jpg" alt=""></div>
       <h2 id="ho-title" tabindex="-1">Mia's heart video</h2>
       <p id="ho-who"></p>
-      <div class="ho-buddies"><h3 id="ho-pick"></h3><div class="ho-av-row" id="ho-avs"></div><p class="notice">Your buddy is in your video.</p></div>
+      <div class="ho-buddies"><h3 id="ho-pick"></h3><div class="ho-av-row" id="ho-avs"></div><p class="notice">Pick one before your grown-up scans.</p></div>
     </div>
     <div class="ho-qrside">
       <h2 class="ho-scan"><span class="l">Grown-ups: point your phone camera here</span><span class="s">Grown-ups: scan with your phone camera</span></h2>
@@ -698,7 +728,7 @@ const S = {
   edits: {}, summary: null, sumEdited: new Set(), approved: false,
   lang: 'en', avatar: 'hazel',
 };
-const fill = t => t.replace(/\{name\}/g, S.name).replace(/\{parent\}/g, S.parent).replace(/\{doctor\}/g, S.doc || 'the doctor');
+const fill = t => t.replace(/\{name\}/g, S.name).replace(/\{parent\}/g, S.parent).replace(/\{doctor\}/g, S.doc || '[your name]');     // a marked gap until the clinician's name is in
 
 /* ---------- scene library: Heart · Innocent murmur v1.0 ---------- */
 // a/b = Ken Burns start/end window as [x%, y%, width%] of the square page; height = width * 9/16
@@ -970,16 +1000,20 @@ document.addEventListener('click', e => {
   const av = e.target.closest('[data-av]');
   if (av) { S.avatar = av.dataset.av; S.approved = false; renderPickers(); refresh(); return; }
   const ag = e.target.closest('[data-age]');
-  if (ag) { hideReloadNote(); if ($('#f-age').value !== ag.dataset.age) setAge(+ag.dataset.age); return; }
+  if (ag) { hideReloadNote(); dropShowAgain(); sampleAge = false; if ($('#f-age').value !== ag.dataset.age) setAge(+ag.dataset.age); return; }
   const lc = e.target.closest('[data-langchip]');
-  if (lc) { hideReloadNote(); if (lc.dataset.langchip !== S.lang) setLang(lc.dataset.langchip); return; }
+  if (lc) { hideReloadNote(); dropShowAgain(); if (lc.dataset.langchip !== S.lang) setLang(lc.dataset.langchip); return; }
   const ha = e.target.closest('[data-hoav]');
   if (ha) { buddyOnHandover(ha.dataset.hoav); return; }
   const rc = e.target.closest('[data-recipe]');
-  if (rc) { const r = allRecipes().find(x => x.id === rc.dataset.recipe); if (r && r.id !== curRecipe) applyRecipe(r); return; }
+  if (rc) { const r = allRecipes().find(x => x.id === rc.dataset.recipe); if (r && r.id !== curRecipe) { dropShowAgain(); applyRecipe(r); } $(`#recipe-chips [data-recipe="${CSS.escape(rc.dataset.recipe)}"]`)?.focus(); return; }
   if (e.target.closest('#not-you')) { docRowOpen = true; renderGo(); $('#f-doc').focus(); $('#f-doc').select(); return; }
-  if (e.target.closest('#peek-btn')) { peekOpen = !peekOpen; renderFilm(); return; }
-  if (e.target.closest('#peek-lang')) { peekEnglish = !peekEnglish; renderPeek(); return; }
+  if (e.target.closest('#peek-btn')) {
+    peekOpen = !peekOpen; renderFilm(); $('#peek-btn')?.focus({preventScroll: true});
+    if (peekOpen) requestAnimationFrame(() => $('#go-row').scrollIntoView({block: 'nearest'}));     // the button stays on screen
+    return;
+  }
+  if (e.target.closest('#peek-lang')) { peekEnglish = !peekEnglish; renderPeek(); $('#peek-lang')?.focus({preventScroll: true}); return; }
 });
 document.addEventListener('change', e => { if (e.target.matches('[data-lang]')) setLang(e.target.value); });
 function setAge(a){
@@ -1097,11 +1131,20 @@ function route(){
   if (hv === 'family' && code) {
     $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
     player.stop();
-    openFamilyLink(code).then(() => { if (curView() === 'family') renderFamily(); });
+    openFamilyLink(code).then(() => {
+      // a damaged link shows the sample video, with the sample's doctor, exactly as before
+      if (familyCode !== code && !S.doc) { S.doc = 'Dr Sarah'; $('#f-doc').value = S.doc; }
+      if (curView() === 'family') renderFamily();
+    });
     return;
   }
   if (hv === 'choose' && code === 'sample') { fillSample(); try { history.replaceState(null, '', '#choose'); } catch {} }
-  const v = curView();
+  let v = curView();
+  if ((v === 'review' || v === 'family') && !(ready() && S.doc)) {
+    try { history.replaceState(null, '', '#choose'); } catch {}
+    v = 'choose';
+    if (!reloadNote) { tried = true; setTimeout(() => { toast(`${blocker()} The storyboard and the video use the real names and the child's age version.`); focusMissing(); }, 0); }
+  }
   $$('[data-back]').forEach(a => a.textContent = kid() ? `← Back to ${kid()}'s details` : '← Back to new video');
   $$('.view').forEach(el => el.hidden = el.dataset.view !== v);
   $$('nav.steps a').forEach(a => { if (a.dataset.nav !== v) a.removeAttribute('aria-current'); else a.setAttribute('aria-current','page'); });
@@ -1115,6 +1158,20 @@ function route(){
 window.addEventListener('hashchange', route);
 const go = v => { if (location.hash === '#' + v) route(); else location.hash = v; };
 
+// keep toasts clear of the sticky approve row, and at the top while the hand-over is showing
+function placeToast(){
+  const tt = $('#toast'); tt.style.top = ''; tt.style.bottom = '';
+  if (!$('#handover').hidden) { tt.style.top = 'calc(12px + env(safe-area-inset-top,0px))'; tt.style.bottom = 'auto'; return; }
+  const r = $('#go-row').getBoundingClientRect();
+  if (curView() === 'choose' && r.height && r.top < innerHeight && r.bottom >= innerHeight - 2) tt.style.bottom = `calc(${Math.round(innerHeight - r.top) + 10}px + env(safe-area-inset-bottom,0px))`;
+}
+// the next family has started (or a new code is showing): the last child's code is no longer offered
+function dropShowAgain(){
+  if (!lastShown) return;
+  lastShown = null;
+  const tt = $('#toast');
+  if (tt.querySelector('.toast-act')) { clearTimeout(toast.h); toast.expire = null; tt.hidden = true; tt.textContent = ''; }
+}
 function toast(msg, action){
   const tt = $('#toast'); tt.textContent = msg; tt.hidden = false;
   if (toast.expire) { toast.expire(); toast.expire = null; }
@@ -1124,14 +1181,17 @@ function toast(msg, action){
     tt.append(' ', b); toast.expire = action.expire || null;
   }
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => { tt.hidden = true; if (toast.expire) { toast.expire(); toast.expire = null; } }, action?.ms || 5200);
+  placeToast();
+  toast.h = setTimeout(() => { tt.hidden = true; tt.textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }, action?.ms || 5200);
 }
 
 /* ---------- names ---------- */
-let tried = false, shownFor = '', lastShown = null, docRowOpen = false, peekOpen = false, peekEnglish = true, reloadNote = false, coreOpen = false;
+let sampleAge = false, tried = false, shownFor = '', lastShown = null, docRowOpen = false, peekOpen = false, peekEnglish = true, reloadNote = false, coreOpen = false;
 const cleanName = x => x.replace(/[^\p{L}\p{M}' -]/gu, '').slice(0, 20);
 // the typed first name, or '' (the studio never shows the internal fallback)
-const kid = () => $('#f-name').value.trim() ? S.name : '';
+const hasLetter = x => /\p{L}/u.test(x);
+const nameOK = () => hasLetter(cleanName($('#f-name').value.trim()));
+const kid = () => nameOK() ? S.name : '';
 function syncNames(){
   const typed = cleanName($('#f-name').value.trim());
   // a new child after a code was shown: the last family's grown-up must not carry over
@@ -1141,7 +1201,7 @@ function syncNames(){
   }
   if (S.sample && typed !== 'Mia') leaveSample();
   const prev = [S.name, S.parent, S.doc, S.age].join('|');
-  S.name = typed || 'Mia';
+  S.name = hasLetter(typed) ? typed : 'Mia';
   S.parent = $('#f-parent').value.trim();
   S.doc = $('#f-doc').value.trim();
   const newAge = $('#f-age').value ? +$('#f-age').value : S.age;      // "Choose" keeps the wording until an age is picked
@@ -1155,7 +1215,7 @@ function syncNames(){
   if (curView() === 'choose') { renderPicks(); renderQuestions(); renderFilm(); }
 }
 ['#f-name','#f-parent','#f-doc','#f-age'].forEach(s => $(s).addEventListener('input', syncNames));
-$('#card').addEventListener('input', hideReloadNote);
+$('#card').addEventListener('input', () => { hideReloadNote(); dropShowAgain(); });
 function hideReloadNote(){ if (reloadNote) { reloadNote = false; renderNotices(); } }
 // the clinician's name is remembered on this computer (it is not patient data); nothing about a child is
 const CKEY = 'heybody.clinician';
@@ -1164,27 +1224,29 @@ $('#f-doc').value = storedDoc();
 $('#f-doc').addEventListener('input', () => {
   S.sampleDoc = false;
   try { const v = $('#f-doc').value.trim(); if (v) localStorage.setItem(CKEY, v); else localStorage.removeItem(CKEY); } catch {}
+  $('#forget-doc').hidden = !storedDoc();
 });
 $('#forget-doc').addEventListener('click', () => {
   try { localStorage.removeItem(CKEY); } catch {}
   $('#f-doc').value = ''; S.sampleDoc = false; docRowOpen = true; syncNames(); $('#f-doc').focus();
-  toast('Your name is forgotten on this computer.');
+  toast('Your name is forgotten on this device.');
 });
 // the sample child, for demos: clearly marked, never stored
 function fillSample(){
   if (S.lang !== 'en') setLang('en');
   $('#f-name').value = 'Mia'; $('#f-parent').value = ''; $('#f-age').value = '5';
   if (!$('#f-doc').value.trim()) { $('#f-doc').value = 'Dr Sarah'; S.sampleDoc = true; }
-  S.sample = true; shownFor = '';
+  S.sample = true; sampleAge = true; shownFor = ''; dropShowAgain(); hideReloadNote();
   syncNames(); renderPickers(); renderChoose();
 }
 function leaveSample(){
   S.sample = false;
+  if (sampleAge) { $('#f-age').value = ''; sampleAge = false; }
   if (S.sampleDoc) { $('#f-doc').value = ''; S.sampleDoc = false; docRowOpen = true; }
 }
 $('#name-link').addEventListener('click', () => {
   if (untouched()) { fillSample(); $('#f-name').focus(); }
-  else if (handoverLink) nextFamily();
+  else if (S.approved && handoverLink) nextFamily();
   else { const was = kid(); clearFamily(); toast(was ? `Cleared. Nothing about ${was} was kept.` : 'Cleared.'); }
 });
 const untouched = () => !$('#f-name').value.trim() && !$('#f-parent').value.trim() && !$('#f-age').value && S.lang === 'en';
@@ -1269,7 +1331,8 @@ const signoffDetailHTML = x => `${esc(x.t)} ${esc(x.version)} · approved by <sp
 $('#signoff-btn').addEventListener('click', () => { const b = $('#signoff-box'); b.hidden = !b.hidden; $('#signoff-btn').setAttribute('aria-expanded', String(!b.hidden)); });
 // why the approve button can't be used yet, or '' when it can
 function blocker(){
-  const nm = $('#f-name').value.trim(), ag = $('#f-age').value;
+  const nm = nameOK(), ag = $('#f-age').value;
+  if (!nm && $('#f-name').value.trim()) return "Use letters for the child's first name.";
   if (!nm && !ag) return "Add the child's first name and age.";
   if (!nm) return "Add the child's first name.";
   if (!ag) return `Pick ${S.name}'s age.`;
@@ -1282,7 +1345,7 @@ function blocker(){
 // move to the first thing still missing, or to the approve button
 function focusMissing(){
   let el;
-  if (!$('#f-name').value.trim()) el = $('#f-name');
+  if (!nameOK()) el = $('#f-name');
   else if (!$('#f-age').value) el = $('#age-chips [tabindex="0"]') || $('#age-chips [data-age]');
   else if (!S.doc) { docRowOpen = true; renderGo(); el = $('#f-doc'); }
   else el = $('#go-qr');
@@ -1292,9 +1355,11 @@ const fmtHalf = ms => { const h = Math.max(1, Math.round(ms / 30000)) / 2; retur
 const withLang = (l, fn) => { const o = S.lang; S.lang = l; try { return fn(); } finally { S.lang = o; } };
 function voiceLine(){
   const v = activeScenes().filter(s => s.voice), cv = v.filter(s => !voiceOK(s));
-  if (!cv.length) return "Heart's recorded voice";
-  if (cv.every(s => s.voicedFor && !(s.id in S.edits) && baseText(s) === s.text)) return `Heart's recorded voice, except ${cv.length} line${cv.length > 1 ? 's that say' : ' that says'} names`;
-  return `${cv.length} of ${v.length} lines in a computer voice`;
+  if (!cv.length) return "Heart's own voice";
+  if (cv.every(s => s.voicedFor && !(s.id in S.edits) && baseText(s) === s.text)) return `Heart's own voice, except ${cv.length} line${cv.length > 1 ? 's that say' : ' that says'} names`;
+  const why = cv.some(s => baseText(s) !== s.text) ? `Heart's own voice is recorded for ages ${BANDS.find(b => b[0] === 'mid')[1]} only`
+    : cv.some(s => s.id in S.edits) ? 'lines you reworded' : 'other names';
+  return `computer voice for ${cv.length} of ${v.length} lines (${why})`;
 }
 const recipeName = () => { const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; return r.builtin ? null : r.name; };
 // what differs from the recipe in use, named rather than counted
@@ -1312,7 +1377,7 @@ function changePills(){
     c.ed ? `<span class="pill red">${c.ed === 1 ? '1 line' : c.ed + ' lines'} reworded by you</span>` : '',
     c.sm ? '<span class="pill red">Summary edited by you</span>' : ''].join('');
 }
-const ready = () => !!($('#f-name').value.trim() && $('#f-age').value);
+const ready = () => !!(nameOK() && $('#f-age').value);
 const langLine = () => S.lang === 'en'
   ? `<div class="rb-sub">Age ${S.age} · ages ${BANDLABEL()} version · English · ${esc(voiceLine())}</div>`
   : `<div class="rb-sub tr">Age ${S.age} · ${STUDIO_LANG[S.lang].n}: draft translation, not yet certified · same words for every age · computer voice</div>`;
@@ -1322,14 +1387,24 @@ function renderReadback(){
   const sm = S.summary || defaultSummary();
   let todo;
   if (S.lang === 'en') todo = S.sumEdited.has('todo') ? `, from the parent summary (edited by you): “${esc(sm.todo)}”` : `, from the parent summary: “${esc(sm.todo)}”`;
-  else todo = S.sumEdited.has('todo') ? `, edited by you, exactly as they get it: “${esc(sm.todo)}”` : `, English source for you to check: “${esc(withLang('en', () => defaultSummary().todo))}”`;
+  else todo = S.sumEdited.has('todo') ? `, edited by you, exactly as they get it: “${esc(sm.todo)}”` : `, English version for you to check: “${esc(withLang('en', () => defaultSummary().todo))}”`;
   rb.innerHTML = `<div class="rb-h">You're approving</div>
     <div class="rb-main">${esc(S.name)}'s heart video · ${fmtHalf(estTotal())} · plus a summary for ${S.parent ? esc(S.parent) : 'the grown-ups'}${S.sample ? ' <span class="pill warn">Sample child</span>' : ''}</div>
     ${langLine()}
     <div class="rb-chg">${changePills()}</div>
     ${quizGap() ? '<div class="rb-gap">The quiz asks "Can you still run and play?" but no chosen scene says so. Add one under "Change what\'s in the video" below.</div>' : ''}
     <div class="rb-todo"><b>What to do</b>${todo}</div>
-    <div class="rb-links"><button type="button" class="linkish hit" id="peek-btn" aria-expanded="${peekOpen}" aria-controls="peek">${peekOpen ? 'Hide the summary' : 'Read the whole summary'}</button><a href="#family">▶ Watch the video</a></div>`;
+    <div class="rb-links"><button type="button" class="linkish hit" id="peek-btn" aria-expanded="${peekOpen}" aria-controls="peek">${peekOpen ? 'Hide the summary' : 'Read the whole summary'}</button>${S.doc ? '<a href="#family">▶ Watch the video</a>' : ''}</div>`;
+}
+// the translated summaries always carry the fever sentence; the English has it only with the fever scene (worked out, not retyped)
+function trExtra(){
+  if (S.lang === 'en' || S.picked.has('fever') || S.sumEdited.size) return '';
+  const o = S.picked, a = withLang('en', () => defaultSummary().means);
+  S.picked = new Set([...o, 'fever']);
+  let b; try { b = withLang('en', () => defaultSummary().means); } finally { S.picked = o; }
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return b.slice(i, b.length - j).trim();
 }
 function renderPeek(){
   const pk = $('#peek');
@@ -1341,7 +1416,7 @@ function renderPeek(){
   const d = showEn ? withLang('en', () => { const x = grab(); if (!S.summary) return x; x.sm = defaultSummary(); return x; }) : grab();
   const intro = !tr ? `Exactly what ${esc(who)} will read under the video:`
     : edited ? "You've edited this summary, so this is exactly what they get."
-    : showEn ? `English source text, for you to check. ${esc(S.name)}'s family gets the ${lang} draft translation. <button type="button" class="linkish" id="peek-lang">Show the ${lang}</button>`
+    : showEn ? `English version, for you to check. ${esc(S.name)}'s family gets the ${lang} draft translation${trExtra() ? `, which also says: “${esc(trExtra())}”` : '.'} <button type="button" class="linkish" id="peek-lang">Show the ${lang}</button>`
     : `Exactly what ${esc(S.name)}'s family will read, in ${lang}: <button type="button" class="linkish" id="peek-lang">Show the English</button>`;
   const rtl = tr && !showEn && LANG().rtl;
   pk.innerHTML = `<div class="pk-intro">${intro}</div><div class="pk-body"${rtl ? ' dir="rtl"' : ''} style="display:grid;gap:8px">
@@ -1372,8 +1447,15 @@ function renderGo(){
   rc.textContent = ready() ? `${S.name}, ${S.age} · ${STUDIO_LANG[S.lang].n}${S.lang !== 'en' ? ' (draft)' : ''}${S.parent ? ' · for ' + S.parent : ''}` : '';
   $('#name-link').textContent = untouched() ? 'Try a sample child' : 'Start again';
   $('#sample-pill').hidden = !S.sample;
+  requestAnimationFrame(() => document.documentElement.style.setProperty('--gorow', ($('#go-row').offsetHeight + 12) + 'px'));
+}
+// a code belongs to one approval: once something changes, the old link is not kept
+function dropStaleLink(){
+  if (S.approved || !handoverLink || !$('#handover').hidden) return;
+  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
 }
 function renderNotices(){
+  dropStaleLink();
   const shown = !!(S.approved && handoverLink && $('#handover').hidden);
   $('#shown-note').hidden = !shown;
   if (shown) $('#shown-text').textContent = `${S.name}'s code has been shown.`;
@@ -1396,7 +1478,7 @@ function renderPicks(){
     <details class="core-d"${coreOpen ? ' open' : ''}><summary>Always in the video (${core.length} core scenes)</summary>${core.map(pickRow).join('')}</details>
     ${quizGap() ? QUIZ_GAP_NOTE() : ''}`;
   $('#add-h').textContent = kid() ? `Add to ${kid()}'s video` : 'Add to the video';
-  $('#scene-sub').textContent = `${topic().t} · ages ${BANDLABEL()}`;
+  $('#scene-sub').textContent = $('#f-age').value ? `${topic().t} · ages ${BANDLABEL()}` : `${topic().t} · pick an age to see the version for that age`;
 }
 $('#picks').addEventListener('toggle', e => { if (e.target.classList?.contains('core-d')) coreOpen = e.target.open; }, true);
 $('#picks').addEventListener('change', e => {
@@ -1405,8 +1487,10 @@ $('#picks').addEventListener('change', e => {
   renderPicks(); renderFilm();
   $(`#picks input[data-pick="${id}"]`)?.focus();     // keep keyboard users in place after the list is redrawn
 });
+// with no name typed yet, the questions show a marked gap rather than the internal sample name
+const withName = (n, fn) => { const o = S.name; S.name = n; try { return fn(); } finally { S.name = o; } };
 function renderQuestions(){
-  $('#qpicks').innerHTML = QA('en').map(([q, a], i) => `<label class="qpick"><input type="checkbox" data-q="${i}" ${S.questions.has(i) ? 'checked' : ''}><span>${esc(q)}<small>${esc(a)}</small></span></label>`).join('');
+  $('#qpicks').innerHTML = (kid() ? QA('en') : withName('[name]', () => QA('en'))).map(([q, a], i) => `<label class="qpick"><input type="checkbox" data-q="${i}" ${S.questions.has(i) ? 'checked' : ''}><span>${esc(q)}<small>${esc(a)}</small></span></label>`).join('');
 }
 $('#qpicks').addEventListener('change', e => {
   const i = e.target.dataset.q; if (i === undefined) return;
@@ -1468,8 +1552,8 @@ function applyRecipe(r, quiet){
 $('#recipe-save').addEventListener('click', () => {
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
-  const kid = S.name.trim().toLowerCase();
-  if (kid && new RegExp(`(^|[^\\p{L}])${kid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(name)) { toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }
+  const nm = kid().trim().toLowerCase();
+  if (nm && new RegExp(`(^|[^\\p{L}])${nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(name)) { toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }
   if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
   const old = loadRecipes(), prev = old.find(r => r.name.toLowerCase() === name.toLowerCase());
   const r = {id: prev?.id || 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
@@ -1502,7 +1586,7 @@ function renderReview(){
   $('#rv-title').textContent = kid() ? `Change the wording for ${kid()}'s video` : 'Change the wording for the video';
   const v = activeScenes().filter(s => s.voice), cvn = v.filter(s => !voiceOK(s)).length;
   const banner = S.lang !== 'en' ? 'Draft translation for the demo. Needs certified medical translation before real use. Age versions are English-only for now. Read by the phone\'s computer voice.'
-    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from Heart's recorded lines (another name, age version or your edits).` : '';
+    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from what Heart's own voice says (another name, age version or your edits).` : '';
   $('#rv-banner').textContent = banner; $('#rv-banner').hidden = !banner;
   const story = $('#story'); story.innerHTML = quizGap() ? QUIZ_GAP_NOTE() : '';
   let n = 0;
@@ -1542,6 +1626,7 @@ function renderReview(){
   updateApprove();
 }
 function updateApprove(){
+  dropStaleLink();
   const seekOK = !!(S.summary?.seek || '').trim();
   $('#approve').setAttribute('aria-disabled', String(!!blocker()));
   $('#approve').textContent = approveText();
@@ -1557,7 +1642,8 @@ async function handOver(){
     else { renderFilm(); focusMissing(); }
     return;
   }
-  S.approved = true; docRowOpen = false; shownFor = S.name;
+  dropShowAgain();
+  S.approved = true; docRowOpen = false; shownFor = S.name; peekOpen = false;
   const code = await packFamily();
   handoverLink = location.href.split('#')[0] + '#family:' + code;
   fillHandover();
@@ -1569,16 +1655,16 @@ function recapHTML(){
   return `<b>✓ Approved by ${esc(S.doc)}</b> · ${esc(S.name)}, ${S.age} · ${lang} · ${recipeName() ? `“${esc(recipeName())}”` : 'standard recipe'}`
     + (S.parent ? ` · for ${esc(S.parent)}` : '') + (changeList().any ? ` · changed for ${esc(S.name)}` : '') + (S.sample ? ' · sample' : '');
 }
-function drawQR(link){
+function drawQR(link, child = S.name){
   let drawn = false;
   if (typeof qrcode === 'function') {
     for (const level of ['M', 'L']) {
-      try { const q = qrcode(0, level); q.addData(link); q.make(); $('#ho-qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 4, scalable: true, alt: `Code that opens ${S.name}'s video`}); drawn = true; break; } catch {}
+      try { const q = qrcode(0, level); q.addData(link); q.make(); $('#ho-qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 4, scalable: true, alt: `Code that opens ${child}'s video`}); drawn = true; break; } catch {}
     }
   }
   $('#ho-qr').hidden = !drawn;
   $('#ho-note').textContent = drawn
-    ? `The video and summary open on your phone. No app, no sign-in. Nothing about ${S.name} is stored or sent.`
+    ? `The video and summary open on your phone. No app, no sign-in. Nothing about ${child} is stored or sent.`
     : 'This link is too long for a code (usually from long hand edits). Use Copy link instead.';
 }
 function fillHandover(){
@@ -1590,12 +1676,16 @@ function fillHandover(){
   $('#ho-link').value = handoverLink; $('#ho-linkwrap').hidden = true;
   renderPickers(); drawQR(handoverLink);
 }
+let hoOpener = null, hoPop = null;
 function openHandover(reshow){
+  hoOpener = document.activeElement;
+  try { if (!history.state?.ho) history.pushState({ho: 1}, ''); } catch {}
   $('#handover').classList.toggle('reshow', !!reshow);
   $('#handover').hidden = false;
   $('header.top').inert = true; $('main').inert = true;
   $('#ho-title').focus();
   if (curView() === 'family') renderFamily();
+  if (!$('#toast').hidden) placeToast();
 }
 // the child picks a buddy while the grown-up scans; the buddy is a picture, so the approval stands (flagged for Dr Sarah)
 function buddyOnHandover(id){
@@ -1603,50 +1693,79 @@ function buddyOnHandover(id){
   S.avatar = id; renderPickers(); $('#ho-av').src = `avatars/${id}.jpg`;
   packFamily().then(c => { handoverLink = location.href.split('#')[0] + '#family:' + c; $('#ho-link').value = handoverLink; drawQR(handoverLink); });
 }
-function closeHandover(){
-  if ($('#handover').hidden) return;
+// Back on the hand-over: close it and keep everything; once its history entry is left, run what was waiting (hoPop)
+window.addEventListener('popstate', () => {
+  if (!$('#handover').hidden && !history.state?.ho) { closeHandover(true); return; }
+  const f = hoPop; hoPop = null; f?.();
+});
+// returns true when it stepped back out of the hand-over's history entry (anything that navigates next waits for that)
+function closeHandover(fromBack){
+  if ($('#handover').hidden) return false;
+  const wasReshow = $('#handover').classList.contains('reshow');
   $('#handover').hidden = true; $('#handover').classList.remove('reshow');
   $('header.top').inert = false; $('main').inert = false;
+  if (wasReshow) { $('#ho-link').value = handoverLink; if (!handoverLink) $('#ho-qr').innerHTML = ''; }    // the re-shown code is not kept
   const v = curView();
-  if (v === 'choose') { renderFilm(); $('#go-qr').focus(); }
+  if (v === 'choose') renderFilm();
+  if (v === 'review') updateApprove();
   if (v === 'family') renderFamily();
+  if (!$('#toast').hidden) placeToast();
+  // focus goes back where it came from, or to the empty name box after a re-show, or to the approve button
+  const o = hoOpener; hoOpener = null;
+  const back = v === 'choose' && !nameOK() ? $('#f-name')
+    : o && o.isConnected && o.offsetParent && !o.closest('#handover, #toast') && o !== document.body ? o
+    : ({choose: $('#go-qr'), review: $('#approve'), family: $('#fam-approve')})[v];
+  back?.focus();
+  if (!fromBack && history.state?.ho) { try { history.back(); return true; } catch {} }
+  return false;
 }
+const afterHandover = (pending, fn) => {
+  if (!pending) { fn(); return; }
+  hoPop = fn; setTimeout(() => { if (hoPop === fn) { hoPop = null; fn(); } }, 400);     // in case the browser never reports the step back
+};
 // clear everything about this child, ready for the next one (the recipe and the clinician's name stay)
 function clearFamily(){
-  closeHandover();
+  const pending = closeHandover();
   $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = '';
-  S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
+  S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false; S.age = 5;     // 5 is the fresh-page default, so nothing of the last child's age version stays on screen
   handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
   if (S.lang !== 'en') S.lang = 'en';
   S.sample = false; tried = false; shownFor = ''; peekOpen = false; peekEnglish = true; reloadNote = false;
   if (S.sampleDoc) { $('#f-doc').value = ''; S.sampleDoc = false; }
   docRowOpen = !$('#f-doc').value.trim();
+  // nothing about this child stays in the hidden pages either (each is rebuilt when it's next opened)
+  ['#story', '#summary-edit', '#grown'].forEach(x => $(x).innerHTML = '');
+  ['#rv-title', '#fam-eyebrow', '#fam-title', '#start-label', '#fam-gets', '#ho-title', '#ho-who', '#ho-pick', '#ho-recap', '#ho-note'].forEach(x => $(x).textContent = '');
+  player.load([]);
+  updateApprove(); $('#fam-approve').textContent = approveText(); $('#fam-done').hidden = true;
   $('#more').open = false; $('#signoff-box').hidden = true; $('#signoff-btn').setAttribute('aria-expanded', 'false');
   syncNames();
   const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; applyRecipe(r, true) || applyRecipe(BUILTIN[0], true);
   renderPickers();
-  if (curView() !== 'choose') go('choose'); else renderChoose();
-  setTimeout(() => $('#f-name').focus(), 60);
+  afterHandover(pending, () => {
+    if (curView() !== 'choose') go('choose'); else renderChoose();
+    setTimeout(() => $('#f-name').focus(), 60);
+  });
 }
 function nextFamily(){
   if ($('#handover').classList.contains('reshow')) { closeHandover(); return; }
   const child = S.name, wasLang = S.lang !== 'en';
-  // only the link string itself is kept, in memory, for 15 seconds
-  lastShown = handoverLink ? {link: handoverLink, title: $('#ho-title').textContent, who: $('#ho-who').textContent, recap: $('#ho-recap').innerHTML} : null;
+  // only the link string itself is kept, in memory, for 15 seconds, and only until the next family is started
+  lastShown = S.approved && handoverLink ? {link: handoverLink, child, av: S.avatar, title: $('#ho-title').textContent, who: $('#ho-who').textContent, recap: $('#ho-recap').innerHTML} : null;
   clearFamily();
   toast(`Ready for the next family. ${child}'s details are cleared.${wasLang ? ' Language is back to English.' : ''}`,
     lastShown ? {label: `Show ${child}'s code again`, run: reshowLast, ms: 15000, expire: () => { lastShown = null; }} : null);
 }
 function reshowLast(){
   if (!lastShown) return;
-  $('#ho-title').textContent = lastShown.title; $('#ho-who').textContent = lastShown.who; $('#ho-recap').innerHTML = lastShown.recap;
-  $('#ho-link').value = lastShown.link; $('#ho-linkwrap').hidden = true; drawQR(lastShown.link);
+  $('#ho-title').textContent = lastShown.title; $('#ho-who').textContent = lastShown.who; $('#ho-recap').innerHTML = lastShown.recap; $('#ho-av').src = `avatars/${lastShown.av}.jpg`;
+  $('#ho-link').value = lastShown.link; $('#ho-linkwrap').hidden = true; drawQR(lastShown.link, lastShown.child);
   openHandover(true);
 }
 $('#ho-done').addEventListener('click', nextFamily);
 $('#fam-done').addEventListener('click', nextFamily);
 $('#ho-back').addEventListener('click', closeHandover);
-$('#ho-open').addEventListener('click', () => { closeHandover(); go('family'); });
+$('#ho-open').addEventListener('click', () => afterHandover(closeHandover(), () => { go('family'); setTimeout(() => $('#start')?.focus(), 60); }));
 $('#ho-copy').addEventListener('click', async () => {
   const link = $('#ho-link').value;
   try { await navigator.clipboard.writeText(link); toast('Link copied.'); }
@@ -2138,6 +2257,7 @@ syncNames();
 try { const id = localStorage.getItem(LKEY); const r = id && allRecipes().find(x => x.id === id); if (r) applyRecipe(r, true); } catch {}
 docRowOpen = !S.doc;
 // after a reload the page starts blank, and says so
+try { history.scrollRestoration = 'manual'; } catch {}
 try { const nav = performance.getEntriesByType('navigation')[0]; reloadNote = !!nav && (nav.type === 'reload' || nav.type === 'back_forward'); } catch {}
 route();
 })();

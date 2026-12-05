@@ -90,7 +90,8 @@ a device the clinician taps the video once and types their own name once.
      Tapping it while greyed says what is missing and moves to it ("Choose a video from the
      library first." moves to the tiles). Pressing Enter in a box moves to the next missing
      thing; it never approves. On a phone the pinned approve row also names the video
-     ("Mia, 5 · Innocent murmur · English", or the saved recipe's name).
+     ("Mia, 5 · Innocent murmur · English", or the saved recipe's name). That line never wraps:
+     a long recipe name is shortened with "…" first.
 2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
    and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
    camera here"), with a one-line recap of what was approved. The child can pick a different
@@ -128,7 +129,7 @@ a device the clinician taps the video once and types their own name once.
    and goes back to the card with the cursor in the name box. Topics on the way are shown muted,
    with no button.
 
-Reloading the page, or coming back to it, starts blank at the top (and says why): details about a
+Reloading the page, or coming back to it, starts blank (and says why): details about a
 child are never kept. (The family's own page keeps its place on reload, as it always has.) If a
 family's link is opened in the studio's own tab, going Back to the studio reloads it blank, so the
 link's details never land on the card. The browser's Back and Forward never bring up a "what's
@@ -143,8 +144,9 @@ read-back with the approve button on the right, kept on screen while scrolling. 
 screens it is one column (library, then the boxes, then the read-back) and the approve row stays
 at the bottom of the screen, also while the scene list is open. On a short screen the card is
 scrolled just far enough, when it opens and after **Done**, that the name box and the age row are
-both in view above the approve row (after a reload it stays at the top, so the note saying why
-the card is blank is seen).
+both in view above the approve row. After a reload it scrolls no further than keeps the note
+saying why the card is blank in view, and after going Back from a family's link it stays at the
+top (so Forward opens that page at its top).
 
 The standard recipe gives the standard film: the original 12 scenes, in the same order and with
 the same recorded voices, plus the teach-back scene before goodnight (13 scenes). Heart's own
@@ -209,11 +211,21 @@ step 1's library, after the built-in "Innocent murmur" tile, and each saved tile
 ways it differs from the standard one. The last one used is ticked again next time
 (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
 recipe name containing the child's or the grown-up's name (the refused name is cleared from the
-box, and **Done** and **Start again** clear the box too, so it can't be saved later). Because the
-library comes before the name, a recipe can be saved before the child's name is typed: if the
-recipe in use turns out to contain this family's name, Approve stays greyed ("The saved recipe …
-has this family's name in it … Delete it under "Change scenes or questions" first.") until it is
-deleted, so the name is not kept or shown to later families. Saving under an existing name replaces that recipe; the
+box, and **Done** and **Start again** clear the box too, so it can't be saved later).
+
+Because the library comes before the name, a recipe can be saved before the child's name is
+typed. So a saved recipe whose name holds this family's name (the child's or the grown-up's, as a
+whole word, ignoring apostrophes, so "D’Arcy" and "D'Arcy" match but "Kaiser" doesn't match Kai)
+is removed by the app itself: as soon as the name is in (the box is left), and again at approval,
+**Start again**, **Done** and when the page closes. Nothing needs deleting by hand, and Approve
+is never held up by it. A message says so ("Removed the saved recipe “Kai heart mix”, because
+recipes never keep a family's name. The scenes on this card stay as they are."): the card keeps
+this family's ticks, shown as changes from the standard recipe, and the hand-over says "standard
+recipe · changed for Kai". The tiles are redrawn only once the tap in progress has landed, so the
+age row doesn't move under the finger. Not removed: anything while the demo's sample child is in
+use, a grown-up typed as a role ("Mum", "Dad", "Nan", "carer" and so on), or a word of the
+clinician's own name (a "Dr Lee standard" recipe stays when a child is called Lee). A family's own
+page never touches recipes. Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
 One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe ("Delete

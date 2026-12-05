@@ -142,7 +142,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .quick{max-width:860px;margin:0 auto 18px;padding:20px 22px 22px}
 .signoff-btn{border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800}
 .signoff-btn i{font-weight:700}
-.signoff-btn.pill.ok{color:color-mix(in srgb,var(--ok) 75%,var(--ink))}      /* text contrast 5:1 in both themes (the --ok token is left alone) */
+.quick .pill.ok{color:color-mix(in srgb,var(--ok) 65%,var(--ink))}             /* the card's ✓ pills (sign-off, read-back): 4.8:1 or better in both themes; the --ok token and the family page are left alone */
 .quick .pill.warn{color:color-mix(in srgb,var(--warn) 90%,var(--ink))}        /* the card's "Sample" pills: 4.9:1 */
 .signoff-box{margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:var(--sunk);display:grid;gap:6px;font-size:13px}
 .signoff-box .warn-note{margin:0}
@@ -189,6 +189,8 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .go-why{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .go-why.bad{color:var(--danger);font-weight:700}
 .go-recap{display:none;margin:0 0 6px;font-size:13px;font-weight:700;text-align:center}
+.go-recap>span{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-width:0}      /* always one line: a long saved-recipe name is shortened first, so the pinned row never grows */
+.go-recap .rc-a{flex:none}.go-recap .rc-v{flex:0 1 auto}.go-recap .rc-b{flex:0 .001 auto}
 #go-row{background:var(--surface)}
 .doc-row .notice .linkish{white-space:nowrap}
 /* one card, two steps: 1 choose from the library, 2 personalise */
@@ -243,7 +245,7 @@ html:has(> body:not(.family-only)){scroll-padding-top:calc(var(--hdr) + 8px)}
   .approve-block{display:contents}
   .readback,.peek{margin-bottom:10px}
   #go-row{position:sticky;bottom:0;z-index:2;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -4px;box-shadow:0 -10px 14px -14px rgba(29,46,63,.35)}
-  .go-recap:not([hidden]){display:block}
+  .go-recap:not([hidden]){display:flex;justify-content:center;justify-content:safe center}
 }
 details.more{max-width:860px;margin:0 auto}
 details.more>summary{cursor:pointer;padding:14px 18px;font-weight:800;list-style:none}
@@ -1231,7 +1233,7 @@ function route(){
     });
     return;
   }
-  if (document.body.classList.contains('family-only')) { location.reload(); return; }      // left a family's link opened in this tab: the studio starts blank, as after a reload
+  if (document.body.classList.contains('family-only')) { try { history.replaceState({...(history.state || {}), leftFamily: 1}, ''); } catch {} location.reload(); return; }      // left a family's link opened in this tab: the studio starts blank, as after a reload
   setRestore('manual');      // the studio always starts at the top: nothing about a child is kept
   if (hv === 'choose' && code === 'sample') { fillSample(); try { history.replaceState(null, '', '#choose'); } catch {} }
   let v = curView();
@@ -1248,6 +1250,7 @@ function route(){
   if (v === 'review') renderReview();
   if (v === 'family') renderFamily();
   window.scrollTo(0, 0);
+  if (v === 'choose') document.documentElement.style.setProperty('--gorow', ($('#go-row').offsetHeight + 12) + 'px');      // measured now the card shows (renderGo's own measure waits a frame, which may have run while it was hidden)
   if (v === 'choose' && $('#handover').hidden) { if (!videoChosen || !$('#f-name').value.trim()) focusStart(); else if (moveOn) focusMissing(); }
   if (moveOn && ghost) ghost.f = document.activeElement;      // a swallowed second tap of "Use this video" puts focus back here, not on what it landed on
 }
@@ -1268,7 +1271,7 @@ function placeToast(){
   }
   const fe = document.activeElement, avoid = [];
   if (fe && fe !== document.body && !tt.contains(fe) && fe.getClientRects().length) avoid.push(fe);
-  if (curView() === 'choose') avoid.push($('#go-row'));
+  if (curView() === 'choose') avoid.push($('#go-row'), $('#age-chips'));
   for (let i = 0; i < 4; i++) {
     const t = tt.getBoundingClientRect();
     const hit = avoid.map(el => el.getBoundingClientRect()).find(r => r.height && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right && r.top < innerHeight && r.bottom > 0);
@@ -1279,7 +1282,7 @@ function placeToast(){
 }
 // while the page scrolls the message holds still; once scrolling stops it moves only if it now sits on the approve row or the field in use
 const toastCovers = () => { const tt = $('#toast'), t = tt.getBoundingClientRect(), fe = document.activeElement;
-  return [curView() === 'choose' && $('#go-row'), fe && fe !== document.body && !tt.contains(fe) && fe].some(el => { const r = el && el.getBoundingClientRect(); return r && r.height && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; }); };
+  return [curView() === 'choose' && $('#go-row'), curView() === 'choose' && $('#age-chips'), fe && fe !== document.body && !tt.contains(fe) && fe].some(el => { const r = el && el.getBoundingClientRect(); return r && r.height && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; }); };
 let toastIdle = 0;
 const replaceToast = e => {
   if ($('#toast').hidden) return;
@@ -1339,6 +1342,8 @@ function syncNames(){
   if (curView() === 'choose') { renderPicks(); renderQuestions(); renderFilm(); }
 }
 ['#f-name','#f-parent','#f-doc','#f-age'].forEach(s => $(s).addEventListener('input', syncNames));
+['#f-name','#f-parent'].forEach(s => $(s).addEventListener('change', dropFamilyRecipes));      // once a name is in (the box is left), not while it is being typed
+addEventListener('pagehide', dropFamilyRecipes);
 $('#card').addEventListener('input', () => { hideReloadNote(); dropShowAgain(); });
 function hideReloadNote(){ if (reloadNote) { reloadNote = false; renderNotices(); } }
 // the clinician's name is remembered on this computer (it is not patient data); nothing about a child is
@@ -1472,7 +1477,6 @@ function blocker(){
   if (!nm) return "Add the child's first name.";
   if (!ag) return `Pick ${S.name}'s age.`;
   if (!S.doc) return 'Add your name, as families will see it.';
-  if (recipeHasFamily()) return `The saved recipe “${recipeName()}” has this family's name in it, and recipes never hold anything about a family. Delete it under "Change scenes or questions" first.`;
   if (!topic().approved) return 'This topic is not approved yet.';
   if (!activeScenes().length) return 'Choose at least one scene.';
   if (!((S.summary || defaultSummary()).seek || '').trim()) return '"Get help if" in the parent summary is empty, and it is always included.';
@@ -1485,7 +1489,6 @@ function focusMissing(){
   else if (!nameOK()) el = $('#f-name');
   else if (!$('#f-age').value) el = $('#age-chips [tabindex="0"]') || $('#age-chips [data-age]');
   else if (!S.doc) { docRowOpen = true; renderGo(); el = $('#f-doc'); }
-  else if (recipeHasFamily()) { $('#more').open = true; el = $('#recipe-del'); }
   else el = $('#go-qr');
   if (el === $('#go-qr')) { el.focus({preventScroll: true}); return; }      // the button is always on screen; scrolling to it would jump the card
   el.focus(); el.scrollIntoView({block: 'nearest'});
@@ -1506,10 +1509,37 @@ function voiceLine(){
 const recipeName = () => { const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; return r.builtin ? null : r.name; };
 // the ticked library tile's own title: the topic's short name for the standard recipe, the saved recipe's name otherwise
 const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().t.split(' · ').pop();
-// is a whole word of this name (the child's or the grown-up's) in this text? (used to keep family names out of recipe names)
-const nameIn = (w, s) => { const x = cleanName(w || '').trim().toLowerCase(); return !!x && hasLetter(x) && new RegExp(`(^|[^\\p{L}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(s); };
-// a recipe saved before this family's names were typed can still carry one of them: it must be deleted before approving
-const recipeHasFamily = () => { const rn = recipeName(); return !!rn && (nameIn(kid(), rn) || nameIn(S.parent, rn)); };
+// is this name (the child's or the grown-up's) in this text as whole words? Apostrophes are ignored, so D’Arcy, D'Arcy and DArcy match
+const nameIn = (w, s) => { const ap = t => t.replace(/['‘’ʼ]/g, ''); const x = ap(cleanName(w || '')).trim().toLowerCase(); return !!x && hasLetter(x) && new RegExp(`(^|[^\\p{L}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(ap(s || '')); };
+// a grown-up typed as a role ("Mum", "Dad") is not a name to keep out of recipe names
+const ROLE = /^(mum|mom|mummy|mommy|mam|dad|daddy|papa|mother|father|parents?|nan|nana|gran|granny|grandma|grandpa|grandad|grandparents?|carer|guardian|aunt|auntie|aunty|uncle|family)$/i;
+// saved recipes whose names hold this family's name: not the demo's sample child, not a role, and not a word of the clinician's own name
+const familyRecipes = () => {
+  if (S.sample) return [];
+  const words = [kid(), ROLE.test((S.parent || '').trim()) ? '' : S.parent].filter(w => w && !nameIn(w, S.doc || ''));
+  return words.length ? loadRecipes().filter(r => words.some(w => nameIn(w, r.name))) : [];
+};
+// library first means a recipe can be saved before the child's name is typed, so the save-time check can't catch it:
+// such a recipe is removed as soon as the name is in (and again at approval, Start again, Done and when the page closes).
+// This family's ticks stay on the card, shown as changes from the standard recipe.
+function dropFamilyRecipes(){
+  if (document.body.classList.contains('family-only')) return;      // a family's own page never touches the studio's recipes
+  const gone = familyRecipes(); if (!gone.length) return;
+  const ids = new Set(gone.map(r => r.id));
+  saveRecipes(loadRecipes().filter(r => !ids.has(r.id)));
+  if (ids.has(curRecipe)) { try { localStorage.setItem(LKEY, BUILTIN[0].id); } catch {} }
+  syncRecipe();      // gone from the browser now; the shelf is redrawn once the tap that left the name box has landed (a shorter shelf would move the age row under the finger)
+  afterTap(() => { renderChoose(); renderGo(); toast(`Removed the saved recipe “${gone[0].name}”${gone.length > 1 ? ` and ${gone.length - 1} more` : ''}, because recipes never keep a family's name. The scenes on this card stay as they are.`); });
+}
+// run fn once the tap in progress (if any) has been handled, so nothing moves under the finger mid-tap; keyboard use runs it straight away
+let ptrAt = -1e9;
+addEventListener('pointerdown', () => { ptrAt = performance.now(); }, true);
+function afterTap(fn){
+  if (performance.now() - ptrAt > 1500) return fn();
+  const ev = ['click', 'keydown', 'pointercancel'];
+  let t = 0; const run = () => { clearTimeout(t); ev.forEach(x => removeEventListener(x, run, true)); setTimeout(fn, 0); };
+  ev.forEach(x => addEventListener(x, run, true)); t = setTimeout(run, 1000);
+}
 // what differs from the recipe in use, named rather than counted
 function changeList(){
   const add = [...S.picked].filter(id => !usedPicked.has(id)), rem = [...usedPicked].filter(id => !S.picked.has(id));
@@ -1593,7 +1623,7 @@ function renderGo(){
   $('#doc-row').hidden = !(docRowOpen || !S.doc);
   docKeptNote();
   const rc = $('#go-recap'), rcOn = ready() && videoChosen; rc.hidden = !rcOn;
-  rc.textContent = rcOn ? `${S.name}, ${S.age} · ${videoLabel()} · ${STUDIO_LANG[S.lang].n}${S.lang !== 'en' ? ' (draft)' : ''}${S.parent ? ' · for ' + S.parent : ''}` : '';
+  rc.innerHTML = rcOn ? `<span class="rc-a">${esc(`${S.name}, ${S.age} · `)}</span><span class="rc-v">${esc(videoLabel())}</span><span class="rc-b">${esc(` · ${STUDIO_LANG[S.lang].n}${S.lang !== 'en' ? ' (draft)' : ''}${S.parent ? ' · for ' + S.parent : ''}`)}</span>` : '';
   const nl = untouched() ? 'Try a sample child' : 'Start again';
   if ($('#name-link').textContent !== nl) { $('#name-link').textContent = nl; nameLinkAt = performance.now(); }
   $('#sample-pill').hidden = !S.sample;
@@ -1674,13 +1704,17 @@ const allRecipes = () => [...BUILTIN, ...loadRecipes()];
 const topicArt = x => x.img ? `<img src="scenes/${x.img}.jpg" alt="" loading="lazy" style="transform:scale(${100 / x.r[2]}) translate(${-x.r[0]}%,${-x.r[1]}%)">` : `<div class="ph">${esc(x.t.split(' · ')[0])}</div>`;
 const tileEl = () => $('#recipe-chips [tabindex="0"]') || $('#recipe-chips [data-recipe]');
 // where a new family starts: the library until a video is chosen, then the name box; on a short screen it is scrolled just into view
-// (once a video is ticked, the age row is brought into view too, so name and age need no scrolling; after a reload nothing scrolls, so the note at the top saying why the card is blank stays in view)
+// (once a video is ticked, the age row is brought into view too, so name and age need no scrolling; after a reload it never scrolls past the note saying why the card is blank)
 function focusStart(){
   const el = videoChosen ? $('#f-name') : tileEl(); if (!el) return;
   el.focus({preventScroll: true});
-  if (reloadNote) return;
+  if (reloadNote && history.state?.leftFamily) {      // back from a family's link opened in this tab: stay at the top, so Forward opens that page at its top
+    try { const {leftFamily, ...st} = history.state; history.replaceState(Object.keys(st).length ? st : null, ''); } catch {}
+    return;
+  }
   if (videoChosen) $('#age-chips').scrollIntoView({block: 'nearest'});
   el.scrollIntoView({block: 'nearest'});
+  if (reloadNote) { const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 0) + 8, nt = $('#reload-note').getBoundingClientRect().top; if (nt < top) scrollBy(0, nt - top); }
 }
 // the scenes a recipe would play, worked out on a copy of the ticks (put back even if something throws)
 const withPicked = (ids, fn) => { const o = S.picked; try { S.picked = new Set(ids.filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds(); return fn(); } finally { S.picked = o; } };
@@ -1708,12 +1742,15 @@ function renderStrip(){
   if (sig === stripSig) return; stripSig = sig;
   box.innerHTML = list.map(s => `<li>${s.clip ? `<div class="thumb"><img src="scenes/${s.clip}.jpg" alt="" loading="lazy"></div>` : `<div class="thumb" style="background:${STRIP_BG[s.kind] || 'var(--sunk)'}"></div>`}</li>`).join('');
 }
+// the recipe in use was deleted elsewhere (another tab, or because it held a family's name): the standard one is in use, and the ticks that differ from it show as changes
+function syncRecipe(){
+  if (allRecipes().some(r => r.id === curRecipe)) return;
+  curRecipe = BUILTIN[0].id; usedPicked = withPicked(BUILTIN[0].scenes, () => new Set(S.picked)); usedQuestions = new Set(BUILTIN[0].questions);
+}
 function renderRecipes(keep){
   if (keep) curRecipe = keep;
   const saved = loadRecipes(), box = $('#recipe-chips');
-  if (!allRecipes().some(r => r.id === curRecipe)) {      // the recipe in use was deleted elsewhere (another tab): the standard one is in use, and the ticks that differ from it show as changes
-    curRecipe = BUILTIN[0].id; usedPicked = withPicked(BUILTIN[0].scenes, () => new Set(S.picked)); usedQuestions = new Set(BUILTIN[0].questions);
-  }
+  syncRecipe();
   // every recipe whose topic is approved is a tile; the one in use is ticked once a video has been chosen
   box.innerHTML = allRecipes().filter(r => TOPICS.find(x => x.id === r.topic)?.approved).map(r => { const tp = TOPICS.find(x => x.id === r.topic);
     return `<button type="button" class="vid" role="radio" data-recipe="${esc(r.id)}" aria-checked="${videoChosen && r.id === curRecipe}" tabindex="-1"><span class="art" aria-hidden="true">${topicArt(tp)}</span><b>${esc(r.builtin ? tp.t.split(' · ').pop() : r.name)}</b><small></small><span class="tick" aria-hidden="true"></span></button>`; }).join('');
@@ -1745,7 +1782,7 @@ $('#recipe-save').addEventListener('click', () => {
   videoChosen = true;
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
-  const has = w => nameIn(w, name);
+  const has = w => nameIn(w, name);      // (the same test that removes a recipe holding a family's name)
   if (has(kid())) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }      // the refused name isn't left in the box to be saved later
   if (has(S.parent)) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a family, so leave the grown-up\'s name out of the recipe name.'); return; }
   if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
@@ -1830,6 +1867,7 @@ function updateApprove(){
 let handoverLink = '';
 // one press is the sign-off: approve what the read-back shows, then show the code for the family to scan
 async function handOver(){
+  syncRecipe(); dropFamilyRecipes();
   const why = blocker();
   if (why) {
     if (performance.now() - hoClosedAt < 600) return;      // the second tap of a double tap on Done lands on the greyed button: not a tap of its own
@@ -1928,6 +1966,7 @@ const afterHandover = (pending, fn) => {
 };
 // clear everything about this child, ready for the next one (the recipe and the clinician's name stay)
 function clearFamily(){
+  dropFamilyRecipes();      // before the names are cleared
   $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = ''; $('#recipe-name').value = '';
   const pending = closeHandover(false, true);
   S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false; S.age = 5;     // 5 is the fresh-page default, so nothing of the last child's age version stays on screen

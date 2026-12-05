@@ -33,8 +33,9 @@ device the clinician also types their own name once.
      refused with "Use letters for the child's first name.").
    - **You're approving** (the read-back next to the approve button) says, in words, exactly what
      the tap will send: "Mia's heart video · about 2½ min · plus a summary for the grown-ups",
-     the age version, the language and the voice ("Heart's own voice", or "computer voice for 10
-     of 12 lines (Heart's own voice is recorded for ages 5–7 only)"), and
+     the age version, the language and the voice ("Heart's own voice", or for example "computer
+     voice for 4 of 13 lines (the line you reworded, 3 say other names)": each reason is
+     counted), and
      what differs from the recipe (for example "+ Keep playing", "1 line reworded by you"), or
      "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
      **Read the whole summary** (shows the summary exactly as the family will read it; for a
@@ -42,9 +43,10 @@ device the clinician also types their own name once.
      says when the translation also has the fever sentence that the English has only with the
      fever scene) and **▶ Watch the video** (shown once the clinician's name is in).
    - **Your name, as families will see it** appears only when no clinician name is set. It is
-     remembered on this device (`heybody.clinician`) so it is asked for once. The approve
+     remembered in this browser (`heybody.clinician`) so it is asked for once; if the browser
+     blocks storage, the note under the box says so. The approve
      button says whose name goes on the page ("Approve as Dr Sarah"); **Not Dr Sarah?** under it
-     opens the name box on a shared computer, and **Forget my name on this device** removes it.
+     opens the name box on a shared computer, and **Forget my name in this browser** removes it.
      Until a clinician name is in, summary text shows the gap as "[your name]".
    - **Approve** (Enter on the button) stays greyed until the name, age and clinician name are in,
      the topic is approved, at least one scene is chosen and "Get help if" is filled in. Tapping it
@@ -68,8 +70,8 @@ device the clinician also types their own name once.
    **Done · next family**.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The scenes and questions go back to the recipe in
-   use, and the cursor goes to the name box. The hidden storyboard, preview and hand-over are
-   emptied too. For 15 seconds a message offers **Show Mia's code again**, in case the parent
+   use, and the card goes back to the top with the cursor in the name box. The hidden storyboard,
+   summary, preview and hand-over are emptied too. For 15 seconds a message offers **Show Mia's code again**, in case the parent
    hadn't scanned it; only the link is held in memory for those 15 seconds, and the offer goes as
    soon as the next child's details are typed or tapped, so it can never be shown to the next
    family. **Start again** (the link next to the name) clears the card without showing a code.
@@ -90,7 +92,8 @@ device the clinician also types their own name once.
    details.
 
 Reloading the page, or coming back to it, starts blank at the top (and says why): details about a
-child are never kept.
+child are never kept. (The family's own page keeps its place on reload, as it always has.) The
+browser's Back and Forward never bring up a "what's missing" message; only a tap does.
 
 On wide screens (900px and up) the card has two columns: the boxes on the left, and the read-back
 with the approve button on the right, kept on screen while scrolling. On narrower screens it is
@@ -157,7 +160,7 @@ people who can see the artifact.
 scenes and the ticked questions, in `localStorage` (`heybody.recipes.v1`). Once a recipe is saved,
 the recipes appear as one-tap buttons at the top of the card, and the last one used is picked
 again next time (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
-recipe name containing the child's name. Saving under an existing name replaces that recipe; the
+recipe name containing the child's or the grown-up's name. Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
 One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe goes back to it.

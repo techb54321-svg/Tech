@@ -1542,7 +1542,7 @@ function renderReadback(){
     ${langLine()}
     <div class="rb-chg">${changePills()}</div>
     ${quizGap() ? '<div class="rb-gap">The quiz asks "Can you still run and play?" but no chosen scene says so. Add one under "Change scenes or questions" in step 1.</div>' : ''}
-    <div class="rb-todo"><b>What to do</b>${todo}</div>
+    <div class="rb-todo"${peekOpen ? ' hidden' : ''}><b>What to do</b>${todo}</div>
     <div class="rb-links"><button type="button" class="linkish hit" id="peek-btn" aria-expanded="${peekOpen}" aria-controls="peek">${peekOpen ? 'Hide the summary' : 'Read the whole summary'}</button>${S.doc ? '<a href="#family">▶ Watch the video</a><a href="#review" id="wording-link">Change the wording</a>' : ''}</div>`;
 }
 // the translated summaries always carry the fever sentence; the English has it only with the fever scene (worked out, not retyped)

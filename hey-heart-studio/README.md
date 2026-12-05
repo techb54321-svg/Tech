@@ -77,7 +77,8 @@ a device the clinician taps the video once and types their own name once.
      counted), and
      what differs from the recipe (for example "+ Keep playing", "1 line reworded by you"), or
      "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
-     **Read the whole summary** (shows the summary exactly as the family will read it; for a
+     **Read the whole summary** (shows the summary exactly as the family will read it, and hides
+     the "What to do" quote above it meanwhile, so a short screen has room for the summary; for a
      translation it shows the English version to check, with a switch to the translated text, and
      says when the translation also has the fever sentence that the English has only with the
      fever scene), **▶ Watch the video** and **Change the wording** (both shown once the

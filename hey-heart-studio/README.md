@@ -92,7 +92,7 @@ a device the clinician taps the video once and types their own name once.
      thing; it never approves. On a phone the pinned approve row also names the video
      ("Mia, 5 · Innocent murmur · English", or the saved recipe's name). That line never wraps
      or spills sideways: the video's name is shortened with "…" first (a few letters of it always
-     show), then the language and grown-up, then the child's name.
+     show), then the language and grown-up, then the child's name. The age always shows.
 2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
    and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
    camera here"), with a one-line recap of what was approved. The child can pick a different
@@ -219,25 +219,33 @@ typed. So a saved recipe whose name holds this family's name is removed by the a
 soon as the name is in (the box is left), and again at approval, **Start again**, **Done** and
 when the page closes. Nothing needs deleting by hand, and Approve is never held up by it.
 
-- Each word of the child's and the grown-up's names counts on its own: "Priya and Raj" catches
-  "Priya play" and "Raj's pick"; "Mrs Patel" catches "Patel family"; "Kai Smith" catches
-  "Kai mix". Roles, titles and joining words don't count ("Mum", "Nan", "carer", "Mrs", "and",
-  "de"), nor do single letters.
+- The child's box is a first name: all of it counts, and each word of it ("Kai Smith" catches
+  "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other). The
+  grown-up's box counts word by word ("Priya and Raj" catches "Priya play" and "Raj's pick";
+  "Mrs Patel" catches "Patel family"), leaving out roles, titles and joining words ("Mum", "Nan",
+  "carer", "Mrs", "and"). Single letters don't count on their own.
 - A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. Any kind of apostrophe, or
-  none, and accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match, and so do "Zoë" and
-  "Zoe". Names in scripts written without spaces (Chinese, Japanese, Korean, Thai and others) are
-  found anywhere in the recipe name ("小明的版本" holds 小明), and in Arabic and Hebrew a short word
-  joined to the front ("for", "and") is allowed.
-- Saving a recipe uses the same words, so "Priya play" can't be saved while the grown-up is
+  none, accents, dots inside initials and hidden joining marks are ignored, so "D’Arcy", "D'Arcy"
+  and "DArcy" match, "Zoe’s mix" holds Zoë, "A.J. no fever" holds AJ, and a Persian name typed
+  with a joiner matches. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai
+  and others) are found anywhere in the recipe name ("小明的版本" holds 小明), a name written
+  straight into such text is found too ("Mia的视频" holds Mia), and in Arabic and Hebrew a short
+  word joined to the front ("for", "and") is allowed.
+- Saving a recipe uses the same names, so "Priya play" can't be saved while the grown-up is
   "Priya and Raj".
+- When only a word of the grown-up's name matched (it may be an ordinary word: "Short version" for
+  a Mrs Short), the message says which word and offers **Keep it**, which puts the recipe back as
+  it was and leaves it for this family. Never for the child's name.
 - A message says so ("Removed the saved recipe “Kai heart mix”, because recipes never keep a
   family's name. The scenes on this card stay as they are."). The card keeps this family's ticks,
   shown as changes from the standard recipe, and the hand-over says "standard recipe · changed for
   Kai". If the same tap said something else (tapping the standard tile: "Using …"), both are
-  said. No such message is put over the family's hand-over, or over "Cleared. Nothing about … was
-  kept." after **Start again** or **Done**.
+  said. No such message is put over the family's hand-over (one still showing is taken off when
+  Approve goes through), or over "Cleared. Nothing about … was kept." after **Start again** or
+  **Done**.
 - The tiles are redrawn only once the tap in progress has landed, even a slow press, so the age
-  row doesn't move under the finger; keyboard focus stays where it was. Tapping the standard tile
+  row doesn't move under the finger; if the card moved, a second tap in the same spot straight
+  away counts as part of a double tap. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
   counts), and a word of the clinician's own name (a "Dr Lee standard" recipe stays when a child

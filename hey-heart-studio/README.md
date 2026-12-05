@@ -64,8 +64,8 @@ device the clinician also types their own name once.
    video buddy there: it changes the buddy only, keeps the approval and redraws the code.
    **No phone camera? Play it on this screen** opens the family page on this screen. Along the
    bottom: **← Change something** (back to the card, with the details kept; approval is cleared
-   only if something is changed), **Copy link** (falls back to showing the link to copy by hand)
-   and **Done · next family**. Escape, or the browser's Back (an iPad edge-swipe), also goes back to
+   only if something is changed), **Copy link** (if the browser won't copy, the link appears in a
+   box with "Select the link and copy it") and **Done · next family**. Escape, or the browser's Back (an iPad edge-swipe), also goes back to
    the card, which then says "Mia's code has been shown" with **Show it again** and
    **Done · next family**.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
@@ -92,8 +92,14 @@ device the clinician also types their own name once.
    details.
 
 Reloading the page, or coming back to it, starts blank at the top (and says why): details about a
-child are never kept. (The family's own page keeps its place on reload, as it always has.) The
-browser's Back and Forward never bring up a "what's missing" message; only a tap does.
+child are never kept. (The family's own page keeps its place on reload, as it always has.) If a
+family's link is opened in the studio's own tab, going Back to the studio reloads it blank, so the
+link's details never land on the card. The browser's Back and Forward never bring up a "what's
+missing" message; only a tap does.
+
+A double tap counts as one tap. When Approve, **← Change something** or **Done** changes what is
+under the finger, a second tap in the same spot straight away does nothing (it would otherwise copy
+the link, reopen the code or open the sign-off details). Keyboard presses are never held back.
 
 On wide screens (900px and up) the card has two columns: the boxes on the left, and the read-back
 with the approve button on the right, kept on screen while scrolling. On narrower screens it is
@@ -160,7 +166,8 @@ people who can see the artifact.
 scenes and the ticked questions, in `localStorage` (`heybody.recipes.v1`). Once a recipe is saved,
 the recipes appear as one-tap buttons at the top of the card, and the last one used is picked
 again next time (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
-recipe name containing the child's or the grown-up's name. Saving under an existing name replaces that recipe; the
+recipe name containing the child's or the grown-up's name (the refused name is cleared from the
+box, and **Done** and **Start again** clear the box too, so it can't be saved later). Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
 One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe goes back to it.

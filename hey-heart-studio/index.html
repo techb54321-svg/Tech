@@ -274,6 +274,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .ho-buddies .notice{display:none}
   .ho-scan .l{display:none} .ho-scan .s{display:inline}
   .qr{width:min(320px,62vw,38vh)}
+  #ho-note{order:1}      /* "Play it on this screen" sits right under the code; the note below it is what scrolls */
 }
 @media (max-width:820px) and (max-height:500px) and (orientation:landscape){
   .ho-mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px}
@@ -717,7 +718,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
       <button class="btn btn-ghost" id="ho-copy" type="button">Copy link</button>
       <button class="btn btn-dark" id="ho-done" type="button">Done · next family</button>
     </div>
-    <label class="ho-linkwrap" id="ho-linkwrap" hidden>Couldn't copy automatically. Here's the link:<input class="ho-link" id="ho-link" readonly></label>
+    <label class="ho-linkwrap" id="ho-linkwrap" hidden>Couldn't copy automatically. Select the link and copy it:<input class="ho-link" id="ho-link" readonly></label>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -1138,14 +1139,25 @@ function openFamilyLink(code){
 const VIEWS = ['choose','review','family','library'];
 const curView = () => { const v = location.hash.slice(1).split(':')[0]; return VIEWS.includes(v) ? v : 'choose'; };
 let navAt = -1e9, booting = true;
-document.addEventListener('click', e => { if (e.target.closest?.('a[href^="#"]')) navAt = performance.now(); }, true);
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && a.hash !== location.hash) navAt = performance.now(); }, true);      // a link to the page already showing goes nowhere
+// a tap that changes what is under the finger (the hand-over opening or closing, the card clearing): a second tap in the same spot
+// straight after is the rest of a double tap, not a tap of its own, so it does nothing (keyboard presses are never held back)
+let lastTap = null, ghost = null;
+window.addEventListener('click', e => {
+  if (e.detail && ghost && performance.now() - ghost.t < 600 && Math.hypot(e.clientX - ghost.x, e.clientY - ghost.y) < 24) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const f = ghost.f; if (f && f.isConnected && document.activeElement !== f) f.focus({preventScroll: true});
+    return;
+  }
+  lastTap = e.detail ? {t: performance.now(), x: e.clientX, y: e.clientY} : null;
+}, true);
+const markGhost = f => { if (lastTap && performance.now() - lastTap.t < 300) ghost = {t: performance.now(), x: lastTap.x, y: lastTap.y, f}; };
 const setRestore = m => { try { if (history.scrollRestoration !== m) history.scrollRestoration = m; } catch {} };
 function route(){
   const h = location.hash.slice(1), [hv, code] = h.split(':');
   const asked = performance.now() - navAt < 1000, boot = booting; navAt = -1e9; booting = false;
   if (h && !VIEWS.includes(hv)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
-  if (hv === 'family' && code) {
-    setRestore('auto');      // a family's page keeps its place on reload or coming back, as it always has
+  if (hv === 'family' && code) {      // (a family's own page keeps its place on reload, as it always has: set at start-up)
     $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
     player.stop();
     openFamilyLink(code).then(() => {
@@ -1155,6 +1167,7 @@ function route(){
     });
     return;
   }
+  if (document.body.classList.contains('family-only')) { location.reload(); return; }      // left a family's link opened in this tab: the studio starts blank, as after a reload
   setRestore('manual');      // the studio always starts at the top: nothing about a child is kept
   if (hv === 'choose' && code === 'sample') { fillSample(); try { history.replaceState(null, '', '#choose'); } catch {} }
   let v = curView();
@@ -1180,7 +1193,7 @@ const go = v => { navAt = performance.now(); if (location.hash === '#' + v) rout
 // a toast never covers the approve button, the field being typed in, or (on the hand-over) the child's side: it sits just above them
 function placeToast(){
   const tt = $('#toast'); tt.style.top = ''; tt.style.bottom = '';
-  if (tt.hidden) return;
+  if (tt.hidden || document.body.classList.contains('family-only')) return;      // a family's page keeps its message where it always was
   const lift = px => { tt.style.bottom = Math.round(px) + 'px'; tt.style.top = 'auto'; };
   if (!$('#handover').hidden) {
     const b = $('.ho-bar').getBoundingClientRect(); if (b.height) lift(innerHeight - b.top + 10);
@@ -1199,7 +1212,16 @@ function placeToast(){
     lift(innerHeight - hit.top + 10);
   }
 }
-const replaceToast = () => { if (!$('#toast').hidden) requestAnimationFrame(placeToast); };
+// while the page scrolls the message holds still; once scrolling stops it moves only if it now sits on the approve row or the field in use
+const toastCovers = () => { const tt = $('#toast'), t = tt.getBoundingClientRect(), fe = document.activeElement;
+  return [curView() === 'choose' && $('#go-row'), fe && fe !== document.body && !tt.contains(fe) && fe].some(el => { const r = el && el.getBoundingClientRect(); return r && r.height && r.bottom > t.top && r.top < t.bottom && r.right > t.left && r.left < t.right; }); };
+let toastIdle = 0;
+const replaceToast = e => {
+  if ($('#toast').hidden) return;
+  clearTimeout(toastIdle);
+  if (e?.type === 'scroll' && $('#handover').hidden) toastIdle = setTimeout(() => { if (!$('#toast').hidden && toastCovers()) placeToast(); }, 150);
+  else requestAnimationFrame(placeToast);
+};
 ['scroll', 'resize'].forEach(ev => addEventListener(ev, replaceToast, {passive: true}));
 document.addEventListener('focusin', replaceToast);
 // the next family has started (or a new code is showing): the last child's code is no longer offered
@@ -1604,8 +1626,8 @@ $('#recipe-save').addEventListener('click', () => {
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
   const has = w => { const x = cleanName(w || '').trim().toLowerCase(); return !!x && hasLetter(x) && new RegExp(`(^|[^\\p{L}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(name); };
-  if (has(kid())) { toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }
-  if (has(S.parent)) { toast('Recipes never hold anything about a family, so leave the grown-up\'s name out of the recipe name.'); return; }
+  if (has(kid())) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }      // the refused name isn't left in the box to be saved later
+  if (has(S.parent)) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a family, so leave the grown-up\'s name out of the recipe name.'); return; }
   if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
   const old = loadRecipes(), prev = old.find(r => r.name.toLowerCase() === name.toLowerCase());
   const r = {id: prev?.id || 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
@@ -1619,7 +1641,7 @@ $('#recipe-save').addEventListener('click', () => {
 $('#recipe-del').addEventListener('click', () => {
   const id = curRecipe, list = loadRecipes(), r = list.find(x => x.id === id); if (!r) return;
   saveRecipes(list.filter(x => x.id !== id)); applyRecipe(BUILTIN[0], true); try { localStorage.removeItem(LKEY); } catch {}
-  ($('#recipes').hidden ? $('#recipe-name') : $('#recipe-chips [aria-checked="true"]') || $('#recipe-name')).focus();
+  $('#recipe-save').focus({preventScroll: true});      // next to where Delete was: the page stays where the clinician is
   toast(`Deleted "${r.name}". The standard recipe is in use again.`);
 });
 
@@ -1740,6 +1762,7 @@ function openHandover(reshow){
   $('#ho-title').focus();
   if (curView() === 'family') renderFamily();
   if (!$('#toast').hidden) placeToast();
+  markGhost($('#ho-title'));      // the second tap of a double tap on Approve lands on the hand-over's buttons
 }
 // the child picks a buddy while the grown-up scans; the buddy is a picture, so the approval stands (flagged for Dr Sarah)
 function buddyOnHandover(id){
@@ -1775,6 +1798,7 @@ function closeHandover(fromBack, toName){
     : o && o.isConnected && o.offsetParent && !o.closest('#handover, #toast') && o !== document.body ? o
     : ({choose: $('#go-qr'), review: $('#approve'), family: $('#fam-approve')})[v];
   if (back) back.focus({preventScroll: true}); else document.activeElement?.blur?.();      // never scroll the page under the clinician
+  markGhost(back);      // the second tap of a double tap on "Change something" or Done lands on the card's approve button
   if (!fromBack && history.state?.ho) { try { history.back(); return true; } catch {} }
   return false;
 }
@@ -1784,7 +1808,7 @@ const afterHandover = (pending, fn) => {
 };
 // clear everything about this child, ready for the next one (the recipe and the clinician's name stay)
 function clearFamily(){
-  $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = '';
+  $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = ''; $('#recipe-name').value = '';
   const pending = closeHandover(false, true);
   S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false; S.age = 5;     // 5 is the fresh-page default, so nothing of the last child's age version stays on screen
   handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
@@ -1794,14 +1818,15 @@ function clearFamily(){
   docRowOpen = !$('#f-doc').value.trim();
   // nothing about this child stays in the hidden pages either (each is rebuilt when it's next opened)
   ['#story', '#summary-edit', '#grown'].forEach(x => $(x).innerHTML = '');
-  ['#rv-title', '#fam-eyebrow', '#fam-title', '#start-label', '#fam-gets', '#ho-title', '#ho-who', '#ho-pick', '#ho-recap', '#ho-note', '#shown-text'].forEach(x => $(x).textContent = '');
-  $('#peek').innerHTML = ''; $('#peek').hidden = true;
+  ['#rv-title', '#fam-eyebrow', '#fam-title', '#start-label', '#fam-gets', '#ho-title', '#ho-who', '#ho-pick', '#ho-recap', '#ho-note', '#shown-text', '#band-text', '#band-hint', '#pers-pill', '#rv-banner'].forEach(x => $(x).textContent = '');
+  $('#peek').innerHTML = ''; $('#peek').hidden = true; $('#rv-banner').hidden = true;
   player.load([]);
   updateApprove(); $('#fam-approve').textContent = approveText(); $('#fam-done').hidden = true;
   $('#more').open = false; $('#signoff-box').hidden = true; $('#signoff-btn').setAttribute('aria-expanded', 'false');
   syncNames(); renderBackLinks();
   const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; applyRecipe(r, true) || applyRecipe(BUILTIN[0], true);
   renderPickers();
+  markGhost($('#f-name'));      // the second tap of a double tap on Done lands on whatever moved under it
   afterHandover(pending, () => {
     if (curView() !== 'choose') go('choose'); else { renderChoose(); scrollTo(0, 0); }      // the next family starts at the top of a blank card
     setTimeout(() => { $('#f-name').focus({preventScroll: true}); replaceToast(); }, 60);
@@ -1829,7 +1854,7 @@ $('#ho-open').addEventListener('click', () => afterHandover(closeHandover(), () 
 $('#ho-copy').addEventListener('click', async () => {
   const link = $('#ho-link').value;
   try { await navigator.clipboard.writeText(link); toast('Link copied.'); }
-  catch { $('#ho-linkwrap').hidden = false; $('#ho-link').select(); toast('Select the link and copy it.'); }
+  catch { $('#ho-linkwrap').hidden = false; $('#ho-link').select(); }      // the box's own label says what to do, so no message covers the child's title
 });
 // keyboard: Escape closes the hand-over; Enter moves on but never approves from a field; arrows and digits pick chips
 const ENTER_FIELDS = '#f-name, #f-parent, #f-doc, [data-age], [data-langchip], [data-recipe]';

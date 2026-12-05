@@ -22,14 +22,19 @@ saved recipes (see below), which hold no details about any child.
    - "Questions families often ask": the parent Q&A to include in the summary
    - a running total (for example "12 scenes · about 2.5 min"), then **Build the video**.
 
-   The starting ticks give the standard film: 12 scenes, in the same order and with the same
-   recorded voices as before this change. "Start from a recipe" sits at the top of the step.
+   The starting ticks give the standard film: the original 12 scenes, in the same order and with
+   the same recorded voices, plus the teach-back scene before goodnight (13 scenes). "Start from
+   a recipe" sits at the top of the step.
 2. **Review** (`#review`): the storyboard. The scene switches share one state with step 1. The
    clinician can edit the wording (an edited scene is tagged "Edited · not the signed-off
    wording" and edits are counted in the audit line), edit the parent summary, and sign off.
    Going back to step 1 and building again keeps hand edits. Changing the child's or doctor's
    name, or the age, resets them (they carry the old name or age wording) and clears approval.
+   **Approve and hand over** shows a QR code for the parent to scan in the room (plus "Copy link"
+   and "Open on this device"). Nothing is typed and nothing is stored: see "The family link" below.
 3. **Family video** (`#family`): the personalised video, with the parent summary underneath.
+   With the teach-back scene in, the page starts with "Did Mia teach you?": the three things from
+   the film as tick boxes for the parent. The ticks stay in that page; nothing is sent anywhere.
 4. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
 
 ## Rules that keep a mix safe
@@ -59,6 +64,26 @@ saved recipes (see below), which hold no details about any child.
 - The stethoscope scene (`listen`) now sits between the whoosh and the jumping scenes, so for
   ages 8–10 "Doctors call it an innocent murmur" never follows the stethoscope line. It is not
   in the standard film, so the standard film is unchanged.
+
+## Teach-back
+
+The teach-back scene (`teach`) comes after the badge: Heart says "Now you be the teacher! Tell
+your grown-up the three things you found out." over a card with the three heart facts (the same
+age-band bullets as the recap card), then pauses for the child's turn. It is in the standard
+film and can be unticked. It needs the lots-of-children and growing-up scenes, because the three
+facts come from them. **The new line, its card title, the parent checklist text and their
+zh/ar/vi translations are new draft wording and need clinical review and certified translation,
+like the rest.** The line is voiced by the narrator (`voice/n-teach.mp3`).
+
+## The family link
+
+The QR code opens `index.html#family:<code>`. The code packs the names, age, language, buddy,
+chosen scenes and questions, hand edits and approval into the link itself, after the `#`, which
+browsers never send to a server. Opening it shows only the family page (no clinician steps).
+A damaged code falls back to the sample video. The link uses the page's own address, so a
+parent can open it when the app is hosted at an ordinary web address. Inside the claude.ai
+artifact preview, the page's address belongs to the preview, so the code may only open for
+people who can see the artifact.
 
 ## Saved recipes
 
@@ -95,6 +120,8 @@ wrapper; browsers still render it fine opened directly.
 - `voice/`: the narrator's recorded lines. `music/`, `sfx/`, `avatars/`: music, sound effects
   (switched off) and video buddies.
 - `tools/`: scripts used to make and edit the clips.
+- `vendor/qrcode.min.js`: QR Code Generator for JavaScript 1.4.4 by Kazuhiko Arase (MIT
+  licence, header kept), bundled so the code works offline.
 - `stories/`: scripts and recording lists.
 
 ## Medical content

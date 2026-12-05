@@ -130,6 +130,23 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .save-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:600;color:var(--ink)}
 .notice{font-size:13px;color:var(--muted)}
 .tag-edit{background:var(--danger-soft);color:var(--danger)}
+/* hand-over QR */
+.handover{width:min(460px,100%);padding:22px;display:grid;gap:12px;justify-items:center;text-align:center;max-height:calc(100dvh - 32px);overflow:auto}
+.handover h2{font-size:22px}
+.handover .lede{margin:0}
+.qr{background:#fff;padding:12px;border-radius:14px;width:min(270px,72vw);box-shadow:var(--shadow)}
+.qr svg{width:100%;height:auto;display:block}
+.ho-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ho-link{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--muted)}
+/* a family opening their link sees only their video */
+body.family-only nav.steps{display:none}
+body.family-only .brand{pointer-events:none}
+/* teach-back */
+.tb .tb-list{display:grid;gap:8px;margin-top:10px}
+.tb label{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--sunk);cursor:pointer}
+.tb input{width:20px;height:20px;accent-color:var(--ok)}
+.tb .tb-done{margin:10px 0 0;font-weight:800;color:var(--ok)}
+.full{grid-column:1/-1}
 
 /* processing overlay */
 .overlay{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
@@ -265,7 +282,13 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .confetti{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
 .confetti i{position:absolute;top:-6%;width:1.4%;aspect-ratio:1/1.6;border-radius:2px;animation:fall var(--t,2.2s) cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes fall{to{transform:translateY(118vh) rotate(var(--r,540deg))}}
-.card-end .hero{width:clamp(80px,22vw,280px);aspect-ratio:3/4;border-radius:20px;background-size:cover;background-position:50% 40%;max-width:100%;border:clamp(3px,.5vw,6px) solid #F4B82E}
+.card-teach{background:radial-gradient(circle at 15% 10%,#FFE08A 0,transparent 45%),#F4B82E;grid-template-columns:1fr auto;padding:0 6%;gap:4%}
+.card-teach h3{font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(20px,4.2vw,54px);margin:0}
+.card-teach ol{list-style:none;margin:4% 0 0;padding:0;display:grid;gap:clamp(4px,1.2vw,14px);counter-reset:tb}
+.card-teach li{display:flex;gap:.6em;align-items:center;font-family:var(--display);font-weight:600;font-size:clamp(13px,2.2vw,28px);color:#1D2E3F;counter-increment:tb}
+.card-teach li::before{content:counter(tb);flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;background:#B3163A;color:#fff;font-size:.8em;font-weight:700}
+.card-teach .hero{border-color:#fff}
+.card-end .hero,.card-teach .hero{width:clamp(80px,22vw,280px);aspect-ratio:3/4;border-radius:20px;background-size:cover;background-position:50% 40%;max-width:100%;border:clamp(3px,.5vw,6px) solid #F4B82E}
 .start{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(8,14,19,.35);border:0;cursor:pointer;color:#fff}
 .start span{display:flex;align-items:center;gap:12px;background:#B3163A;padding:clamp(10px,1.6vw,16px) clamp(18px,2.8vw,30px);border-radius:99px;font-family:var(--display);font-weight:600;font-size:clamp(15px,2vw,22px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .start svg{width:1.2em;height:1.2em}
@@ -453,7 +476,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
       <div class="panel">
         <div class="panel-b">
           <label class="signoff"><input type="checkbox" id="signoff"><span>I've checked every scene and the summary, and they match what I told this family.</span></label>
-          <button class="btn btn-primary btn-lg" id="approve" style="width:100%" disabled>Approve and send to family</button>
+          <button class="btn btn-primary btn-lg" id="approve" style="width:100%" disabled>Approve and hand over</button>
           <div class="audit" id="audit"></div>
         </div>
       </div>
@@ -527,8 +550,19 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
     <ol id="proc-steps"></ol>
   </div>
 </div>
+<div class="overlay" id="handover" hidden>
+  <div class="panel handover" role="dialog" aria-modal="true" aria-labelledby="ho-title">
+    <h2 id="ho-title">Hand Mia's video to Priya</h2>
+    <p class="lede" id="ho-lede"></p>
+    <div class="qr" id="ho-qr"></div>
+    <input class="ho-link" id="ho-link" readonly aria-label="Link to the family's video">
+    <p class="notice" id="ho-note" style="margin:0"></p>
+    <div class="ho-btns"><button class="btn btn-ghost" id="ho-copy" type="button">Copy link</button><button class="btn btn-ghost" id="ho-open" type="button">Open on this device</button><button class="btn btn-primary" id="ho-done" type="button">Done</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="vendor/qrcode.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -540,7 +574,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const S = {
   name: 'Mia', age: 5, parent: 'Priya', doc: 'Dr Sarah',
   topic: 'heart-murmur',
-  picked: new Set(['common','grow']),   // optional scenes ticked; core scenes are always in. Starts as today's standard film.
+  picked: new Set(['common','grow','teach']),   // optional scenes ticked; core scenes are always in. The standard film.
   questions: new Set([0, 1, 2]),        // family questions ticked (index into QA)
   edits: {}, summary: null, sumEdited: new Set(), approved: false,
   lang: 'en', avatar: 'hazel',
@@ -566,6 +600,7 @@ const SCENES = [
   {id:'outro', kind:'end', off:true, voice:'outro', vdur:10.59, words:[0,1.21,1.51,2.23,2.71,3.22,3.56,4.28,5.6,5.93,6.42,6.65,7.64,7.98,8.17,8.41,8.81,9.23,9.56], text:"Remember: my whoosh is called an innocent murmur. I'm healthy and strong. And you can play just like always!"},
   {id:'quiz', kind:'quiz', core:true, voice:'k-quiz', vdur:1.45, words:[0.19,0.29], text:"Quiz time!"},
   {id:'award', kind:'award', core:true, fx:[{f:'jingle', at:.05, v:.9}], voice:'k-expert', vdur:2.98, voicedFor:{name:'Mia'}, words:[0.07,0.31,0.55,0.71,1.11,1.63], text:"You found the whoosh, {name}! Hooray!"},
+  {id:'teach', kind:'teach', task:'tell', voice:'n-teach', vdur:5.07, words:[0.16,0.56,0.8,0.96,1.28,2.27,2.4,2.56,3.04,3.28,3.6,4,4.16,4.48], text:"Now you be the teacher! Tell your grown-up the three things you found out."},
   {id:'bye', clip:'v21-night', clen:8, core:true, fx:[{f:'night', at:0, v:.6}, {f:'heartbeat', at:1.75, v:.35}], voice:'m-bye2', vdur:6.19, voicedFor:{name:'Mia'}, words:[0.11,0.47,1.37,2.34,3.48,3.70,3.85,4.23,5.02,5.25,5.47], text:"Goodnight, {name}. Lub... dub... I'll be right here, all night long."},
 ];
 // what each scene tells the child, in one plain line (shown to the clinician, never narrated)
@@ -586,6 +621,7 @@ const DESC = {
   outro:"Recap card: innocent murmur, healthy and strong, can play",
   quiz:"Three picture questions to check what the child understood",
   award:"Heart Detective badge with the child's name",
+  teach:"Teach-back: the child tells their grown-up the three things",
   bye:"Goodnight from Heart",
 };
 // English wording differs by age band, so a few labels do too (other languages use the 5–7 labels)
@@ -604,6 +640,10 @@ const NEEDS = {
     little:'it follows on from the lots-of-children reassurance ("a happy, healthy whoosh")',
     mid:'it ends "That\'s okay too!", following on from the lots-of-children reassurance',
     big:'it says "That\'s normal for an innocent murmur", which the lots-of-children scene explains'}},
+  teach: {ids:['common','grow'], why:{
+    little:'the three things include "My whoosh is okay" (from the lots-of-children scene) and "My heart is strong" (from the growing-up scene)',
+    mid:'the three things include "My whoosh is an innocent murmur" (from the lots-of-children scene) and "My heart is healthy and strong" (from the growing-up scene)',
+    big:'the three things include "a harmless innocent murmur" (from the lots-of-children scene) and "My heart is healthy and strong" (from the growing-up scene)'}},
   play:  {ids:['common'], why:{
     little:'it starts "So keep running…", following on from the lots-of-children reassurance',
     mid:'it starts "So keep running…", following on from the lots-of-children reassurance',
@@ -680,6 +720,7 @@ const TR = {
     outro:"记住：我的“呼呼”声叫无害性杂音。我很健康、很强壮。你可以像平时一样玩耍！",
     quiz:"侦探时间！你能回答三个问题吗？",
     award:"哇，{name}！你解开了谜题！你是真正的心脏小侦探！",
+    teach:"现在你来当小老师！把你学到的三件事讲给大人听。",
   },
   ar: {
     intro:"فيديو خاص لـ{name}، من {doctor}.",
@@ -699,6 +740,7 @@ const TR = {
     outro:"تذكّر: صوتي اسمه نفخة بريئة. أنا قوي وبصحة جيدة. ويمكنك أن تلعب كالمعتاد!",
     quiz:"وقت المحقق! هل تستطيع الإجابة عن ثلاثة أسئلة؟",
     award:"واو يا {name}! لقد حللت اللغز! أنت محقق قلوب حقيقي!",
+    teach:"والآن كن أنت المعلّم! أخبر الكبار بالأشياء الثلاثة التي اكتشفتها.",
   },
   vi: {
     intro:"Một video đặc biệt dành cho {name}, từ {doctor}.",
@@ -718,46 +760,51 @@ const TR = {
     outro:"Hãy nhớ: tiếng vù của mình gọi là tiếng thổi vô hại. Mình khỏe mạnh và mạnh mẽ. Và bạn có thể vui chơi như mọi khi!",
     quiz:"Giờ thám tử! Bạn có trả lời được ba câu hỏi không?",
     award:"Wow, {name}! Bạn đã giải được bí ẩn! Bạn là một thám tử trái tim thực thụ!",
+    teach:"Giờ bạn làm thầy giáo nhé! Hãy kể cho người lớn nghe ba điều bạn đã khám phá.",
   },
 };
 const UI = {
   en: {hey:'Hey {name}!', sub:'Your heart has something to tell you', from:'A video from {doctor}', facts:"{name}'s heart facts",
        bullets:{little:['My heart is strong','My whoosh is okay','I can play!'], mid:['My heart is healthy and strong','My whoosh is an innocent murmur','I can run and play like always'], big:['My heart is healthy and strong','My whoosh is a harmless innocent murmur','I can do every sport I love']},
-       title:"{name}'s heart video", play:"Play {name}'s video", found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if', questions:'Your questions'},
+       title:"{name}'s heart video", play:"Play {name}'s video", found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if', questions:'Your questions',
+       teach:'Teach your grown-up!', tbTitle:'Did {name} teach you?', tbHint:'At the end of the video, {name} is asked to tell you three things. Tick each one {name} tells you. If one is missing, watch that part again together. These ticks stay on this phone: nothing is sent to the clinic.', tbAll:'All three! {name} is a real Heart Detective.'},
   zh: {hey:'你好，{name}！', sub:'你的心脏有话要对你说', from:'来自{doctor}的视频', facts:'{name}的心脏小知识',
        bullets:{mid:['我的心脏健康又强壮','我的“呼呼”声是无害性杂音','我可以像平时一样跑和玩']},
-       title:'{name}的心脏视频', play:'播放{name}的视频', found:'我们发现了什么', means:'这意味着什么', todo:'接下来怎么做', seek:'出现以下情况请就医', questions:'您的问题'},
+       title:'{name}的心脏视频', play:'播放{name}的视频', found:'我们发现了什么', means:'这意味着什么', todo:'接下来怎么做', seek:'出现以下情况请就医', questions:'您的问题',
+       teach:'教教大人吧！', tbTitle:'{name}教会你了吗？', tbHint:'视频最后，{name}会被邀请告诉你三件事。{name}每说出一件，就勾选一项。如果漏了一件，就一起再看看那一段。这些勾选只保存在这部手机上，不会发送给诊所。', tbAll:'三件都说出来了！{name}是真正的心脏小侦探。'},
   ar: {hey:'مرحبًا يا {name}!', sub:'قلبك يريد أن يخبرك بشيء', from:'فيديو من {doctor}', facts:'حقائق عن قلب {name}',
        bullets:{mid:['قلبي قوي وبصحة جيدة','الصوت الذي أسمعه نفخة بريئة','أستطيع أن أركض وألعب كالمعتاد']},
-       title:'فيديو قلب {name}', play:'شغّل فيديو {name}', found:'ما وجدناه', means:'ماذا يعني ذلك', todo:'ما يجب فعله', seek:'اطلب المساعدة إذا', questions:'أسئلتكم'},
+       title:'فيديو قلب {name}', play:'شغّل فيديو {name}', found:'ما وجدناه', means:'ماذا يعني ذلك', todo:'ما يجب فعله', seek:'اطلب المساعدة إذا', questions:'أسئلتكم',
+       teach:'علّم الكبار!', tbTitle:'هل علّمك {name}؟', tbHint:'في نهاية الفيديو يُطلب من {name} أن يخبرك بثلاثة أشياء. ضع علامة على كل شيء يخبرك به. إذا نقص شيء، شاهدا ذلك الجزء معًا مرة أخرى. تبقى هذه العلامات على هذا الهاتف فقط، ولا يُرسل شيء إلى العيادة.', tbAll:'الثلاثة كلها! {name} محقق قلوب حقيقي.'},
   vi: {hey:'Chào {name}!', sub:'Trái tim có điều muốn nói với bạn', from:'Video từ {doctor}', facts:'Điều cần nhớ về trái tim của {name}',
        bullets:{mid:['Trái tim mình khỏe mạnh','Tiếng vù là tiếng thổi vô hại','Mình có thể chạy nhảy vui chơi như mọi khi']},
-       title:'Video trái tim của {name}', play:'Phát video của {name}', found:'Chúng tôi phát hiện gì', means:'Điều đó có nghĩa là gì', todo:'Cần làm gì', seek:'Đi khám ngay nếu', questions:'Câu hỏi của bạn'},
+       title:'Video trái tim của {name}', play:'Phát video của {name}', found:'Chúng tôi phát hiện gì', means:'Điều đó có nghĩa là gì', todo:'Cần làm gì', seek:'Đi khám ngay nếu', questions:'Câu hỏi của bạn',
+       teach:'Dạy lại người lớn nào!', tbTitle:'{name} đã dạy lại bạn chưa?', tbHint:'Cuối video, {name} được mời kể cho bạn ba điều. Hãy đánh dấu mỗi điều {name} kể được. Nếu thiếu điều nào, hãy cùng xem lại đoạn đó. Các dấu này chỉ lưu trên điện thoại này, không gửi đến phòng khám.', tbAll:'Đủ cả ba! {name} đúng là thám tử trái tim.'},
 };
 const QZ = {
   en: {q:['How big is your heart?','What makes the whoosh sound?','Can you still run and play?'],
        o:[['As big as your fist','As big as a house','As tiny as an ant'],['Blood whooshing through, like a hose','A tiny rocket','A noisy train'],['Yes!','No, sit still']],
        yes:['Yes! I\'m as big as your fist!','Yes! It\'s just your blood whooshing through your healthy heart. Nothing to worry about!','Yes! Run, jump and play as much as you like. I love it!'], nearly:'Ooh, nearly! Have another go.', badge:'Heart Detective',
-       hand:'Your turn! Put your hand on your chest. Can you feel it?', wave:'Your turn! Wave bye-bye to the train: choo choo!', fist:'Your turn! Make a fist and squeeze.', say:'Your turn! Say it out loud: lub-dub!', jump:'Your turn! Jump five times, then feel your heart.', did:'I did it!'},
+       hand:'Your turn! Put your hand on your chest. Can you feel it?', wave:'Your turn! Wave bye-bye to the train: choo choo!', fist:'Your turn! Make a fist and squeeze.', say:'Your turn! Say it out loud: lub-dub!', jump:'Your turn! Jump five times, then feel your heart.', tell:'Your turn! Tell your grown-up the three things.', did:'I did it!'},
   zh: {q:['你的心脏有多大？','“呼呼”声是什么发出的？','你还能跑和玩吗？'],
        o:[['和你的拳头一样大','和房子一样大','和蚂蚁一样小'],['血液呼呼流过','一枚小火箭','吵闹的火车'],['能！','不能，要坐着不动']],
        yes:['对啦！我和你的拳头一样大！','对啦！那只是血液呼呼流过你健康的心脏，一点也不用担心！','对啦！想怎么跑、怎么跳、怎么玩都可以。我最喜欢了！'], nearly:'哎呀，差一点！再试一次。', badge:'心脏小侦探',
-       hand:'轮到你啦！把手放在胸口上，能感觉到吗？', wave:'轮到你啦！跟小火车挥挥手：呜呜！', fist:'轮到你啦！握紧拳头，用力挤一挤。', say:'轮到你啦！大声说：扑通！', jump:'轮到你啦！跳五下，然后摸摸你的心跳。', did:'我做到了！'},
+       hand:'轮到你啦！把手放在胸口上，能感觉到吗？', wave:'轮到你啦！跟小火车挥挥手：呜呜！', fist:'轮到你啦！握紧拳头，用力挤一挤。', say:'轮到你啦！大声说：扑通！', jump:'轮到你啦！跳五下，然后摸摸你的心跳。', tell:'轮到你啦！把三件事讲给大人听。', did:'我做到了！'},
   ar: {q:['ما حجم قلبك؟','ما الذي يصدر صوت الوشوشة؟','هل ما زال بإمكانك الركض واللعب؟'],
        o:[['بحجم قبضة يدك','بحجم بيت','صغير مثل النملة'],['الدم وهو يندفع','صاروخ صغير','قطار مزعج'],['نعم!','لا، أجلس بلا حراك']],
        yes:['نعم! أنا بحجم قبضة يدك!','نعم! إنه فقط دمك وهو يندفع في قلبك السليم. لا داعي للقلق!','نعم! اركض واقفز والعب كما تحب. أنا أحب ذلك!'], nearly:'أوه، اقتربت! حاول مرة أخرى.', badge:'محقق القلب',
-       hand:'دورك! ضع يدك على صدرك. هل تشعر به؟', wave:'دورك! لوّح للقطار: تشو تشو!', fist:'دورك! اقبض يدك واضغط.', say:'دورك! قلها بصوت عالٍ: دُق-دُق!', jump:'دورك! اقفز خمس مرات، ثم تحسّس قلبك.', did:'فعلتها!'},
+       hand:'دورك! ضع يدك على صدرك. هل تشعر به؟', wave:'دورك! لوّح للقطار: تشو تشو!', fist:'دورك! اقبض يدك واضغط.', say:'دورك! قلها بصوت عالٍ: دُق-دُق!', jump:'دورك! اقفز خمس مرات، ثم تحسّس قلبك.', tell:'دورك! أخبر الكبار بالأشياء الثلاثة.', did:'فعلتها!'},
   vi: {q:['Trái tim bạn to cỡ nào?','Tiếng vù là do đâu?','Bạn vẫn có thể chạy nhảy vui chơi chứ?'],
        o:[['To bằng nắm tay','To bằng ngôi nhà','Nhỏ như con kiến'],['Máu chảy vù vù','Tên lửa tí hon','Đoàn tàu ồn ào'],['Có!','Không, phải ngồi yên']],
        yes:['Đúng rồi! Mình to bằng nắm tay của bạn!','Đúng rồi! Đó chỉ là máu chảy vù vù qua trái tim khỏe mạnh của bạn. Không có gì phải lo cả!','Đúng rồi! Cứ chạy nhảy vui chơi thoải mái nhé. Mình thích lắm!'], nearly:'Ôi, gần đúng rồi! Thử lại nhé.', badge:'Thám tử trái tim',
-       hand:'Đến lượt bạn! Đặt tay lên ngực. Bạn có cảm thấy không?', wave:'Đến lượt bạn! Vẫy tay chào đoàn tàu: tu tu!', fist:'Đến lượt bạn! Nắm tay lại và bóp.', say:'Đến lượt bạn! Nói to lên: thịch-thịch!', jump:'Đến lượt bạn! Nhảy năm lần, rồi cảm nhận trái tim nhé.', did:'Mình làm được rồi!'},
+       hand:'Đến lượt bạn! Đặt tay lên ngực. Bạn có cảm thấy không?', wave:'Đến lượt bạn! Vẫy tay chào đoàn tàu: tu tu!', fist:'Đến lượt bạn! Nắm tay lại và bóp.', say:'Đến lượt bạn! Nói to lên: thịch-thịch!', jump:'Đến lượt bạn! Nhảy năm lần, rồi cảm nhận trái tim nhé.', tell:'Đến lượt bạn! Kể cho người lớn nghe ba điều nhé.', did:'Mình làm được rồi!'},
 };
 const qz = () => QZ[S.lang] || QZ.en;
 // picture for each answer: emoji, or a scene still; the first answer in each question is the right one (shuffled on screen)
 const QPIC = [['✊','🏠','🐜'], ['img:v2-whoosh','🚀','🚂'], ['⚽','🛋️']];
 const QVOICE = [{voice:'eq-q1', vdur:2.35}, {voice:'eq-q2', vdur:2.57}, {voice:'eq-q3', vdur:2.16}];
 const YVOICE = [{voice:'eq-yes1', vdur:3.3}, {voice:'eq-yes2', vdur:6.17}, {voice:'eq-yes3', vdur:5.21}];
-const TASK_ICON = {hand:'🫶', fist:'✊', say:'🗣️', jump:'🤸', wave:'👋'};
+const TASK_ICON = {hand:'🫶', fist:'✊', say:'🗣️', jump:'🤸', wave:'👋', tell:'💬'};
 const t = k => fill(((UI[S.lang] || UI.en)[k]) ?? UI.en[k]);
 const bullets = () => { const b = (UI[S.lang] || UI.en).bullets; return (b[band()] || b.mid).map(fill); };
 const SUM = {
@@ -859,12 +906,62 @@ const signoffHTML = x => x.approved
   ? `${esc(x.version)} · approved by <span class="smp">${esc(x.by)}</span> on <span class="smp">${esc(x.on)}</span> · review due <span class="smp">${esc(x.due)}</span>${x.sample ? ' <span class="pill warn">Sample names and dates: real details needed</span>' : ''}`
   : 'Draft · not yet approved · review date set at approval';
 
+/* ---------- the family link ----------
+   The film's details (names, age, language, buddy, chosen scenes and questions, hand edits) are packed into the
+   link after the "#". Browsers never send that part to a server, so nothing about the child is stored or sent. */
+const b64u = u8 => { let x = ''; for (let i = 0; i < u8.length; i += 0x8000) x += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const t = str.replace(/-/g, '+').replace(/_/g, '/'); const x = atob(t + '='.repeat((4 - t.length % 4) % 4)); const u = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return u; };
+const through = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+async function packFamily(){
+  const o = {v:1, n:S.name, d:S.doc, p:S.parent, a:S.age, l:S.lang, b:S.avatar, t:S.topic, s:[...S.picked], q:[...S.questions], ok:S.approved ? 1 : 0};
+  if (Object.keys(S.edits).length) o.e = S.edits;
+  if (S.summary && S.sumEdited.size) o.m = Object.fromEntries([...S.sumEdited].map(k => [k, S.summary[k]]));
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  if ('CompressionStream' in window) { try { return 'z' + b64u(await through(raw, new CompressionStream('deflate-raw'))); } catch {} }
+  return 'j' + b64u(raw);
+}
+async function unpackFamily(code){
+  let bytes = unb64u(code.slice(1));
+  if (code[0] === 'z') bytes = await through(bytes, new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const str = (x, max, dflt) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : dflt;
+function applyFamily(o){
+  S.name = str(o.n, 20, 'Mia').replace(/[^\p{L}\p{M}' -]/gu, '') || 'Mia';
+  S.doc = str(o.d, 24, 'Dr Sarah'); S.parent = str(o.p, 20, 'Priya');
+  S.age = Number.isInteger(o.a) && o.a >= 3 && o.a <= 10 ? o.a : 5;
+  S.lang = LANGS.some(l => l.id === o.l) ? o.l : 'en';
+  S.avatar = AVATARS.some(a => a.id === o.b) ? o.b : 'hazel';
+  S.topic = TOPICS.some(x => x.id === o.t && x.approved) ? o.t : 'heart-murmur';
+  S.picked = new Set((Array.isArray(o.s) ? o.s : []).filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
+  S.questions = new Set((Array.isArray(o.q) ? o.q : []).filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
+  S.edits = {}; if (o.e && typeof o.e === 'object') Object.entries(o.e).forEach(([k, v]) => { if (sceneById(k) && typeof v === 'string') S.edits[k] = v.slice(0, 600); });
+  S.summary = defaultSummary(); S.sumEdited = new Set();
+  if (o.m && typeof o.m === 'object') Object.entries(o.m).forEach(([k, v]) => { if (k in S.summary && typeof v === 'string' && (k !== 'seek' || v.trim())) { S.summary[k] = v.slice(0, 1200); S.sumEdited.add(k); } });
+  S.approved = o.ok === 1;
+  $('#f-name').value = S.name; $('#f-doc').value = S.doc; $('#f-parent').value = S.parent; $('#f-age').value = String(S.age);
+  renderPickers();
+}
+let familyCode = '';
+function openFamilyLink(code){
+  document.body.classList.add('family-only');          // a family sees only their own video
+  if (code === familyCode) return Promise.resolve();
+  return unpackFamily(code).then(o => { applyFamily(o); familyCode = code; })
+    .catch(() => toast('This link looks damaged, so the sample video is shown instead.'));
+}
+
 /* ---------- routing ---------- */
 const VIEWS = ['choose','review','family','library'];
-const curView = () => { const v = location.hash.slice(1); return VIEWS.includes(v) ? v : 'choose'; };
+const curView = () => { const v = location.hash.slice(1).split(':')[0]; return VIEWS.includes(v) ? v : 'choose'; };
 function route(){
-  const h = location.hash.slice(1);
-  if (h && !VIEWS.includes(h)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
+  const h = location.hash.slice(1), [hv, code] = h.split(':');
+  if (h && !VIEWS.includes(hv)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
+  if (hv === 'family' && code) {
+    $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
+    player.stop();
+    openFamilyLink(code).then(() => { if (curView() === 'family') renderFamily(); });
+    return;
+  }
   const v = curView();
   $$('.view').forEach(el => el.hidden = el.dataset.view !== v);
   $$('nav.steps a').forEach(a => { if (a.dataset.nav !== v) a.removeAttribute('aria-current'); else a.setAttribute('aria-current','page'); });
@@ -979,6 +1076,7 @@ function thumbHTML(s){
   if (s.kind === 'title') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#B3163A;font-size:clamp(12px,2vw,22px)">Hey ${esc(S.name)}!</div>`;
   if (s.kind === 'quiz') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(11px,1.8vw,20px);text-align:center">Quiz · 3 questions</div>`;
   if (s.kind === 'award') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#FFD45C;font-size:clamp(11px,1.8vw,20px);text-align:center">Heart Detective award</div>`;
+  if (s.kind === 'teach') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(11px,1.8vw,20px);text-align:center">Teach-back · 3 things</div>`;
   if (s.kind === 'end') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#FFD45C;font-size:clamp(10px,1.6vw,17px);text-align:center">${esc(S.name)}'s heart facts</div>`;
   if (s.clip) return `<div class="thumb"><img src="scenes/${s.clip}.jpg" alt="" loading="lazy"></div>`;
   return `<div class="thumb"><img src="scenes/${s.img}.jpg" alt="" style="transform:${frame(null, s.a)}" loading="lazy"></div>`;
@@ -1040,7 +1138,7 @@ function renderFilm(){
 
 /* ---------- saved recipes (topic, ticked scenes, ticked questions; never anything about a child) ---------- */
 const RKEY = 'heybody.recipes.v1';
-const BUILTIN = [{id:'builtin-murmur-standard', name:'Innocent murmur · standard', topic:'heart-murmur', scenes:['common','grow'], questions:[0, 1, 2], builtin:true}];
+const BUILTIN = [{id:'builtin-murmur-standard', name:'Innocent murmur · standard', topic:'heart-murmur', scenes:['common','grow','teach'], questions:[0, 1, 2], builtin:true}];
 let storeOK = true, writeFailed = false, sessionRecipes = [];
 const validRecipe = x => x && typeof x === 'object' && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.topic === 'string' && Array.isArray(x.scenes) && Array.isArray(x.questions);
 function loadRecipes(){
@@ -1159,11 +1257,34 @@ function updateApprove(){
   const note = $('#seek-note'); if (note) note.hidden = seekOK;
 }
 $('#signoff').addEventListener('change', updateApprove);
-$('#approve').addEventListener('click', () => {
+let handoverLink = '';
+$('#approve').addEventListener('click', async () => {
   S.approved = true;
-  toast(`Sent to ${S.parent}'s phone (demo only, nothing was sent)`);
-  go('family');
+  const code = await packFamily();
+  handoverLink = location.href.split('#')[0] + '#family:' + code;
+  $('#ho-title').textContent = `Hand ${S.name}'s video to ${S.parent}`;
+  $('#ho-lede').textContent = `Ask ${S.parent} to point their phone camera at this code. ${S.name}'s video opens on their phone: nothing is typed and nothing is stored.`;
+  $('#ho-link').value = handoverLink;
+  let drawn = false;
+  if (typeof qrcode === 'function') {
+    for (const level of ['M', 'L']) {
+      try { const q = qrcode(0, level); q.addData(handoverLink); q.make(); $('#ho-qr').innerHTML = q.createSvgTag({cellSize: 4, margin: 4, scalable: true, alt: `Code that opens ${S.name}'s video`}); drawn = true; break; } catch {}
+    }
+  }
+  $('#ho-qr').hidden = !drawn;
+  $('#ho-note').textContent = drawn
+    ? "The video's details travel inside the link itself, after the #, which browsers never send to a server."
+    : 'This link is too long for a code (usually from long hand edits). Copy the link instead.';
+  $('#handover').hidden = false; $('#ho-done').focus();
 });
+const closeHandover = () => { $('#handover').hidden = true; };
+$('#ho-done').addEventListener('click', () => { closeHandover(); go('family'); });
+$('#ho-open').addEventListener('click', () => { const w = window.open(handoverLink, '_blank', 'noopener'); if (!w) { closeHandover(); go('family'); } });
+$('#ho-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(handoverLink); toast('Link copied.'); }
+  catch { $('#ho-link').select(); toast('Select the link above and copy it.'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#handover').hidden) closeHandover(); });
 $('#preview').addEventListener('click', () => go('family'));
 function estimate(s){ if (s.kind === 'quiz') return 30000; if (voiceOK(s)) return Math.max(4500, (s.lead || 450) + s.vdur * 1000 + 950); const w = sceneText(s).split(/\s+/).length; return Math.max(3800, w * 390 + 1400) + (s.lead || 0); }
 const estTotal = () => activeScenes().reduce((a, s) => a + estimate(s), 0);
@@ -1181,7 +1302,10 @@ function renderFamily(){
   $('#start-label').textContent = t('play');
   const sm = {...S.summary, seek: (S.summary.seek || '').trim() || defaultSummary().seek};   // "Get help if" is always sent
   const qa = chosenQA();
-  $('#grown').innerHTML = `
+  const tb = isOn(sceneById('teach'));
+  $('#grown').innerHTML = (tb ? `<div class="panel full tb"><div class="panel-b"><h3>${esc(t('tbTitle'))}</h3><p>${esc(t('tbHint'))}</p>
+      <div class="tb-list">${bullets().map((b, i) => `<label><input type="checkbox" data-tb="${i}">${esc(b)}</label>`).join('')}</div>
+      <p class="tb-done" hidden>${esc(t('tbAll'))}</p></div></div>` : '') + `
     <div class="panel"><div class="panel-b"><h3>${esc(t('found'))}</h3><p>${esc(sm.found)}</p></div></div>
     <div class="panel"><div class="panel-b"><h3>${esc(t('means'))}</h3><p>${esc(sm.means)}</p></div></div>
     <div class="panel"><div class="panel-b"><h3>${esc(t('todo'))}</h3><p>${esc(sm.todo)}</p></div></div>
@@ -1191,6 +1315,10 @@ function renderFamily(){
     <div class="panel"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
   player.load(activeScenes());
 }
+$('#grown').addEventListener('change', e => {
+  if (!e.target.matches('[data-tb]')) return;
+  const box = e.target.closest('.tb'); $('.tb-done', box).hidden = $$('[data-tb]', box).some(x => !x.checked);
+});
 
 /* ---------- audio ---------- */
 let AC = null, master = null;
@@ -1329,6 +1457,7 @@ const player = (() => {
     const dir = LANG().rtl ? ' dir="rtl"' : '';
     if (s.kind === 'title') return `<div class="card card-title"${dir}><div><div class="felt">${esc(t('hey'))}</div><div class="sub">${esc(t('sub'))}</div><div class="from">${esc(t('from'))}</div></div><div class="disc" role="img" aria-label="The child's video buddy with Heart" style="background:url(avatars/${S.avatar}.jpg) 50% 18%/150% no-repeat,#F6E4D2"><span class="hb"></span></div></div>`;
     if (s.kind === 'end') return `<div class="card card-end"${dir}><div><h3>${esc(t('facts'))}</h3><ul>${bullets().map(b => `<li>${esc(b)}</li>`).join('')}</ul></div><div class="hero" role="img" aria-label="The child's video buddy" style="background-image:url(avatars/${S.avatar}.jpg)"></div></div>`;
+    if (s.kind === 'teach') return `<div class="card card-teach"${dir}><div><h3>${esc(t('teach'))}</h3><ol>${bullets().map(b => `<li>${esc(b)}</li>`).join('')}</ol></div><div class="hero" role="img" aria-label="The child's video buddy" style="background-image:url(avatars/${S.avatar}.jpg)"></div></div>`;
     if (s.kind === 'quiz') return `<div class="card card-quiz"${dir}><div class="qh"><span class="mini" aria-hidden="true"></span><h3 class="qq"></h3></div><div class="qopts"></div><div class="dots">${qz().q.map(() => '<i></i>').join('')}</div></div>`;
     if (s.kind === 'award') return `<div class="card card-award"${dir}><div class="rosette" style="background-image:url(avatars/${S.avatar}.jpg)" role="img" aria-label="${esc(S.name)}'s buddy"></div><div class="badge">${esc(qz().badge)}</div><div class="who">${esc(S.name)}</div></div>`;
     const vtag = (c, cls) => `<video${cls ? ` class="${cls}"` : ''} poster="scenes/${c}.jpg" muted playsinline preload="auto"><source src="scenes/${c}.webm" type="video/webm"><source src="scenes/${c}.mp4" type="video/mp4"></video>`;

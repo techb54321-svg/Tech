@@ -189,8 +189,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .go-why{margin:6px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .go-why.bad{color:var(--danger);font-weight:700}
 .go-recap{display:none;margin:0 0 6px;font-size:13px;font-weight:700;text-align:center}
-.go-recap>span{white-space:pre;overflow:hidden;text-overflow:ellipsis;min-width:0}      /* always one line: a long saved-recipe name is shortened first, so the pinned row never grows */
-.go-recap .rc-a{flex:none}.go-recap .rc-v{flex:0 1 auto}.go-recap .rc-b{flex:0 .001 auto}
+.go-recap>span{flex:none;white-space:pre;overflow:hidden;text-overflow:ellipsis}      /* always one line, so the pinned row never grows: fitRecap shortens the video's name first */
 #go-row{background:var(--surface)}
 .doc-row .notice .linkish{white-space:nowrap}
 /* one card, two steps: 1 choose from the library, 2 personalise */
@@ -245,7 +244,7 @@ html:has(> body:not(.family-only)){scroll-padding-top:calc(var(--hdr) + 8px)}
   .approve-block{display:contents}
   .readback,.peek{margin-bottom:10px}
   #go-row{position:sticky;bottom:0;z-index:2;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin:0 -4px;box-shadow:0 -10px 14px -14px rgba(29,46,63,.35)}
-  .go-recap:not([hidden]){display:flex;justify-content:center;justify-content:safe center}
+  .go-recap:not([hidden]){display:flex;justify-content:center;justify-content:safe center;overflow:hidden}
 }
 details.more{max-width:860px;margin:0 auto}
 details.more>summary{cursor:pointer;padding:14px 18px;font-weight:800;list-style:none}
@@ -1068,9 +1067,10 @@ document.addEventListener('click', e => {
   if (rc) {
     hideReloadNote(); dropShowAgain();
     const r = allRecipes().find(x => x.id === rc.dataset.recipe);
-    if (r && (!videoChosen || r.id !== curRecipe)) {
+    const shownOff = videoChosen && rc.getAttribute('aria-checked') !== 'true';      // what the clinician saw: the standard tile still showed unticked because a recipe holding the family's name was just removed
+    if (r && (!videoChosen || r.id !== curRecipe || shownOff)) {
       const was = videoChosen; videoChosen = true;
-      if (r.id !== curRecipe) { if (!applyRecipe(r)) videoChosen = was; }      // writes heybody.lastRecipe and says 'Using "…".'
+      if (r.id !== curRecipe || shownOff) { if (!applyRecipe(r)) videoChosen = was; }      // writes heybody.lastRecipe and says 'Using "…".'
       else { try { localStorage.setItem(LKEY, r.id); } catch {} renderChoose(); }
     }
     else if (r) { try { localStorage.setItem(LKEY, r.id); } catch {} }      // a deliberate tap on the ticked tile (e.g. after a demo ticked it quietly) remembers it too; the ticks are left alone
@@ -1300,6 +1300,7 @@ function dropShowAgain(){
   if (tt.querySelector('.toast-act')) { clearTimeout(toast.h); toast.expire = null; tt.hidden = true; tt.textContent = ''; }
 }
 function toast(msg, action){
+  toast.n++;
   const tt = $('#toast'); tt.textContent = msg; tt.hidden = false;
   if (toast.expire) { toast.expire(); toast.expire = null; }
   if (action) {
@@ -1311,6 +1312,8 @@ function toast(msg, action){
   placeToast(); replaceToast();
   toast.h = setTimeout(() => { tt.hidden = true; tt.textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }, action?.ms || 5200);
 }
+
+toast.n = 0;      // how many messages have been shown (to tell whether one came after another)
 
 /* ---------- names ---------- */
 let sampleAge = false, tried = false, shownFor = '', lastShown = null, docRowOpen = false, peekOpen = false, peekEnglish = true, reloadNote = false, coreOpen = false;
@@ -1514,17 +1517,24 @@ const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().t.spli
 const nameIn = (w, s) => {
   const one = t => (t || '').normalize('NFC').replace(/['‘’ʼ]/g, "'"), none = t => one(t).normalize('NFD').replace(/\p{M}|'/gu, '');
   const x = one(cleanName(w || '')).trim().toLowerCase(); if (!x || !hasLetter(x)) return false;
-  const has = (y, t) => !!y && new RegExp(`(^|[^\\p{L}])${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(t);
+  if (NOSPACE.test(x)) { const lo = t => t.toLowerCase(); return lo(one(s)).includes(x) || (!!none(x) && lo(none(s)).includes(none(x))); }      // written without spaces between words: anywhere in the text
+  // Arabic and Hebrew join one or two short words to the front of a name ("for", "and", "with"), so those may come just before it
+  const pre = /\p{sc=Arabic}/u.test(x) ? '(?:[وفبلك]{1,2})?' : /\p{sc=Hebrew}/u.test(x) ? '(?:[ובלכמשה]{1,2})?' : '';
+  const has = (y, t) => !!y && new RegExp(`(^|[^\\p{L}])${pre}${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(t);
   return has(x, one(s)) || has(none(x), none(s));
 };
-// a grown-up typed as a role ("Mum", "Dad") is not a name to keep out of recipe names
-const ROLE = /^(mum|mom|mummy|mommy|mam|dad|daddy|papa|mother|father|parents?|nan|nana|gran|granny|grandma|grandpa|grandad|grandparents?|carer|guardian|aunt|auntie|aunty|uncle|family)$/i;
-// saved recipes whose names hold this family's name: not the demo's sample child, not a role, and not a word of the clinician's own name
-const familyRecipes = () => {
-  if (S.sample) return [];
-  const words = [kid(), ROLE.test((S.parent || '').trim()) ? '' : S.parent].filter(w => w && !nameIn(w, S.doc || ''));
-  return words.length ? loadRecipes().filter(r => words.some(w => nameIn(w, r.name))) : [];
-};
+// scripts written without spaces between words (Chinese, Japanese, Korean particles, Thai and others)
+const NOSPACE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Tibetan}]/u;
+// words in a name box that are not names: roles ("Mum", "Dad"), titles ("Mrs") and joining words ("and", "de")
+const NOTNAME = /^(mum|mom|mummy|mommy|mam|mama|mamma|ma|dad|daddy|papa|pa|mother|father|parents?|nan|nana|nanny|nonna|nonno|gran|granny|grandma|grandpa|grandad|granddad|grandmother|grandfather|grandparents?|oma|opa|abuela|abuelo|step|stepmum|stepmom|stepdad|foster|carers?|guardians?|aunt|auntie|aunty|uncle|sister|brother|family|mr|mrs|ms|miss|mx|dr|prof|sir|and|or|the|of|for|de|da|di|du|la|le|van|von|der|den|del|el|al|bin|ibn)$/i;
+// the words of a name to keep out of recipe names: each word on its own ("Priya and Raj" gives Priya and Raj; "Kai Smith" gives Kai and Smith),
+// with a possessive ending taken off ("Priya's" gives Priya), and leaving out roles, titles, joining words and single letters
+const nameWords = n => [...new Set((n || '').split(/[^\p{L}\p{M}'‘’ʼ]+/u).map(w => w.replace(/^['‘’ʼ]+|['‘’ʼ]+s?$/gu, ''))
+  .filter(w => hasLetter(w) && !NOTNAME.test(w) && ([...w].length > 1 || NOSPACE.test(w))))];
+// saved recipes whose names hold a word of this family's names: not the demo's sample child (a grown-up typed alongside still counts),
+// and not a word of the clinician's own name
+const familyWords = () => [...nameWords(S.sample ? '' : kid()), ...nameWords(S.parent)].filter(w => !nameIn(w, S.doc || ''));
+const familyRecipes = () => { const ws = familyWords(); return ws.length ? loadRecipes().filter(r => ws.some(w => nameIn(w, r.name))) : []; };
 // library first means a recipe can be saved before the child's name is typed, so the save-time check can't catch it:
 // such a recipe is removed as soon as the name is in (and again at approval, Start again, Done and when the page closes).
 // This family's ticks stay on the card, shown as changes from the standard recipe.
@@ -1535,16 +1545,38 @@ function dropFamilyRecipes(){
   saveRecipes(loadRecipes().filter(r => !ids.has(r.id)));
   if (ids.has(curRecipe)) { try { localStorage.setItem(LKEY, BUILTIN[0].id); } catch {} }
   syncRecipe();      // gone from the browser now; the shelf is redrawn once the tap that left the name box has landed (a shorter shelf would move the age row under the finger)
-  afterTap(() => { renderChoose(); renderGo(); toast(`Removed the saved recipe “${gone[0].name}”${gone.length > 1 ? ` and ${gone.length - 1} more` : ''}, because recipes never keep a family's name. The scenes on this card stay as they are.`); });
+  const msg = `Removed the saved recipe “${gone[0].name}”${gone.length > 1 ? ` and ${gone.length - 1} more` : ''}, because recipes never keep a family's name.`;
+  const who = familyKey(), sig = recipeSig(), n0 = toast.n;
+  afterTap(() => {
+    keepFocus(() => { renderChoose(); renderGo(); });
+    if (!$('#handover').hidden || performance.now() - approvedAt < 3000 || familyKey() !== who) return;      // the hand-over is up (or opening), or the card was cleared: what shows there stands ("Cleared. Nothing about … was kept.")
+    const tt = $('#toast');
+    if (toast.n === n0) toast(msg + (recipeSig() === sig ? ' The scenes on this card stay as they are.' : ''));
+    else if (!tt.hidden && !tt.querySelector('button')) toast(msg + ' ' + tt.textContent);      // the same tap said something too ("Using …", "Saved …"): both are said
+  });
 }
-// run fn once the tap in progress (if any) has been handled, so nothing moves under the finger mid-tap; keyboard use runs it straight away
-let ptrAt = -1e9;
-addEventListener('pointerdown', () => { ptrAt = performance.now(); }, true);
+const familyKey = () => [kid(), S.parent].join('|');
+let approvedAt = -1e9;      // when Approve last went through: a removal message then isn't put over the family's hand-over
+// redraw without losing the keyboard's place: if the focused tile, scene or question was rebuilt, its new copy is focused (or the first tile, if it went)
+function keepFocus(redraw){
+  const fe = document.activeElement, d = fe?.dataset || {};
+  const sel = d.recipe != null ? `#recipe-chips [data-recipe="${CSS.escape(d.recipe)}"]` : d.pick != null ? `#picks input[data-pick="${CSS.escape(d.pick)}"]` : d.q != null ? `#qpicks input[data-q="${CSS.escape(d.q)}"]` : '';
+  redraw();
+  if (fe && fe !== document.body && !fe.isConnected) { const n = (sel && $(sel)) || (d.recipe != null ? tileEl() : null); n?.focus({preventScroll: true}); }
+}
+// run fn once the tap in progress (if any) has landed, so nothing moves under the finger mid-tap: a press still held waits for its release.
+// From the keyboard it runs straight after the current event (so a focus move under way finishes first).
+let ptrDown = false, ptrUpAt = -1e9;
+addEventListener('pointerdown', () => { ptrDown = true; }, true);
+['pointerup', 'pointercancel'].forEach(x => addEventListener(x, () => { ptrDown = false; ptrUpAt = performance.now(); }, true));
 function afterTap(fn){
-  if (performance.now() - ptrAt > 1500) return fn();
-  const ev = ['click', 'keydown', 'pointercancel'];
-  let t = 0; const run = () => { clearTimeout(t); ev.forEach(x => removeEventListener(x, run, true)); setTimeout(fn, 0); };
-  ev.forEach(x => addEventListener(x, run, true)); t = setTimeout(run, 1000);
+  const ev = ['click', 'keydown', 'pointerup', 'pointercancel'];
+  let t = 0, done = false;
+  const run = () => { if (done) return; done = true; clearTimeout(t); ev.forEach(x => removeEventListener(x, on, true)); setTimeout(fn, 0); };
+  const on = e => { if (e.type === 'pointerup') { clearTimeout(t); t = setTimeout(run, 400); } else run(); };
+  if (!ptrDown && performance.now() - ptrUpAt > 600) return run();
+  ev.forEach(x => addEventListener(x, on, true));
+  t = setTimeout(run, ptrDown ? 10000 : 400);
 }
 // what differs from the recipe in use, named rather than counted
 function changeList(){
@@ -1617,6 +1649,20 @@ function approveHTML(){
   return `Approve as ${esc(S.doc)}${S.sampleDoc ? ' (sample)' : ''}<span class="go-long"> · show QR code</span>`;
 }
 const approveText = () => approveHTML().replace(/<[^>]+>/g, '');
+// the pinned recap is one line: the video's name gives way first (a few letters of it always show), then the language and grown-up, then the child's name
+function fitRecap(){
+  const rc = $('#go-recap'); if (rc.hidden || rc.children.length !== 3) return;
+  const sp = [...rc.children]; sp.forEach(s => { s.style.maxWidth = ''; });
+  const W = rc.clientWidth; if (!W) return;
+  const [a, v, b] = sp.map(s => s.getBoundingClientRect().width), em = parseFloat(getComputedStyle(rc).fontSize) || 13;
+  if (a + v + b <= W) return;
+  const vk = Math.min(v, 4 * em), cap = (s, n, full) => { if (n < full - .5) s.style.maxWidth = Math.max(0, Math.floor(n)) + 'px'; };      // only a part that must give way is shortened
+  if (a + vk + b <= W) { cap(sp[1], W - a - b, v); return; }
+  const R = W - vk, bk = Math.min(b, Math.max(R - a, R * .55)), ak = Math.min(a, R - bk);
+  cap(sp[0], ak, a); cap(sp[1], vk, v); cap(sp[2], R - ak, b);
+}
+addEventListener('resize', () => requestAnimationFrame(fitRecap), {passive: true});
+document.fonts?.ready?.then(fitRecap);
 function renderGo(){
   const why = blocker(), b = $('#go-qr');
   b.setAttribute('aria-disabled', String(!!why));
@@ -1630,6 +1676,7 @@ function renderGo(){
   docKeptNote();
   const rc = $('#go-recap'), rcOn = ready() && videoChosen; rc.hidden = !rcOn;
   rc.innerHTML = rcOn ? `<span class="rc-a">${esc(`${S.name}, ${S.age} · `)}</span><span class="rc-v">${esc(videoLabel())}</span><span class="rc-b">${esc(` · ${STUDIO_LANG[S.lang].n}${S.lang !== 'en' ? ' (draft)' : ''}${S.parent ? ' · for ' + S.parent : ''}`)}</span>` : '';
+  fitRecap();
   const nl = untouched() ? 'Try a sample child' : 'Start again';
   if ($('#name-link').textContent !== nl) { $('#name-link').textContent = nl; nameLinkAt = performance.now(); }
   $('#sample-pill').hidden = !S.sample;
@@ -1788,7 +1835,7 @@ $('#recipe-save').addEventListener('click', () => {
   videoChosen = true;
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
-  const has = w => nameIn(w, name);      // (the same test that removes a recipe holding a family's name)
+  const has = n => nameWords(n).some(w => nameIn(w, name));      // (each word of the name, as the removal checks it; roles and titles like "Mum" or "Mrs" don't count)
   if (has(kid())) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }      // the refused name isn't left in the box to be saved later
   if (has(S.parent)) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a family, so leave the grown-up\'s name out of the recipe name.'); return; }
   if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
@@ -1883,7 +1930,7 @@ async function handOver(){
     return;
   }
   dropShowAgain();
-  S.approved = true; docRowOpen = false; shownFor = S.name; peekOpen = false;
+  S.approved = true; docRowOpen = false; shownFor = S.name; peekOpen = false; approvedAt = performance.now();      // (the hand-over opens a moment later)
   const code = await packFamily();
   handoverLink = location.href.split('#')[0] + '#family:' + code;
   fillHandover();

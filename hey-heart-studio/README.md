@@ -90,8 +90,9 @@ a device the clinician taps the video once and types their own name once.
      Tapping it while greyed says what is missing and moves to it ("Choose a video from the
      library first." moves to the tiles). Pressing Enter in a box moves to the next missing
      thing; it never approves. On a phone the pinned approve row also names the video
-     ("Mia, 5 · Innocent murmur · English", or the saved recipe's name). That line never wraps:
-     a long recipe name is shortened with "…" first.
+     ("Mia, 5 · Innocent murmur · English", or the saved recipe's name). That line never wraps
+     or spills sideways: the video's name is shortened with "…" first (a few letters of it always
+     show), then the language and grown-up, then the child's name.
 2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
    and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
    camera here"), with a one-line recap of what was approved. The child can pick a different
@@ -214,20 +215,35 @@ recipe name containing the child's or the grown-up's name (the refused name is c
 box, and **Done** and **Start again** clear the box too, so it can't be saved later).
 
 Because the library comes before the name, a recipe can be saved before the child's name is
-typed. So a saved recipe whose name holds this family's name (the child's or the grown-up's, as a
-whole word: "Kai's mix" holds Kai and "Kaiser" doesn't; any kind of apostrophe, or none, and
-accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match, and so do "Zoë" and "Zoe")
-is removed by the app itself: as soon as the name is in (the box is left), and again at approval,
-**Start again**, **Done** and when the page closes. Nothing needs deleting by hand, and Approve
-is never held up by it. A message says so ("Removed the saved recipe “Kai heart mix”, because
-recipes never keep a family's name. The scenes on this card stay as they are."): the card keeps
-this family's ticks, shown as changes from the standard recipe, and the hand-over says "standard
-recipe · changed for Kai". The tiles are redrawn only once the tap in progress has landed, so the
-age row doesn't move under the finger. Not removed: anything while the demo's sample child is in
-use, a grown-up typed as a role ("Mum", "Dad", "Nan", "carer" and so on), or a word of the
-clinician's own name (a "Dr Lee standard" recipe stays when a child is called Lee). A family's own
-page never touches recipes. Saving under an existing name replaces that recipe; the
-built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
+typed. So a saved recipe whose name holds this family's name is removed by the app itself: as
+soon as the name is in (the box is left), and again at approval, **Start again**, **Done** and
+when the page closes. Nothing needs deleting by hand, and Approve is never held up by it.
+
+- Each word of the child's and the grown-up's names counts on its own: "Priya and Raj" catches
+  "Priya play" and "Raj's pick"; "Mrs Patel" catches "Patel family"; "Kai Smith" catches
+  "Kai mix". Roles, titles and joining words don't count ("Mum", "Nan", "carer", "Mrs", "and",
+  "de"), nor do single letters.
+- A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. Any kind of apostrophe, or
+  none, and accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match, and so do "Zoë" and
+  "Zoe". Names in scripts written without spaces (Chinese, Japanese, Korean, Thai and others) are
+  found anywhere in the recipe name ("小明的版本" holds 小明), and in Arabic and Hebrew a short word
+  joined to the front ("for", "and") is allowed.
+- Saving a recipe uses the same words, so "Priya play" can't be saved while the grown-up is
+  "Priya and Raj".
+- A message says so ("Removed the saved recipe “Kai heart mix”, because recipes never keep a
+  family's name. The scenes on this card stay as they are."). The card keeps this family's ticks,
+  shown as changes from the standard recipe, and the hand-over says "standard recipe · changed for
+  Kai". If the same tap said something else (tapping the standard tile: "Using …"), both are
+  said. No such message is put over the family's hand-over, or over "Cleared. Nothing about … was
+  kept." after **Start again** or **Done**.
+- The tiles are redrawn only once the tap in progress has landed, even a slow press, so the age
+  row doesn't move under the finger; keyboard focus stays where it was. Tapping the standard tile
+  straight from the name box uses the standard recipe, as it looked.
+- Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
+  counts), and a word of the clinician's own name (a "Dr Lee standard" recipe stays when a child
+  is called Lee). A family's own page never touches recipes.
+
+Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
 One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe ("Delete
 “Murmur · with play”") ticks the built-in one and remembers it. A saved recipe for a topic that is

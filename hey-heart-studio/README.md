@@ -222,25 +222,34 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
 - The child's box is a first name: all of it counts, and each word of it ("Kai Smith" catches
   "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other). The
   grown-up's box counts word by word ("Priya and Raj" catches "Priya play" and "Raj's pick";
-  "Mrs Patel" catches "Patel family"), leaving out roles and titles ("Mum", "Nan", "carer",
-  "Mrs"). Every other word counts, surnames like Das, Le, Do or Bin and particles like de or al
-  included (so "Maria de la Cruz" removes "Versión de base", with **Keep it**). A joining word
-  between two words ("Mia and Leo", "Priya and Raj") doesn't count, so "Run and play" stays; first
-  or last it does ("Or and Noa"). Ma, Pa, Nan, Nana and Mam are roles on their own ("Nan &
-  Grandad", "Priya's ma") but a surname after a title or a name ("Mrs Ma", "Lily Ma"). A Chinese or
-  Korean full name written together also gives its given name ("王小明" catches "小明的视频").
-  Single letters don't count on their own.
-- A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. A name of three letters or
-  more may carry a plain -s or -es ending ("For the Patels", "Leons Version", "The Smiths'
-  version"). Any kind of apostrophe, or none, accents and hyphens between letters are ignored, so
-  "D’Arcy", "D'Arcy" and "DArcy" match, "Zoe’s mix" holds Zoë, Łukasz, Bjørn and Đức match
-  Lukasz, Bjorn and Duc, and "A-J" matches "AJ". Dots between letters and hidden marks are read both ways, and either way counts: "A.J. no
-  fever" holds AJ and "Mia.short", "Mrs.Patel version" and "For J.Smith" hold Mia, Patel and
-  Smith; a Persian name typed with a joiner matches, and a zero-width space or soft hyphen
-  ("Mia" + hidden mark + "mix") ends a word. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai
-  and others) are found anywhere in the recipe name ("小明的版本" holds 小明), a name written
-  straight into such text is found too ("Mia的视频" holds Mia), and in Arabic and Hebrew a short
-  word joined to the front ("for", "and") is allowed.
+  "Mrs Patel" catches "Patel family"), leaving out roles, titles and words like "her" ("Mum",
+  "Nan", "carer", "Mrs"). Every other word counts, surnames like Das, Le, Do or Bin included.
+  Left out in both boxes:
+  - joining words ("and", "the", "for", "of", "with"): "Mia and Leo" doesn't remove "Run and
+    play", and "the Patel family" counts only Patel. "Or" counts unless it is between two words
+    ("Or Cohen", "Or and Noa"; not "Mum or Dad").
+  - a particle before the surname it belongs to: in "Maria do Carmo", "Mrs de la Cruz" or "Mr Al
+    Hassan", Carmo, Cruz and Hassan count, so "What to do" and "Versión de base" stay. As the first
+    or last word it counts ("Al Smith", "Thanh Le").
+  - Ma, Pa, Nan, Nana and Mam as roles ("Nan & Grandad", "Sarah (Nan)", "Her Nan", "Priya's ma").
+    After a title or a name with a space they are a surname ("Mrs Ma", "Lily Ma").
+
+  A Chinese or Korean full name written together also gives its given name ("王小明" catches
+  "小明的视频"), unless that is a role ("王妈妈" doesn't make 妈妈 a name). Single letters don't
+  count on their own.
+- A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. A grown-up's surname may be
+  plural ("For the Patels", "The Smiths' version", "The Joneses"). A child's name with a bare -s
+  isn't caught ("Mias video"): it would remove too many ordinary recipes ("5 mins" for Min, "Dr
+  Evans" for Evan, "Both sides" for Sid). Any kind of apostrophe, or none, and accents are ignored,
+  so "D’Arcy", "D'Arcy" and "DArcy" match, "Zoe’s mix" holds Zoë, and Łukasz, Bjørn and Đức match
+  Lukasz, Bjorn and Duc. Hyphens, dots between letters and hidden marks are read both ways, and
+  either way counts: "A-J" matches "AJ" and "Zoe-short" holds Zoë; "A.J. no fever" holds AJ, and
+  "Mia.short", "Mrs.Patel version" and "For J.Smith" hold Mia, Patel and Smith; a Persian name typed
+  with a joiner matches, and a zero-width space or soft hyphen ("Mia" + hidden mark + "mix") ends
+  a word. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai and others) are
+  found anywhere in the recipe name ("小明的版本" holds 小明), a name written straight into such
+  text is found too ("Mia的视频" holds Mia), and in Arabic and Hebrew a short word joined to the
+  front ("for", "and") is allowed.
 - Saving a recipe uses the same names, so "Priya play" can't be saved while the grown-up is
   "Priya and Raj".
 - When one recipe was removed and only a word of the grown-up's name matched (it may be an
@@ -267,8 +276,10 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   buttons underneath. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
-  counts), and a word of the clinician's own name, matched exactly (a "Dr Lee standard" recipe
-  stays when a child is called Lee; a Dr Williams doesn't excuse a child called William). A family's own page never touches recipes.
+  counts), and the clinician's own name where it is written as their name: the whole name, or a
+  title and a word of it ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set" all stay). The
+  same word written any other way still counts: when Dr Patel sees the Patels, "For the Patels"
+  is removed, and when Dr Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.

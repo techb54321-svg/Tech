@@ -1065,8 +1065,8 @@ document.addEventListener('click', e => {
   if (ha) { buddyOnHandover(ha.dataset.hoav); return; }
   const rc = e.target.closest('[data-recipe]');
   if (rc) {
-    hideReloadNote(); dropShowAgain(); recipeChoices++;
-    const r = allRecipes().find(x => x.id === rc.dataset.recipe);
+    hideReloadNote(); dropShowAgain();
+    const r = allRecipes().find(x => x.id === rc.dataset.recipe); if (r) recipeChoices++;      // (a tile whose recipe was just removed chooses nothing)
     const shownOff = videoChosen && rc.getAttribute('aria-checked') !== 'true';      // what the clinician saw: the standard tile still showed unticked because a recipe holding the family's name was just removed
     if (r && (!videoChosen || r.id !== curRecipe || shownOff)) {
       const was = videoChosen; videoChosen = true;
@@ -1515,12 +1515,14 @@ const recipeName = () => { const r = allRecipes().find(x => x.id === curRecipe) 
 const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().t.split(' · ').pop();
 // is this name (the child's or the grown-up's) in this text as whole words? Every kind of apostrophe counts as the same one, and the
 // words are also compared with apostrophes and accents left out: so "Yusuf's mix" holds Yusuf, D’Arcy, D'Arcy and DArcy all match, and Zoë matches Zoe
-const nameIn = (w, s) => {
+const nameIn = (w, s, exact) => {
   // one kind of apostrophe on both sides; the name itself without hidden joining marks (Persian, Urdu) or dots inside initials (A.J. is AJ)
   const base = t => (t || '').normalize('NFC').replace(/['‘’ʼ]/g, "'"), nodot = t => t.replace(/(\p{L})\.(?=\p{L})/gu, '$1');
   const one = t => nodot(base(t).replace(/\p{Cf}/gu, ''));
-  // and again with a possessive ending, apostrophes and accents left out: "Zoe’s mix" reads as "zoe mix", so it holds Zoë
-  const none = t => t.replace(/'s(?!\p{L})/giu, '').normalize('NFD').replace(/\p{M}|'/gu, '');
+  // and again with a possessive ending, apostrophes, accents and hyphens between letters left out: "Zoe’s mix" reads as "zoe mix", so it
+  // holds Zoë; Łukasz, Bjørn and Đức read as Lukasz, Bjorn and Duc; "A-J" and "Mary-Jane" read as AJ and Maryjane
+  const none = t => t.replace(/'s(?!\p{L})/giu, '').normalize('NFD').replace(/\p{M}|'/gu, '').replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i')
+    .replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/ß/g, 'ss').replace(/(\p{L})-(?=\p{L})/gu, '$1');
   const x = one(cleanName(one(w))).trim().toLowerCase(); if (!x || !hasLetter(x)) return false;
   // the text is read every way, and any one reading that holds the name counts: hidden marks left out ("علی‌رضا") or read as a space
   // ("Mia" + zero-width space + "mix"), and dots between letters kept ("Mia.short", "Mrs.Patel") or left out ("A.J. no fever" holds AJ)
@@ -1528,26 +1530,38 @@ const nameIn = (w, s) => {
   if (NOSPACE.test(x)) { const lo = t => t.toLowerCase(); return texts.some(t => lo(t).includes(x) || (!!none(x) && lo(none(t)).includes(none(x)))); }      // written without spaces between words: anywhere in the text
   // Arabic and Hebrew join one or two short words to the front of a name ("for", "and", "with"), so those may come just before it
   const pre = /\p{sc=Arabic}/u.test(x) ? '(?:[وفبلك]{1,2})?' : /\p{sc=Hebrew}/u.test(x) ? '(?:[ובלכמשה]{1,2})?' : '';
-  const has = (y, t) => !!y && new RegExp(`(^|[^\\p{L}])${pre}${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(t);
+  // a name of three letters or more may carry a plain -s or -es ending ("For the Patels", "Leons Version", "The Smiths' version"),
+  // except when checking the clinician's own name (exact), so a Dr Williams doesn't excuse a child called William
+  const has = (y, t) => !!y && new RegExp(`(^|[^\\p{L}])${pre}${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${!exact && [...y].length > 2 ? '(?:e?s)?' : ''}($|[^\\p{L}])`, 'iu').test(t);
   const gap = t => t.replace(new RegExp(NOSPACE.source, 'gu'), ' ');      // a letter of a script written without spaces ends a word ("Mia的视频" holds Mia)
   return texts.some(t => has(x, gap(t)) || has(none(x), gap(none(t))));
 };
 // scripts written without spaces between words (Chinese, Japanese, Korean particles, Thai and others)
 const NOSPACE = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}\p{sc=Tibetan}]/u;
-// words in the grown-up's box that are not names: roles ("Mum", "Nan"), titles ("Mrs") and joining words ("and")
-const NOTNAME = /^(mum|mom|mummy|mommy|mam|mama|mamma|ma|dad|daddy|papa|pa|mother|father|parents?|nan|nana|nanny|nonna|nonno|gran|granny|grandma|grandpa|grandad|granddad|grandmother|grandfather|grandparents?|oma|opa|abuela|abuelo|step|stepmum|stepmom|stepdad|foster|carers?|guardians?|aunt|auntie|aunty|uncle|sister|brother|family|mr|mrs|ms|miss|mx|dr|prof|sir|and|or|the|of|for)$/i;
+// words in the grown-up's box that are not names: roles ("Mum", "Nan") and titles ("Mrs")
+const NOTNAME = /^(mum|mom|mummy|mommy|mam|mama|mamma|ma|dad|daddy|papa|pa|mother|father|parents?|nan|nana|nanny|nonna|nonno|gran|granny|grandma|grandpa|grandad|granddad|grandmother|grandfather|grandparents?|oma|opa|abuela|abuelo|step|stepmum|stepmom|stepdad|foster|carers?|guardians?|aunt|auntie|aunty|uncle|sister|brother|family|mr|mrs|ms|miss|mx|dr|prof|sir)$/i;
 // each word of a name box on its own ("Priya and Raj" gives Priya, and, Raj; "Kai Smith" gives Kai and Smith), with a possessive ending taken off
-const splitName = n => (n || '').split(/[^\p{L}\p{M}'‘’ʼ]+/u).map(w => w.replace(/^['‘’ʼ]+|['‘’ʼ]+s?$/gu, '')).filter(w => hasLetter(w) && ([...w].length > 1 || NOSPACE.test(w)));
+const splitWords = n => (n || '').split(/[^\p{L}\p{M}'‘’ʼ]+/u).map(r => ({r, w: r.replace(/^['‘’ʼ]+|['‘’ʼ]+s?$/gu, '')})).filter(({w}) => hasLetter(w) && ([...w].length > 1 || NOSPACE.test(w)));
+const splitName = n => splitWords(n).map(x => x.w);
 // the names to keep out of recipe names. The child's box is a first name, so all of it counts and every word of it (a child called Al, Nana
 // or Bin, or "A-J", is protected); the grown-up's box counts word by word, leaving out roles, titles and joining words ("Mum", "Mrs", "and")
-// Joining words ("Mia and Leo") never count on their own. A particle (de, la, van, al, bin) counts only as the first word typed ("Al Smith",
-// "Van") or as the only name: in "Maria de la Cruz" or "Mr Al Hassan" it is part of a surname, so an ordinary recipe like "Versión de base" stays
-const JOINING = /^(and|or|the|of|for|with|et|und)$/i, PARTICLE = /^(de|da|di|do|du|dos|das|del|della|la|le|el|al|van|von|der|den|ter|ten|bin|ibn|bint)$/i;
-const nameWords = (n, skip) => { const ws = splitName(n), names = ws.filter(w => !skip.test(w)); return names.filter(w => !PARTICLE.test(w) || w === ws[0] || names.length === 1); };
-const childWords = n => n ? [...new Set([n, ...nameWords(n, JOINING)])] : [];
+// Every other word counts, a surname like Das, Le, Do or Bin included. A joining word between two words ("Mia and Leo", "Priya and Raj")
+// isn't a name; first or last it may be ("Or and Noa"). Ma, Pa, Nan, Nana and Mam are roles on their own ("Nan & Grandad", "Priya's ma") but a
+// surname after a title or a name ("Mrs Ma", "Lily Ma"). A Chinese or Korean full name written together ("王小明") also gives its given name (小明).
+const JOINING = /^(and|or|the|of|for|with|et|und)$/i, TITLE = /^(mr|mrs|ms|miss|mx|dr|prof|sir)$/i, ROLENAME = /^(ma|pa|nan|nana|mam)$/i;
+const nameWords = (n, roles) => {
+  const ws = splitWords(n), out = [];
+  ws.forEach(({w}, i) => {
+    if (JOINING.test(w) && i > 0 && i < ws.length - 1) return;
+    if (roles && roles.test(w)) { const b = ws[i - 1]; if (!ROLENAME.test(w) || !b || !(TITLE.test(b.w) || (b.r === b.w && !roles.test(b.w) && !JOINING.test(b.w)))) return; }
+    out.push(w); if (/^[\p{sc=Han}\p{sc=Hangul}]{3,4}$/u.test(w)) out.push([...w].slice(-2).join(''));
+  });
+  return out;
+};
+const childWords = n => n ? [...new Set([n, ...nameWords(n)])] : [];
 const parentWords = n => [...new Set(nameWords(n, NOTNAME))];
 // this family's names, as above: not the demo's sample child (a grown-up typed alongside still counts), and not a word of the clinician's own name
-const familyWords = () => { const off = ws => ws.filter(w => !nameIn(w, S.doc || '')); return {c: off(S.sample ? [] : childWords(kid())), p: off(parentWords(S.parent))}; };
+const familyWords = () => { const off = ws => ws.filter(w => !nameIn(w, S.doc || '', true)); return {c: off(S.sample ? [] : childWords(kid())), p: off(parentWords(S.parent))}; };
 // recipes the clinician kept ("Keep it": a word of the grown-up's name that isn't about them, e.g. "Short version" for Mrs Short), each with the
 // grown-up's box as it was then. It spares the recipe from that grown-up's words only: never from the child's name, and not once the box changes
 const keptIds = new Map();
@@ -1570,8 +1584,8 @@ function dropFamilyRecipes(){
   // keep that recipe, the one the message names. Never for the child's name, and never for recipes the message doesn't name.
   const {c, p} = familyWords(), word = gone.length === 1 && !c.some(w => nameIn(w, gone[0].name)) && p.find(w => nameIn(w, gone[0].name));
   const msg = `Removed the saved recipe “${gone[0].name}”${gone.length > 1 ? ` and ${gone.length - 1} more` : ''}${word ? `: it has “${word}”, from the grown-up's name, and` : ', because'} recipes never keep a family's name.`;
-  const parent = S.parent, chosen = recipeChoices;
-  const keep = word ? {label: 'Keep it', ms: 9000, run: () => keepRecipe(gone[0], at, wasCur && recipeChoices === chosen, parent)} : undefined;
+  const chosen = recipeChoices;
+  const keep = word ? {label: 'Keep it', ms: 9000, run: () => keepRecipe(gone[0], at, wasCur && recipeChoices === chosen, word)} : undefined;
   const who = familyKey(), sig = recipeSig(), n0 = toast.n, y0 = $('#f-name').getBoundingClientRect().top;      // where the card was before anything is redrawn (the tapped button may redraw the tiles itself)
   afterTap(() => {
     keepFocus(() => { renderChoose(); renderGo(); });
@@ -1586,12 +1600,15 @@ function dropFamilyRecipes(){
 }
 let dropToastN = -1;      // the removal message now showing, so approving can take it off before the family sees the hand-over
 let recipeChoices = 0;      // how many times the clinician has chosen, saved or deleted a recipe (so "Keep it" doesn't undo a choice made since)
-// "Keep it": the recipe goes back where it was on the shelf, and isn't removed again while the grown-up's box stays as it is
-function keepRecipe(r, at, reuse, parent){
-  if (S.parent !== parent || familyWords().c.some(w => nameIn(w, r.name))) { toast(`Not kept: the names have changed since, and recipes never keep a family's name.`); return; }
+// "Keep it": the recipe goes back where it was on the shelf, and isn't removed again while the grown-up's box stays as it is. The names are
+// checked again as they are now (the boxes may have been edited since the message): not if it holds the child's name, or any word of the
+// grown-up's name other than the one the message named
+function keepRecipe(r, at, reuse, word){
+  const {c, p} = familyWords(), same = w => w.toLowerCase() === word.toLowerCase();
+  if (c.some(w => nameIn(w, r.name)) || p.some(w => !same(w) && nameIn(w, r.name))) { toast(`Not kept: “${r.name}” holds a name from this family now, and recipes never keep a family's name.`); dropToastN = toast.n; return; }
   const list = loadRecipes();
   if (!list.some(x => x.id === r.id)) { list.splice(Math.max(0, Math.min(at, list.length)), 0, r); saveRecipes(list); }
-  keptIds.set(r.id, parent);
+  keptIds.set(r.id, S.parent);
   if (reuse && curRecipe === BUILTIN[0].id) {      // it was the recipe in use and nothing else was chosen since: it is again, and this family's ticks show as changes from it
     curRecipe = r.id; usedPicked = withPicked(r.scenes, () => new Set(S.picked)); usedQuestions = new Set(r.questions);
     try { localStorage.setItem(LKEY, r.id); } catch {}
@@ -1599,6 +1616,7 @@ function keepRecipe(r, at, reuse, parent){
   renderChoose(); renderGo();
   const t = $(`#recipe-chips [data-recipe="${CSS.escape(r.id)}"]`) || tileEl();      // the keyboard's place: the kept tile (the button that was pressed has gone)
   t?.focus({preventScroll: true}); markGhost(t);      // the shelf grew under the finger: a second tap there straight away is the rest of a double tap
+  if (!lastTap) t?.scrollIntoView({block: 'nearest'});      // from the keyboard, the focused tile is brought into view
   toast(`Kept “${r.name}”.`); dropToastN = toast.n;      // (taken off at approval like the removal message)
 }
 const familyKey = () => [kid(), S.parent].join('|');

@@ -220,16 +220,21 @@ soon as the name is in (the box is left), and again at approval, **Start again**
 when the page closes. Nothing needs deleting by hand, and Approve is never held up by it.
 
 - The child's box is a first name: all of it counts, and each word of it ("Kai Smith" catches
-  "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other), except
-  joining words ("Mia and Leo" doesn't remove "Run and play"). The grown-up's box counts word by
-  word ("Priya and Raj" catches "Priya play" and "Raj's pick"; "Mrs Patel" catches "Patel
-  family"), leaving out roles, titles and joining words ("Mum", "Nan", "carer", "Mrs", "and").
-  A name particle (de, la, van, al, bin) counts only as the first word typed or as the only name
-  ("Al Smith", "Dr Van"); in "Maria de la Cruz" or "Mr Al Hassan" it is part of the surname, so
-  "Versión de base" stays. Single letters don't count on their own.
-- A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. Any kind of apostrophe, or
-  none, and accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match and "Zoe’s mix" holds
-  Zoë. Dots between letters and hidden marks are read both ways, and either way counts: "A.J. no
+  "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other). The
+  grown-up's box counts word by word ("Priya and Raj" catches "Priya play" and "Raj's pick";
+  "Mrs Patel" catches "Patel family"), leaving out roles and titles ("Mum", "Nan", "carer",
+  "Mrs"). Every other word counts, surnames like Das, Le, Do or Bin and particles like de or al
+  included (so "Maria de la Cruz" removes "Versión de base", with **Keep it**). A joining word
+  between two words ("Mia and Leo", "Priya and Raj") doesn't count, so "Run and play" stays; first
+  or last it does ("Or and Noa"). Ma, Pa, Nan, Nana and Mam are roles on their own ("Nan &
+  Grandad", "Priya's ma") but a surname after a title or a name ("Mrs Ma", "Lily Ma"). A Chinese or
+  Korean full name written together also gives its given name ("王小明" catches "小明的视频").
+  Single letters don't count on their own.
+- A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. A name of three letters or
+  more may carry a plain -s or -es ending ("For the Patels", "Leons Version", "The Smiths'
+  version"). Any kind of apostrophe, or none, accents and hyphens between letters are ignored, so
+  "D’Arcy", "D'Arcy" and "DArcy" match, "Zoe’s mix" holds Zoë, Łukasz, Bjørn and Đức match
+  Lukasz, Bjorn and Duc, and "A-J" matches "AJ". Dots between letters and hidden marks are read both ways, and either way counts: "A.J. no
   fever" holds AJ and "Mia.short", "Mrs.Patel version" and "For J.Smith" hold Mia, Patel and
   Smith; a Persian name typed with a joiner matches, and a zero-width space or soft hyphen
   ("Mia" + hidden mark + "mix") ends a word. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai
@@ -244,8 +249,10 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   nothing else was chosen since) and leaves it while the grown-up's box stays as it is. It is
   never offered when two or more recipes went, and never for the child's name: a kept recipe is
   still removed if the child's name is or becomes one of its words, if the grown-up's box changes
-  (a new family is checked afresh), and after **Start again** or **Done**. Pressed after the names
-  changed, it says "Not kept". The "Kept …" message is taken off at approval too.
+  (a new family is checked afresh), and after **Start again** or **Done**. The names are checked
+  again when it is pressed: if a box was edited since and the recipe now holds the child's name
+  or another word of the grown-up's, it says "Not kept". The message is taken off at approval
+  too. From the keyboard, focus moves to the kept tile, scrolled into view.
 - A message says so ("Removed the saved recipe “Kai heart mix”, because recipes never keep a
   family's name. The scenes on this card stay as they are."). The card keeps this family's ticks,
   shown as changes from the standard recipe, and the hand-over says "standard recipe · changed for
@@ -260,8 +267,8 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   buttons underneath. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
-  counts), and a word of the clinician's own name (a "Dr Lee standard" recipe stays when a child
-  is called Lee). A family's own page never touches recipes.
+  counts), and a word of the clinician's own name, matched exactly (a "Dr Lee standard" recipe
+  stays when a child is called Lee; a Dr Williams doesn't excuse a child called William). A family's own page never touches recipes.
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.

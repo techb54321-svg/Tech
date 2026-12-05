@@ -27,6 +27,8 @@ saved recipes (see below), which hold no details about any child.
 2. **Review** (`#review`): the storyboard. The scene switches share one state with step 1. The
    clinician can edit the wording (an edited scene is tagged "Edited · not the signed-off
    wording" and edits are counted in the audit line), edit the parent summary, and sign off.
+   Going back to step 1 and building again keeps hand edits. Changing the child's or doctor's
+   name, or the age, resets them (they carry the old name or age wording) and clears approval.
 3. **Family video** (`#family`): the personalised video, with the parent summary underneath.
 4. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
 
@@ -34,33 +36,46 @@ saved recipes (see below), which hold no details about any child.
 
 - **Core scenes** cannot be unticked.
 - **Linked scenes.** A scene can list scenes it needs (`NEEDS` in `index.html`). Ticking it
-  ticks those too and says why; a needed scene is locked while a scene that needs it is ticked.
-  Current links:
-  - Recap card (`outro`) needs "Lots of children have a whoosh" (`common`): the recap says
-    "innocent murmur", which `common` explains.
-  - Fever (`fever`) needs `common`: the ages 8–10 wording says "normal for an innocent murmur".
-  - Keep playing (`play`) needs `common`: it starts "So keep running…", following on from the
+  ticks those too and says why (the reason shown matches the child's age band); a needed scene
+  is locked while a scene that needs it is ticked. Current links:
+  - Recap card (`outro`) needs "Lots of children have a whoosh" (`common`) and "The whoosh may
+    go quiet as the child grows" (`grow`): the recap says "innocent murmur" (from `common`) and
+    "I'm healthy and strong… you can play" (only `grow` says "strong and healthy").
+  - Fever (`fever`) needs `common`: it ends "That's okay too!" (ages 5–7) or "That's normal for
+    an innocent murmur" (ages 8–10), following on from the lots-of-children reassurance.
+  - Keep playing (`play`) needs `common`: it starts "So keep…", following on from the
     lots-of-children reassurance.
-- If neither the growing-up nor the keep-playing scene is ticked, step 1 warns that quiz
-  question 3 ("Can you still run and play?") has nothing explaining it.
+- **The quiz's "Can you still run and play?"** needs at least one chosen scene that tells the
+  child so (`PLAY_MSG`): in English the growing-up, keep-playing or recap scene; in the
+  translations the lots-of-children, keep-playing or recap scene (the translated growing-up
+  scene doesn't say it). The last such scene is locked. If a language change or a recipe still
+  leaves a gap, step 1 and Review both warn.
 - **"Get help if"** in the parent summary is always sent and cannot be emptied.
 - **The fever sentence** in the English parent summary follows the fever scene's tick. The
+  standard film doesn't include the fever scene, so the standard parent summary no longer has
+  "It may sound louder with a fever or after exercise." (it did before this change). The
   translated summaries have it built into one paragraph, so it is always there in other languages.
 - Scenes hidden for an age band (the toy-train scene for ages 3–4) stay hidden.
+- The stethoscope scene (`listen`) now sits between the whoosh and the jumping scenes, so for
+  ages 8–10 "Doctors call it an innocent murmur" never follows the stethoscope line. It is not
+  in the standard film, so the standard film is unchanged.
 
 ## Saved recipes
 
 "Save as recipe" stores a name, the topic, the ticked scenes and the ticked questions, in
 `localStorage` (`heybody.recipes.v1`). It never stores anything about a child, and refuses a
-recipe name containing the child's name. If the browser blocks storage, recipes last for the
-session and the page says so. One recipe is built in: "Innocent murmur · standard".
+recipe name containing the child's name. Saving under an existing name replaces that recipe; the
+built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
+until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
+One recipe is built in: "Innocent murmur · standard".
 
 ## Sign-off details
 
-Each topic shows a version, who approved it, when, and when it is due for review, on its card
-(step 1 and the library) and in the Review audit line. **The current values are samples**
+The approved topic shows a version, who approved it, when, and when it is due for review, in
+step 1, on its library card and in the Review audit line. **The current values are samples**
 ("Sample reviewer", "Sample date") and are marked as such on screen. Replace them in `TOPICS`
-in `index.html` with the real ones.
+in `index.html` with the real ones. Topics not yet approved show "Draft · not yet approved ·
+review date set at approval".
 
 ## Running it
 

@@ -358,7 +358,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
     <div>
       <div class="eyebrow">Step 1 · Choose</div>
       <h1>Choose from the library</h1>
-      <p class="lede">Pick a topic you've approved, then tick the scenes this family needs, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. The video speaks to the child; the summary speaks to the parent.</p>
+      <p class="lede">Pick an approved topic, then tick the scenes this family needs, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. The video speaks to the child; the summary speaks to the parent.</p>
     </div>
   </div>
 
@@ -417,8 +417,8 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
       <div class="panel">
         <div class="panel-h"><h2>Save as recipe</h2></div>
         <div class="panel-b">
-          <div class="save-row"><input id="recipe-name" maxlength="60" placeholder="e.g. Murmur · sporty 8-year-old" aria-label="Recipe name"><button class="btn btn-ghost" id="recipe-save" type="button">Save</button></div>
-          <p class="notice" style="margin:0">Saves the topic, the ticked scenes and the ticked questions. Nothing about the child is saved, so don't put a child's name in the recipe name.</p>
+          <div class="save-row"><input id="recipe-name" maxlength="60" placeholder="e.g. Murmur · with the play scene" aria-label="Recipe name"><button class="btn btn-ghost" id="recipe-save" type="button">Save</button></div>
+          <p class="notice" style="margin:0">Saves the topic, the ticked scenes and the ticked questions. Name it after its scenes, not a child: nothing about the child is saved. The age version always comes from the child's age.</p>
         </div>
       </div>
     </aside>
@@ -508,7 +508,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
   <div class="page-head">
     <div>
       <div class="eyebrow">The scene library</div>
-      <h1>Every scene is written and signed off by a paediatrician</h1>
+      <h1>Every scene is written by a paediatrician and signed off before it can be chosen</h1>
       <p class="lede">You choose approved scenes for each family, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. That keeps every video accurate, on-brand and ready in seconds.</p>
     </div>
   </div>
@@ -557,8 +557,8 @@ const SCENES = [
   {id:'loop', clip:'v56-train', clen:11.96, rate:1, core:true, fx:[{f:'train', at:.2, v:.75}], voice:'n-loop', vdur:10.27, words:[0.08,0.24,0.56,0.88,1.12,1.44,1.92,2.24,2.56,2.96,3.84,4.32,4.88,5.2,5.36,5.76,6.4,6.8,7.04,7.44,7.6,7.76,8.24,8.4,8.56,9.2,9.36,9.6,9.76], text:"I work hard for you every day and every night! Every squeeze sends my blood zooming all round you, to your head, to your toes, and back to me!"},
   {id:'doors', clip:'v58-doors', clen:17.08, rate:1, core:true, clue:2, fx:[{f:'clack', at:5.16, v:1}, {f:'clack', at:5.84, v:.9}, {f:'clack', at:10.04, v:.8}, {f:'clack', at:14.65, v:.7}, {f:'clack', at:15.25, v:.7}], task:'say', voice:'n-doors', vdur:12.04, words:[0.12,0.23,0.55,0.71,1.03,1.51,1.75,1.99,2.43,2.67,2.87,3.15,4.09,4.63,5.31,5.99,6.31,6.55,6.75,7.72,7.79,7.99,8.39,8.55,8.95,9.59,10.6,10.87,11.19,11.43], text:"I have four little rooms full of blood, with doors in between. Listen... lub... dub! That's my doors shutting. Is the whoosh from my doors? No! So where's that whoosh?"},
   {id:'whoosh', clip:'v50-listen', clen:5, cuts:[{at:6.96, atWord:11, clip:'v21-hose', clen:10}], core:true, clue:3, lead:450, fx:[{f:'murmur', at:1.75, v:.55}, {f:'hose', at:4.3, v:.55}], voice:'n-whoosh', vdur:12.62, words:[0.24,1.28,2.16,3.12,3.97,4.04,4.24,4.51,4.88,5.6,6.08,6.96,7.2,7.44,8,8.4,8.64,8.84,9.04,9.36,10,10.24,10.56,10.68,10.76,11.56,11.8,11.92], text:"Shhh... lub... whoosh... dub. Is it a tiny rocket? No, silly! It's my blood rushing out through my open doors, like water in a hose! Found the whoosh!"},
-  {id:'tryit', clip:'v21-jump', clen:8, rate:1, cuts:[{at:3.9, atWord:12, clip:'v55-racing', clen:2.96, rate:1}, {at:6.61, atWord:20, clip:'v55-drum', clen:9.1, rate:1}], core:true, fx:[{f:'bounce', at:.5, v:.8}, {f:'drum', at:2.6, v:.85}], task:'jump', voice:'n-tryit', vdur:9.2, words:[0.13,0.22,0.38,0.54,0.7,0.86,0.98,1.1,1.34,2.3,2.7,3.02,3.9,4.06,4.3,4.46,4.74,5.34,5.58,5.7,6.61,7.02,7.42,7.66,7.9,8.3], text:"Do you know how to make me go faster? Jump five times! Now hand on your chest... feel me racing? Faster blood means a bigger whoosh!"},
   {id:'listen', clip:'v19-listen', clen:10, off:true, voice:'listen', vdur:8.27, voicedFor:{doctor:'Dr Sarah'}, words:[0,.5,1,1.41,1.78,1.9,2.09,2.33,2.49,3.98,4.35,4.63,5.03,5.26,5.57,5.74,5.9,6.54,7.09,7.5], text:"Today {doctor} listened to me with a stethoscope. It's like putting your ear on a grown-up's chest, only louder!"},
+  {id:'tryit', clip:'v21-jump', clen:8, rate:1, cuts:[{at:3.9, atWord:12, clip:'v55-racing', clen:2.96, rate:1}, {at:6.61, atWord:20, clip:'v55-drum', clen:9.1, rate:1}], core:true, fx:[{f:'bounce', at:.5, v:.8}, {f:'drum', at:2.6, v:.85}], task:'jump', voice:'n-tryit', vdur:9.2, words:[0.13,0.22,0.38,0.54,0.7,0.86,0.98,1.1,1.34,2.3,2.7,3.02,3.9,4.06,4.3,4.46,4.74,5.34,5.58,5.7,6.61,7.02,7.42,7.66,7.9,8.3], text:"Do you know how to make me go faster? Jump five times! Now hand on your chest... feel me racing? Faster blood means a bigger whoosh!"},
   {id:'common', clip:'v21-photo', clen:10, fx:[{f:'kids', at:.6, v:.7}], voice:'n-common', vdur:12.11, words:[0.15,0.25,0.41,0.57,0.89,1.21,1.45,1.77,1.93,2.17,2.33,2.41,2.97,3.13,3.37,4.41,4.57,4.69,4.81,5.29,5.61,5.77,5.93,6.69,6.97,7.61,8.57,9.13,9.41,9.61,9.77,10.01,10.49,11.05], text:"Did you know that lots and lots of kids have a whoosh, just like you? Doctors have a special name for my whoosh: an innocent murmur. Innocent means it's not doing anything wrong! Phew!"},
   {id:'fever', clip:'v19-fever', clen:10, off:true, optional:true, sfx:'drumfast', voice:'fever', vdur:9.89, text:"When you have a fever, or you've been running really fast, I beat faster. So my whoosh can sound louder. That's okay too!"},
   {id:'play', clip:'v20-play', clen:10, off:true, voice:'play', vdur:7.57, words:[0,.38,.81,1.42,1.9,2.35,2.51,2.94,3.22,3.47,4.23,4.61,4.78,5.52,5.81,6.37,6.7,6.83], text:"So keep running, jumping, dancing and playing, just like always. I'm a muscle, and muscles love to move!"},
@@ -577,7 +577,7 @@ const DESC = {
   loop:"Blood goes all round the body and back (toy train)",
   doors:"Four rooms with doors: the lub and dub sounds",
   whoosh:"The whoosh is blood rushing through, like water in a hose",
-  tryit:"Jump five times: a faster heart makes a bigger whoosh",
+  tryit:"Jump, then hand on chest: feel the heart go faster",
   listen:"The doctor listened with a stethoscope",
   common:"Lots of children have a whoosh: it's called an innocent murmur",
   fever:"A fever or running fast can make the whoosh louder",
@@ -588,13 +588,30 @@ const DESC = {
   award:"Heart Detective badge with the child's name",
   bye:"Goodnight from Heart",
 };
-// a scene that uses something another scene introduces lists it here: ticking it ticks those too,
-// and a needed scene can't be left out while a scene that needs it is in
-const NEEDS = {
-  outro: {ids:['common'], why:'the recap says "innocent murmur", which the lots-of-children scene explains'},
-  fever: {ids:['common'], why:'for ages 8–10 it says "normal for an innocent murmur", which the lots-of-children scene explains'},
-  play:  {ids:['common'], why:'it starts "So keep running…", following on from the lots-of-children reassurance'},
+// English wording differs by age band, so a few labels do too (other languages use the 5–7 labels)
+const DESC_AGE = {
+  little: {common:"Lots of children have a whoosh, and it's a happy, healthy one", outro:"Recap card: the whoosh is okay, the heart is strong, can play"},
 };
+const desc = id => (S.lang === 'en' && DESC_AGE[band()]?.[id]) || DESC[id];
+// a scene that uses something another scene introduces lists it here: ticking it ticks those too,
+// and a needed scene can't be left out while a scene that needs it is in. "why" can differ by age band.
+const NEEDS = {
+  outro: {ids:['common','grow'], why:{
+    little:'the recap says "my whoosh is okay. I\'m strong. And you can play!", repeating the lots-of-children and growing-up scenes',
+    mid:'the recap says "innocent murmur" (explained in the lots-of-children scene) and "I\'m healthy and strong… you can play" (from the growing-up scene)',
+    big:'the recap says "innocent murmur" (explained in the lots-of-children scene) and "I\'m healthy and strong" (from the growing-up scene)'}},
+  fever: {ids:['common'], why:{
+    little:'it follows on from the lots-of-children reassurance ("a happy, healthy whoosh")',
+    mid:'it ends "That\'s okay too!", following on from the lots-of-children reassurance',
+    big:'it says "That\'s normal for an innocent murmur", which the lots-of-children scene explains'}},
+  play:  {ids:['common'], why:{
+    little:'it starts "So keep running…", following on from the lots-of-children reassurance',
+    mid:'it starts "So keep running…", following on from the lots-of-children reassurance',
+    big:'it starts "So keep doing everything you love…", following on from the lots-of-children reassurance'}},
+};
+const whyOf = id => { const w = NEEDS[id]?.why; return typeof w === 'string' ? w : (w?.[S.lang === 'en' ? band() : 'mid'] || w?.mid || ''); };
+// quiz question 3 asks "Can you still run and play?": at least one chosen scene must tell the child that. Which scenes do depends on the language.
+const PLAY_MSG = {en:['grow','play','outro'], zh:['common','play','outro'], ar:['common','play','outro'], vi:['common','play','outro']};
 
 /* ---------- age, language, avatars ---------- */
 const band = () => S.age <= 4 ? 'little' : S.age >= 8 ? 'big' : 'mid';
@@ -777,7 +794,7 @@ document.addEventListener('click', e => {
   const av = e.target.closest('[data-av]');
   if (av) { S.avatar = av.dataset.av; S.approved = false; renderPickers(); refresh(); return; }
   const b = e.target.closest('[data-b]');
-  if (b) { setAge(BAND_AGE[b.dataset.b]); }
+  if (b && b.dataset.b !== band()) setAge(BAND_AGE[b.dataset.b]);
 });
 document.addEventListener('change', e => { if (e.target.matches('[data-lang]')) setLang(e.target.value); });
 function setAge(a){
@@ -791,8 +808,8 @@ function setLang(l){
   renderPickers(); refresh();
 }
 function refresh(){
-  const v = location.hash.slice(1);
-  if (v === 'choose' || v === 'consult' || !v) renderChoose();
+  const v = curView();
+  if (v === 'choose') renderChoose();
   if (v === 'review') renderReview();
   if (v === 'family') renderFamily();
 }
@@ -837,17 +854,18 @@ const TOPICS = [
   {id:'proc-blood', t:'Procedures · Having a blood test', d:'What happens, what it feels like, and brave breathing.', st:'mute', s:'Planned'},
 ];
 const topic = () => TOPICS.find(x => x.id === S.topic) || TOPICS[0];
-const signoffText = x => x.approved ? `${x.t} ${x.version} · approved by ${x.by} on ${x.on} · review due ${x.due}${x.sample ? ' (sample details)' : ''}` : `${x.t} · ${x.s} · not yet approved`;
+const signoffText = x => x.approved ? `${x.t} ${x.version} · approved by ${x.by} on ${x.on} · review due ${x.due}${x.sample ? ' (sample names and dates)' : ''}` : `${x.t} · draft, not yet approved · review date set at approval`;
 const signoffHTML = x => x.approved
-  ? `${esc(x.version)} · approved by <span class="smp">${esc(x.by)}</span> on <span class="smp">${esc(x.on)}</span> · review due <span class="smp">${esc(x.due)}</span>${x.sample ? ' <span class="pill warn">Sample details: real sign-off needed</span>' : ''}`
-  : 'Not yet approved';
+  ? `${esc(x.version)} · approved by <span class="smp">${esc(x.by)}</span> on <span class="smp">${esc(x.on)}</span> · review due <span class="smp">${esc(x.due)}</span>${x.sample ? ' <span class="pill warn">Sample names and dates: real details needed</span>' : ''}`
+  : 'Draft · not yet approved · review date set at approval';
 
 /* ---------- routing ---------- */
 const VIEWS = ['choose','review','family','library'];
+const curView = () => { const v = location.hash.slice(1); return VIEWS.includes(v) ? v : 'choose'; };
 function route(){
-  let v = location.hash.slice(1);
-  if (v === 'consult') { try { history.replaceState(null, '', '#choose'); } catch {} v = 'choose'; }   // old links open the new step 1
-  if (!VIEWS.includes(v)) v = 'choose';
+  const h = location.hash.slice(1);
+  if (h && !VIEWS.includes(h)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
+  const v = curView();
   $$('.view').forEach(el => el.hidden = el.dataset.view !== v);
   $$('nav.steps a').forEach(a => { if (a.dataset.nav !== v) a.removeAttribute('aria-current'); else a.setAttribute('aria-current','page'); });
   if (v !== 'family') player.stop();
@@ -866,24 +884,30 @@ function toast(msg){
 
 /* ---------- names ---------- */
 function syncNames(){
+  const prev = [S.name, S.parent, S.doc, S.age].join('|');
   S.name = ($('#f-name').value.trim() || 'Mia').replace(/[^\p{L}\p{M}' -]/gu, '').slice(0, 20) || 'Mia';
   S.parent = $('#f-parent').value.trim() || 'Priya';
   S.doc = $('#f-doc').value.trim() || 'Dr Sarah';
-  if (S.age !== +$('#f-age').value) { S.age = +$('#f-age').value; S.edits = {}; }
+  const newAge = +$('#f-age').value;
+  if (prev !== [S.name, S.parent, S.doc, newAge].join('|')) {
+    // edited lines and the summary carry the names and the age wording, so they start again; nothing changed is left approved
+    const lost = Object.keys(S.edits).length || S.sumEdited.size;
+    S.age = newAge; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
+    if (lost) toast('Names or age changed, so hand edits to the wording and summary were reset.');
+  }
   $('#build').textContent = `Build ${S.name}'s video`;
   $('#proc-title').textContent = `Building ${S.name}'s video`;
-  S.summary = null; S.sumEdited = new Set();
   if (typeof renderPickers === 'function') renderPickers();
-  if (location.hash.slice(1) === 'choose' || !location.hash) renderFilm();
+  if (curView() === 'choose') { renderPicks(); renderQuestions(); renderFilm(); }
 }
 ['#f-name','#f-parent','#f-doc','#f-age'].forEach(s => $(s).addEventListener('input', syncNames));
-$('#f-age').addEventListener('change', () => renderChoose());
+$('#f-age').addEventListener('change', () => { if (curView() === 'choose') renderChoose(); });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- build (processing) ---------- */
 $('#build').addEventListener('click', async () => {
-  syncNames(); S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
+  syncNames(); S.approved = false;
   const steps = ['Putting the scenes in order', `Personalising for ${S.name}`, 'Preparing the parent summary'];
   const ol = $('#proc-steps');
   ol.innerHTML = steps.map(s => `<li><span class="s"></span>${esc(s)}</li>`).join('');
@@ -909,6 +933,16 @@ const ticked = s => !!s.core || S.picked.has(s.id);
 const isOn = s => !hiddenForBand(s) && ticked(s);
 const needsOf = id => NEEDS[id]?.ids || [];
 const neededBy = id => SCENES.filter(s => !s.core && S.picked.has(s.id) && needsOf(s.id).includes(id)).map(s => s.id);
+const playCover = () => PLAY_MSG[S.lang] || PLAY_MSG.en;
+const quizGap = () => isOn(sceneById('quiz')) && !playCover().some(id => isOn(sceneById(id)));
+// the last chosen scene that tells the child they can still run and play can't be unticked while the quiz asks it
+const lastPlay = id => isOn(sceneById('quiz')) && playCover().includes(id) && isOn(sceneById(id)) && !playCover().some(x => x !== id && isOn(sceneById(x)));
+// why a scene's tick is locked, or '' if the clinician can change it
+const lockWhy = s => s.core ? (hiddenForBand(s) ? `Core scene · left out for ages ${BANDLABEL()}` : 'Always included')
+  : hiddenForBand(s) ? `Left out for ages ${BANDLABEL()}`
+  : neededBy(s.id).length ? `Needed by: ${neededBy(s.id).map(desc).join('; ')}`
+  : lastPlay(s.id) ? 'Needed by the quiz: it asks "Can you still run and play?"' : '';
+const QUIZ_GAP_NOTE = () => `<div class="warn-note">The quiz asks "Can you still run and play?", but no chosen scene tells the child that. Tick one of these: ${playCover().filter(id => !hiddenForBand(sceneById(id))).map(id => `"${esc(desc(id))}"`).join(', ')}. You can hear the quiz with ▶ Preview video in Review.</div>`;
 const closeNeeds = () => { let grew = true; while (grew) { grew = false; [...S.picked].forEach(id => needsOf(id).forEach(n => { const x = sceneById(n); if (x && !x.core && !S.picked.has(n)) { S.picked.add(n); grew = true; } })); } };
 // tick or untick an optional scene, keeping the links between scenes intact; returns false if refused
 function setPick(id, on){
@@ -917,10 +951,11 @@ function setPick(id, on){
   if (on) {
     S.picked.add(id); closeNeeds();
     const added = [...S.picked].filter(x => !before.has(x) && x !== id);
-    if (added.length) toast(`Also ticked "${added.map(x => DESC[x]).join('", "')}" because ${NEEDS[id].why}.`);
+    if (added.length) toast(`Also ticked "${added.map(desc).join('", "')}" because ${whyOf(id)}.`);
   } else {
     const by = neededBy(id);
-    if (by.length) { toast(`"${DESC[id]}" stays in: "${by.map(x => DESC[x]).join('", "')}" needs it. Untick that first.`); return false; }
+    if (by.length) { toast(`"${desc(id)}" stays in: "${by.map(desc).join('", "')}" needs it. Untick that first.`); return false; }
+    if (lastPlay(id)) { toast(`"${desc(id)}" stays in: the quiz asks "Can you still run and play?" and this is the only chosen scene that tells the child they can. Tick another one first: ${playCover().filter(x => x !== id && !hiddenForBand(sceneById(x))).map(x => `"${desc(x)}"`).join(' or ')}.`); return false; }
     S.picked.delete(id);
   }
   S.approved = false;
@@ -934,9 +969,9 @@ const activeScenes = () => SCENES.filter(isOn);
 // an animated, voiced clip is used only while its words still match the narrator's voiced line
 const voiceOK = s => !!s.voice && S.lang === 'en' && !(s.id in S.edits) && baseText(s) === s.text && (!s.voicedFor || ((s.voicedFor.name === undefined || S.name === s.voicedFor.name) && (s.voicedFor.doctor === undefined || S.doc === s.voicedFor.doctor)));
 const voiceWhy = s => S.lang !== 'en' ? 'Narrated in English. Other languages use the computer voice for now.'
-  : s.id in S.edits ? 'Wording changed, so the narrator\'s voice no longer matches. The narrator voices the new line before sending.'
-  : baseText(s) !== s.text ? 'The wording for this age differs from the narrated version, so it uses the computer voice until the narrator voices it.'
-  : `Narrated for ${[s.voicedFor?.name, s.voicedFor?.doctor].filter(Boolean).join(' and ')}. The narrator voices a new line for each family.`;
+  : s.id in S.edits ? 'Wording changed, so this line uses the computer voice.'
+  : baseText(s) !== s.text ? 'The wording for this age differs from the narrated version, so it uses the computer voice.'
+  : `Narrated for ${[s.voicedFor?.name, s.voicedFor?.doctor].filter(Boolean).join(' and ')}. With other names, this line uses the computer voice.`;
 const BANDLABEL = () => BANDS.find(b => b[0] === band())[1];
 const fmtMin = ms => `about ${Math.round(ms / 60000 * 10) / 10} min`;
 const fmtSec = ms => ms >= 60000 ? fmtMin(ms) : `about ${Math.round(ms / 1000)} s`;
@@ -960,29 +995,26 @@ function renderTopics(){
 }
 $('#topics').addEventListener('change', e => { const x = TOPICS.find(t => t.id === e.target.value); if (x?.approved) { S.topic = x.id; S.approved = false; renderChoose(); } });
 function pickRow(s){
-  const gone = hiddenForBand(s), by = neededBy(s.id), locked = !!s.core || gone || by.length > 0;
-  const note = gone ? `Left out for ages ${BANDLABEL()}`
-    : s.core ? 'Always included'
-    : by.length ? `Needed by: ${by.map(x => DESC[x]).join('; ')}`
-    : NEEDS[s.id] ? `Also brings in: ${needsOf(s.id).map(x => DESC[x]).join('; ')}` : '';
-  return `<label class="pick${locked ? ' locked' : ''}${gone ? ' gone' : ''}" title="${esc(note)}">
-      <input type="checkbox" data-pick="${s.id}" ${isOn(s) || (by.length && !gone) ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="${esc(DESC[s.id])}">
+  const gone = hiddenForBand(s), lock = lockWhy(s);
+  const note = lock || (NEEDS[s.id] ? `Also brings in: ${needsOf(s.id).map(desc).join('; ')}` : '');
+  return `<label class="pick${lock ? ' locked' : ''}${gone ? ' gone' : ''}" title="${esc(note)}">
+      <input type="checkbox" data-pick="${s.id}" ${isOn(s) ? 'checked' : ''} ${lock ? 'disabled' : ''} aria-label="${esc(desc(s.id))}">
       ${thumbHTML(s)}
-      <span class="lbl">${esc(DESC[s.id])}${note ? `<small>${esc(note)}</small>` : ''}</span>
+      <span class="lbl">${esc(desc(s.id))}${note ? `<small>${esc(note)}</small>` : ''}</span>
       <span class="len">${gone ? '–' : fmtSec(estimate(s))}</span></label>`;
 }
 function renderPicks(){
   const core = SCENES.filter(s => s.core), opt = SCENES.filter(s => !s.core);
-  const quizGap = isOn(sceneById('quiz')) && !S.picked.has('grow') && !S.picked.has('play');
   $('#picks').innerHTML = `<h3 class="pick-h">Always included</h3>${core.map(pickRow).join('')}
     <h3 class="pick-h" style="margin-top:14px">Choose for this family</h3>${opt.map(pickRow).join('')}
-    ${quizGap ? '<div class="warn-note">The quiz asks "Can you still run and play?". The growing-up and keep-playing scenes are the ones that explain that. Tick one of them, or check the quiz before you approve.</div>' : ''}`;
+    ${quizGap() ? QUIZ_GAP_NOTE() : ''}`;
   $('#scene-sub').textContent = `${topic().t} · ages ${BANDLABEL()}`;
 }
 $('#picks').addEventListener('change', e => {
   const id = e.target.dataset.pick; if (!id) return;
   setPick(id, e.target.checked);
   renderPicks(); renderFilm();
+  $(`#picks input[data-pick="${id}"]`)?.focus();     // keep keyboard users in place after the list is redrawn
 });
 function renderQuestions(){
   $('#qpicks').innerHTML = QA('en').map(([q, a], i) => `<label class="qpick"><input type="checkbox" data-q="${i}" ${S.questions.has(i) ? 'checked' : ''}><span>${esc(q)}<small>${esc(a)}</small></span></label>`).join('');
@@ -996,10 +1028,10 @@ function renderFilm(){
   const on = activeScenes();
   $('#film-title').textContent = `${S.name}'s video`;
   $('#film-total').textContent = `${on.length} scenes · ${fmtMin(estTotal())}`;
-  $('#film-order').innerHTML = on.map(s => `<li>${esc(DESC[s.id])}</li>`).join('');
+  $('#film-order').innerHTML = on.map(s => `<li>${esc(desc(s.id))}</li>`).join('');
   const nq = S.questions.size;
   $('#film-sends').innerHTML = `<b>Parent summary, sent with the video</b>
-    <span>What we found · What it means${S.lang === 'en' ? (S.picked.has('fever') ? ' (with the fever sentence)' : ' (without the fever sentence)') : ''} · What to do</span>
+    <span>What we found · What it means${S.lang !== 'en' ? '' : (S.summary && S.sumEdited.has('means')) ? ' (edited by hand · check the fever sentence)' : S.picked.has('fever') ? ' (with the fever sentence)' : ' (without the fever sentence)'} · What to do</span>
     <span>Get help if: always sent</span>
     <span>${nq ? `${nq} famil${nq > 1 ? 'y questions' : 'y question'}` : 'No family questions'}</span>`;
   $('#build').textContent = `Build ${S.name}'s video`;
@@ -1009,14 +1041,20 @@ function renderFilm(){
 /* ---------- saved recipes (topic, ticked scenes, ticked questions; never anything about a child) ---------- */
 const RKEY = 'heybody.recipes.v1';
 const BUILTIN = [{id:'builtin-murmur-standard', name:'Innocent murmur · standard', topic:'heart-murmur', scenes:['common','grow'], questions:[0, 1, 2], builtin:true}];
-let storeOK = true, sessionRecipes = [];
+let storeOK = true, writeFailed = false, sessionRecipes = [];
+const validRecipe = x => x && typeof x === 'object' && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.topic === 'string' && Array.isArray(x.scenes) && Array.isArray(x.questions);
 function loadRecipes(){
-  try { const r = JSON.parse(localStorage.getItem(RKEY) || '[]'); storeOK = true; return Array.isArray(r) ? r : []; }
-  catch { storeOK = false; return sessionRecipes; }
+  if (writeFailed) { storeOK = false; return sessionRecipes; }      // once a save has failed, this session's copy is the truth
+  let raw;
+  try { raw = localStorage.getItem(RKEY); } catch { storeOK = false; return sessionRecipes; }
+  storeOK = true;
+  let r; try { r = JSON.parse(raw || '[]'); } catch { r = []; }     // unreadable data is ignored, not treated as blocked storage
+  return sessionRecipes = (Array.isArray(r) ? r : []).filter(validRecipe);
 }
 function saveRecipes(list){
   sessionRecipes = list;
-  try { localStorage.setItem(RKEY, JSON.stringify(list)); storeOK = true; } catch { storeOK = false; }
+  try { localStorage.setItem(RKEY, JSON.stringify(list)); return true; }
+  catch { writeFailed = true; storeOK = false; return false; }
 }
 const allRecipes = () => [...BUILTIN, ...loadRecipes()];
 function renderRecipes(keep){
@@ -1027,7 +1065,7 @@ function renderRecipes(keep){
   $('#recipe-del').hidden = !saved.some(r => r.id === sel.value);
   $('#recipe-note').textContent = storeOK
     ? `${saved.length ? `${saved.length} saved recipe${saved.length > 1 ? 's' : ''} in this browser. ` : ''}Recipes stay in this browser and hold no details about any child.`
-    : 'This browser is blocking storage, so saved recipes last only until you close this page.';
+    : 'This browser is blocking storage, so saved recipes are kept only until you reload or close this page.';
 }
 $('#recipe-sel').addEventListener('change', () => renderRecipes());
 $('#recipe-use').addEventListener('click', () => {
@@ -1035,22 +1073,26 @@ $('#recipe-use').addEventListener('click', () => {
   const tp = TOPICS.find(x => x.id === r.topic);
   if (!tp?.approved) { toast('That recipe\'s topic is not approved, so it can\'t be used.'); return; }
   S.topic = tp.id;
-  S.picked = new Set((r.scenes || []).filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
-  S.questions = new Set((r.questions || []).filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
+  const hadFever = S.picked.has('fever');
+  S.picked = new Set(r.scenes.filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
+  S.questions = new Set(r.questions.filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
   S.approved = false; refreshSummary();
-  renderChoose(); toast(`Using "${r.name}".`);
+  renderChoose();
+  toast(`Using "${r.name}".` + (hadFever !== S.picked.has('fever') && S.summary && S.sumEdited.has('means') ? ' You edited "What it means" by hand, so add or remove the fever sentence there yourself.' : ''));
 });
 $('#recipe-save').addEventListener('click', () => {
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
   const kid = S.name.trim().toLowerCase();
   if (kid && new RegExp(`(^|[^\\p{L}])${kid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(name)) { toast('Recipes never hold anything about a child, so leave the child\'s name out of the recipe name.'); return; }
-  const list = loadRecipes().filter(r => r.name.toLowerCase() !== name.toLowerCase());
-  const r = {id: 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
-  list.push(r); saveRecipes(list);
+  if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
+  const old = loadRecipes(), prev = old.find(r => r.name.toLowerCase() === name.toLowerCase());
+  const r = {id: prev?.id || 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
+  const list = old.filter(x => x !== prev); list.push(r);
+  const kept = saveRecipes(list);
   $('#recipe-name').value = '';
   renderRecipes(r.id);
-  toast(storeOK ? `Saved "${name}". It will be here next time in this browser.` : `Saved "${name}" for this session only: this browser is blocking storage.`);
+  toast(`${prev ? 'Replaced' : 'Saved'} "${name}". ` + (kept ? 'It will be here next time in this browser.' : 'This browser is blocking storage, so it is kept only until you reload or close this page.'));
 });
 $('#recipe-del').addEventListener('click', () => {
   const id = $('#recipe-sel').value, list = loadRecipes(), r = list.find(x => x.id === id); if (!r) return;
@@ -1064,8 +1106,8 @@ function reviewTags(s){
   const tag = hiddenForBand(s) ? `<span class="pill mute">Left out for ages ${BANDLABEL()}</span>`
     : s.core ? '<span class="pill mute">Core scene</span>'
     : S.picked.has(s.id) ? `<span class="pill teal">Chosen for ${esc(S.name)}</span>` : '<span class="pill warn">Optional</span>';
-  const by = neededBy(s.id);
-  const why = DESC[s.id] + '.' + (s.task ? ' The video pauses so the child can join in.' : '') + (by.length ? ` Needed by: ${by.map(x => DESC[x]).join('; ')}.` : '') + (s.voice && !voiceOK(s) ? ' ' + voiceWhy(s) : '');
+  const lock = !s.core && !hiddenForBand(s) ? lockWhy(s) : '';
+  const why = desc(s.id) + '.' + (s.task ? ' The video pauses so the child can join in.' : '') + (lock ? ` ${lock}.` : '') + (s.voice && !voiceOK(s) ? ' ' + voiceWhy(s) : '');
   return vtag + edited + tag + `<span class="why">${esc(why)}</span>`;
 }
 function renderAudit(){
@@ -1074,39 +1116,39 @@ function renderAudit(){
 }
 function renderReview(){
   $('#rv-title').textContent = `Check ${S.name}'s video`;
-  const story = $('#story'); story.innerHTML = '';
+  const story = $('#story'); story.innerHTML = quizGap() ? QUIZ_GAP_NOTE() : '';
   let n = 0;
   SCENES.forEach(s => {
     const on = isOn(s);
     if (on) n++;
     const el = document.createElement('div');
     el.className = 'scene' + (on ? '' : ' off');
-    const locked = !!s.core || hiddenForBand(s) || neededBy(s.id).length > 0;
-    const title = s.core ? 'Core scenes are always included' : hiddenForBand(s) ? `Left out for ages ${BANDLABEL()}` : neededBy(s.id).length ? 'Another chosen scene needs this one' : 'Include this scene';
+    const lock = lockWhy(s), locked = !!lock;
+    const title = lock || 'Include this scene';
     el.innerHTML = `${thumbHTML(s)}
       <div class="scene-b">
         <div class="tags">${reviewTags(s)}</div>
-        <textarea id="ed-${s.id}" aria-label="Narration for scene: ${esc(DESC[s.id])}" rows="2">${esc(sceneText(s))}</textarea>
+        <textarea id="ed-${s.id}" aria-label="Narration for scene: ${esc(desc(s.id))}" rows="2">${esc(sceneText(s))}</textarea>
       </div>
-      <label class="switch" title="${esc(title)}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Include scene: ${esc(DESC[s.id])}"><span></span></label>`;
+      <label class="switch" title="${esc(title)}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Include scene: ${esc(desc(s.id))}"><span></span></label>`;
     const th = $('.thumb', el); if (on) th.insertAdjacentHTML('beforeend', `<span class="n">${n}</span>`);
     $('textarea', el).addEventListener('input', e => {
       // a line typed back to the signed-off wording is no longer an edit
       if (e.target.value === fill(baseText(s))) delete S.edits[s.id]; else S.edits[s.id] = e.target.value;
       S.approved = false; $('.tags', el).innerHTML = reviewTags(s); renderAudit(); updateApprove();
     });
-    $('input[type=checkbox]', el).addEventListener('change', e => { setPick(s.id, e.target.checked); renderReview(); });
+    $('input[type=checkbox]', el).addEventListener('change', e => { setPick(s.id, e.target.checked); renderReview(); $(`#in-${s.id}`)?.focus(); });
     story.appendChild(el);
   });
   renderPickers();
   $('#pers-pill').textContent = `Age ${BANDLABEL()} · ${LANG().label.split(' (')[0]}`;
-  $('#band-hint').textContent = {little:'Shorter, simpler words. Skips the blood-vessel scene.', mid:'The standard script.', big:'More detail: valves, arteries and veins, and the term "innocent murmur".'}[band()];
+  $('#band-hint').textContent = {little:'Shorter, simpler words. Leaves out the toy-train scene (blood going round the body).', mid:'The standard script.', big:'More detail: valves, arteries and veins.'}[band()];
   $('#lang-hint').textContent = S.lang === 'en' ? '' : 'Draft translation for the demo. Needs certified medical translation before real use. Age versions are English-only for now.';
   if (!S.summary) S.summary = defaultSummary();
   const labels = {found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if'};
   $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always sent</span>' : ''}</b><textarea id="sum-${k}" rows="3">${esc(S.summary[k])}</textarea></label>`).join('')
     + '<p class="notice" id="seek-note" hidden style="margin:0;color:var(--danger)">"Get help if" is always sent, so it can\'t be empty.</p>';
-  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; S.sumEdited.add(k); S.approved = false; updateApprove(); }));
+  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; if (e.target.value === defaultSummary()[k]) S.sumEdited.delete(k); else S.sumEdited.add(k); S.approved = false; updateApprove(); }));
   renderAudit();
   $('#signoff').checked = S.approved;
   updateApprove();

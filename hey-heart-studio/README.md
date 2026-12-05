@@ -34,8 +34,10 @@ a device the clinician taps the video once and types their own name once.
      always"). The video used last in this browser is ticked. On a new device, or if the browser
      blocks storage, nothing is ticked, the cursor starts on the first tile, and one tap chooses it
      and moves the cursor to the name box (inside the same tap, which is what lets a tablet or
-     phone open its keyboard; not yet confirmed on a real iPad or iPhone). Tapping another tile switches to it and says so ("Using …"); tapping the ticked one
-     again changes nothing. With the keyboard, the arrow keys move between tiles and choose, and
+     phone open its keyboard; not yet confirmed on a real iPad or iPhone). Tapping another tile
+     switches to it and says so ("Using …"); tapping the ticked one again leaves the scenes as they
+     are (after a demo, which ticks the standard video without remembering it, that tap remembers
+     it). With the keyboard, the arrow keys move between tiles and choose, and
      Enter chooses and moves on to the name.
    - On wide screens a row of small scene pictures under the tiles shows the ticked video's
      scenes in order (pictures only: it never shows a name).
@@ -51,7 +53,7 @@ a device the clinician taps the video once and types their own name once.
      sign-off") opens the topic's sign-off details.
 
    **Step 2 · Personalise** (the heading also names the ticked video, "· Innocent murmur video",
-   for when step 1 has scrolled off a small screen):
+   or a saved recipe's name, for when step 1 has scrolled off a small screen):
    - **Child's first name**, **Grown-up's name (optional)** (blank means the page says "the
      family"), **Age** (one tap on 3 to 10; digits on the keyboard work too) and **Language**
      (English, Mandarin, Arabic, Vietnamese; the translations are marked as drafts).
@@ -87,7 +89,7 @@ a device the clinician taps the video once and types their own name once.
      Tapping it while greyed says what is missing and moves to it ("Choose a video from the
      library first." moves to the tiles). Pressing Enter in a box moves to the next missing
      thing; it never approves. On a phone the pinned approve row also names the video
-     ("Mia, 5 · Innocent murmur · English").
+     ("Mia, 5 · Innocent murmur · English", or the saved recipe's name).
 2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
    and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
    camera here"), with a one-line recap of what was approved. The child can pick a different
@@ -131,15 +133,17 @@ family's link is opened in the studio's own tab, going Back to the studio reload
 link's details never land on the card. The browser's Back and Forward never bring up a "what's
 missing" message; only a tap does.
 
-A double tap counts as one tap. When Approve, **← Change something** or **Done** changes what is
-under the finger, a second tap in the same spot straight away does nothing (it would otherwise copy
+A double tap counts as one tap. When Approve, **← Change something**, **Done**, a library tile or
+**Use this video** changes what is under the finger, a second tap in the same spot straight away does nothing (it would otherwise copy
 the link, reopen the code or open the sign-off details). Keyboard presses are never held back.
 
 On wide screens (900px and up) the card has two columns: step 1 above step 2 on the left, and the
 read-back with the approve button on the right, kept on screen while scrolling. On narrower
 screens it is one column (library, then the boxes, then the read-back) and the approve row stays
-at the bottom of the screen, also while the scene list is open. On a short screen the box with
-the cursor is scrolled just into view when the card opens and after **Done**.
+at the bottom of the screen, also while the scene list is open. On a short screen the card is
+scrolled just far enough, when it opens and after **Done**, that the name box and the age row are
+both in view above the approve row (after a reload it stays at the top, so the note saying why
+the card is blank is seen).
 
 The standard recipe gives the standard film: the original 12 scenes, in the same order and with
 the same recorded voices, plus the teach-back scene before goodnight (13 scenes). Heart's own
@@ -204,7 +208,11 @@ step 1's library, after the built-in "Innocent murmur" tile, and each saved tile
 ways it differs from the standard one. The last one used is ticked again next time
 (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
 recipe name containing the child's or the grown-up's name (the refused name is cleared from the
-box, and **Done** and **Start again** clear the box too, so it can't be saved later). Saving under an existing name replaces that recipe; the
+box, and **Done** and **Start again** clear the box too, so it can't be saved later). Because the
+library comes before the name, a recipe can be saved before the child's name is typed: if the
+recipe in use turns out to contain this family's name, Approve stays greyed ("The saved recipe …
+has this family's name in it … Delete it under "Change scenes or questions" first.") until it is
+deleted, so the name is not kept or shown to later families. Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
 One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe ("Delete

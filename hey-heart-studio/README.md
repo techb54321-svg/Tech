@@ -9,33 +9,56 @@ speaks to the child, the summary speaks to the parent.
 Hey Body does not record, listen to or read the consult, and no AI chooses the scenes. It only
 adds the child's name, the doctor's name, the age version and the language.
 
-**Everything runs in the browser.** No patient data is stored or sent. The only thing kept is
-saved recipes (see below), which hold no details about any child.
+**Everything runs in the browser.** No patient data is stored or sent. The only things kept are
+saved recipes (see below), which hold no details about any child, and the clinician's name.
 
 ## The flow
 
-1. **Choose** (`#choose`; old `#consult` links open this step):
-   - the child's name, age, parent, clinician, video buddy and language
-   - a topic: only approved topics can be picked; the others stay visible, greyed, with their status
-   - the scenes for that topic: core scenes are ticked and locked under "Always included"; every
-     other scene is a tick box, with a thumbnail, a one-line description and its length
-   - "Questions families often ask": the parent Q&A to include in the summary
-   - a running total (for example "12 scenes · about 2.5 min"), then **Build the video**.
+**One screen, one tap.** For a family seen before with the standard recipe, the clinician
+types the child's first name, picks the age and taps **Approve and show QR code**. That tap is
+the sign-off: there is no separate build step, waiting screen or tick box.
 
-   The starting ticks give the standard film: the original 12 scenes, in the same order and with
-   the same recorded voices, plus the teach-back scene before goodnight (13 scenes). "Start from
-   a recipe" sits at the top of the step.
-2. **Review** (`#review`): the storyboard. The scene switches share one state with step 1. The
-   clinician can edit the wording (an edited scene is tagged "Edited · not the signed-off
-   wording" and edits are counted in the audit line), edit the parent summary, and sign off.
-   Going back to step 1 and building again keeps hand edits. Changing the child's or doctor's
-   name, or the age, resets them (they carry the old name or age wording) and clears approval.
-   **Approve and hand over** shows a QR code for the parent to scan in the room (plus "Copy link"
-   and "Open on this device"). Nothing is typed and nothing is stored: see "The family link" below.
-3. **Family video** (`#family`): the personalised video, with the parent summary underneath.
-   With the teach-back scene in, the page starts with "Did Mia teach you?": the three things from
-   the film as tick boxes for the parent. The ticks stay in that page; nothing is sent anywhere.
-4. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
+1. **New video** (`#choose`; old `#consult` links open it):
+   - **What are you explaining?** Picking a recipe applies it at once: its topic, scenes and
+     questions. Approved recipes come first (the built-in one, then any saved). Topics that are
+     not approved yet are listed under "Coming soon", greyed, with their status.
+   - The sign-off details for the topic (version, approver, dates) sit under the picker.
+   - The child's first name, age and language, and the video buddy. The name and age start
+     empty for each new family (the demo opens with the "Mia" sample) and the approve button
+     says what is missing until both are filled in.
+   - A one-line total: "Mia's video · 13 scenes · about 2.6 min · with a parent summary". If the
+     scenes or questions differ from the recipe, it says "Scenes or questions changed for this
+     family".
+   - **Approve and show QR code**, then two optional links: **▶ Preview the video** and
+     **Edit the wording**.
+   - **Change scenes, questions and names** (folded away): the parent / carer's name
+     (optional; without it the page says "the family"), the clinician's name, the scene tick
+     boxes, the family questions, what the parent summary includes, and saving or deleting a
+     recipe.
+   - The clinician's name is shown at the top ("Clinician: Dr Sarah · change") and remembered on
+     this computer (`heybody.clinician` in `localStorage`). It is the only thing remembered apart
+     from saved recipes, and it is not patient data.
+2. **The hand-over**: a QR code for the parent to scan in the room, plus "Copy link" and "Open
+   on this device". **Done · next family** clears the child's name, age, parent, buddy, hand edits
+   and approval, puts the scenes and questions back to the recipe in use, and puts the cursor in
+   the name box. Nothing about the last family is kept. See "The family link" below.
+3. **Edit the wording** (`#review`, optional): the storyboard. The scene switches share one state
+   with the first screen. The clinician can switch scenes, edit the wording (an edited scene is
+   tagged "Edited · not the signed-off wording" and edits are counted in the audit line) and edit
+   the parent summary, then approve from there. Going back keeps hand edits. Changing the child's
+   or doctor's name, or the age, resets them (they carry the old name or age wording) and clears
+   approval.
+4. **Preview** (`#family` in the clinician's browser): the family page as the parent will see it,
+   with "← Back to new video" and an approve button. With the teach-back scene in, the page starts
+   with "Did Mia teach you?": the three things from the film as tick boxes for the parent. The
+   ticks stay in that page; nothing is sent anywhere.
+5. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
+
+The approve button stays off, with the reason underneath, until there is a name and an age, the
+topic is approved, at least one scene is chosen and "Get help if" is filled in.
+
+The standard recipe gives the standard film: the original 12 scenes, in the same order and with
+the same recorded voices, plus the teach-back scene before goodnight (13 scenes).
 
 ## Rules that keep a mix safe
 
@@ -54,7 +77,7 @@ saved recipes (see below), which hold no details about any child.
   child so (`PLAY_MSG`): in English the growing-up, keep-playing or recap scene; in the
   translations the lots-of-children, keep-playing or recap scene (the translated growing-up
   scene doesn't say it). The last such scene is locked. If a language change or a recipe still
-  leaves a gap, step 1 and Review both warn.
+  leaves a gap, the first screen and Review both warn.
 - **"Get help if"** in the parent summary is always sent and cannot be emptied.
 - **The fever sentence** in the English parent summary follows the fever scene's tick. The
   standard film doesn't include the fever scene, so the standard parent summary no longer has
@@ -80,24 +103,25 @@ like the rest.** The line is voiced by the narrator (`voice/n-teach.mp3`).
 The QR code opens `index.html#family:<code>`. The code packs the names, age, language, buddy,
 chosen scenes and questions, hand edits and approval into the link itself, after the `#`, which
 browsers never send to a server. Opening it shows only the family page (no clinician steps).
-A damaged code falls back to the sample video. The link uses the page's own address, so a
+A damaged code falls back to the sample video. The approval travels in the link, so the
+parent's page says "Approved by" the clinician. The link uses the page's own address, so a
 parent can open it when the app is hosted at an ordinary web address. Inside the claude.ai
 artifact preview, the page's address belongs to the preview, so the code may only open for
 people who can see the artifact.
 
 ## Saved recipes
 
-"Save as recipe" stores a name, the topic, the ticked scenes and the ticked questions, in
+"Save as a recipe" (under "Change scenes, questions and names") stores a name, the topic, the ticked scenes and the ticked questions, in
 `localStorage` (`heybody.recipes.v1`). It never stores anything about a child, and refuses a
 recipe name containing the child's name. Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
-One recipe is built in: "Innocent murmur · standard".
+One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe goes back to it.
 
 ## Sign-off details
 
-The approved topic shows a version, who approved it, when, and when it is due for review, in
-step 1, on its library card and in the Review audit line. **The current values are samples**
+The approved topic shows a version, who approved it, when, and when it is due for review, on
+the first screen, on its library card and in the Review audit line. **The current values are samples**
 ("Sample reviewer", "Sample date") and are marked as such on screen. Replace them in `TOPICS`
 in `index.html` with the real ones. Topics not yet approved show "Draft · not yet approved ·
 review date set at approval".

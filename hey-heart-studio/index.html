@@ -88,20 +88,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .pill.mute{background:var(--sunk);color:var(--muted)}
 
 /* step 1: choose */
-.choose-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
-.stack{display:grid;gap:18px;min-width:0}
-.patient{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.recipe-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin-bottom:18px}
-.recipe-bar .lab{font-weight:800;font-size:14px}
-.recipe-bar select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:700;color:var(--ink);min-width:0;flex:1 1 220px;max-width:420px}
 .recipe-note{font-size:12.5px;color:var(--muted);flex-basis:100%}
-.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.tcard{position:relative;display:grid;gap:5px;align-content:start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
-.tcard input{position:absolute;opacity:0;pointer-events:none}
-.tcard b{font-family:var(--display);font-weight:600;font-size:16px}
-.tcard.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 16%,transparent)}
-.tcard:has(input:focus-visible){outline:3px solid var(--yellow);outline-offset:2px}
-.tcard.locked{cursor:not-allowed;background:var(--sunk);opacity:.6}
 .meta{font-size:12.5px;color:var(--muted)}
 .meta .smp{font-style:italic}
 .pick-h{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 2px}
@@ -130,6 +117,26 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .save-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-weight:600;color:var(--ink)}
 .notice{font-size:13px;color:var(--muted)}
 .tag-edit{background:var(--danger-soft);color:var(--danger)}
+/* one-screen "new video" */
+.quick{max-width:760px;margin:0 auto 18px;padding:22px}
+.quick h1{font-size:clamp(26px,3.4vw,34px)}
+.q-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.q-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;margin:16px 0 12px}
+.q-total{margin:16px 0 10px;font-size:15px}
+.q-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-weight:700;font-size:14px}
+.q-links a,.linkish,.backlink{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
+details.more{max-width:760px;margin:0 auto}
+details.more>summary{cursor:pointer;padding:14px 18px;font-weight:800;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";display:inline-block;width:1.1em;color:var(--muted)}
+details.more[open]>summary::before{content:"▾"}
+.more-b{padding:0 18px 18px;display:grid;gap:20px}
+.more-b .sub-h{font-size:17px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.clin-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+body.family-only .clin-only{display:none!important}
+@media (max-width:620px){.q-grid,.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .q-grid .q-name{grid-column:1/-1} .two > *{grid-column:1/-1}}
 /* hand-over QR */
 .handover{width:min(460px,100%);padding:22px;display:grid;gap:12px;justify-items:center;text-align:center;max-height:calc(100dvh - 32px);overflow:auto}
 .handover h2{font-size:22px}
@@ -186,8 +193,6 @@ body.family-only .brand{pointer-events:none}
 .sum-field b{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .sum-field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 9px;resize:vertical;font-size:14px;min-height:64px}
 .sum-field.seek textarea{border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
-.signoff{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0 14px}
-.signoff input{width:18px;height:18px;margin-top:2px;accent-color:var(--ok)}
 .audit{font-size:12.5px;color:var(--muted);display:grid;gap:3px;margin-top:12px}
 
 /* player */
@@ -335,11 +340,10 @@ body.family-only .brand{pointer-events:none}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
 
 @media (max-width:900px){
-  .choose-grid,.review-grid{grid-template-columns:minmax(0,1fr)}
+  .review-grid{grid-template-columns:minmax(0,1fr)}
   .side{position:static}
   .grown,.principles{grid-template-columns:minmax(0,1fr)}
   .span2{grid-column:auto}
-  .patient{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:620px){
   .scene{grid-template-columns:minmax(0,1fr) auto}
@@ -364,9 +368,7 @@ body.family-only .brand{pointer-events:none}
   <div class="wrap">
     <a class="brand" href="#choose" aria-label="Hey Body Studio home"><span class="dot" aria-hidden="true"></span><b>Hey Body</b><span>Studio</span></a>
     <nav class="steps" aria-label="Steps">
-      <a href="#choose" data-nav="choose"><i>1</i>Choose</a>
-      <a href="#review" data-nav="review"><i>2</i>Review</a>
-      <a href="#family" data-nav="family"><i>3</i>Family video</a>
+      <a href="#choose" data-nav="choose"><i>+</i>New video</a>
       <a href="#library" data-nav="library"><i>◎</i>Scene library</a>
     </nav>
     <span class="demo-badge" title="Everything runs in this page. No patient data is stored or sent.">Demo · no patient data is stored or sent</span>
@@ -375,86 +377,58 @@ body.family-only .brand{pointer-events:none}
 
 <main class="wrap">
 
-<!-- ============ 1. CHOOSE ============ -->
+<!-- ============ 1. NEW VIDEO (one screen) ============ -->
 <section class="view" data-view="choose">
-  <div class="page-head">
-    <div>
-      <div class="eyebrow">Step 1 · Choose</div>
-      <h1>Choose from the library</h1>
-      <p class="lede">Pick an approved topic, then tick the scenes this family needs, like picking ingredients for a recipe. Hey Body only adds the child's name, your name, the age version and the language. The video speaks to the child; the summary speaks to the parent.</p>
+  <div class="panel quick">
+    <div class="q-head">
+      <h1>New video</h1>
+      <span class="notice">Clinician: <b id="clin-show">Dr Sarah</b> · <button type="button" class="linkish" id="clin-change">change</button></span>
     </div>
+    <label class="f">What are you explaining?<select id="recipe-sel"></select></label>
+    <div class="meta" id="topic-meta" style="margin-top:6px"></div>
+    <div class="q-grid">
+      <label class="f q-name">Child's first name<input id="f-name" value="Mia" autocomplete="off" maxlength="20" placeholder="e.g. Mia"></label>
+      <label class="f">Age<select id="f-age"><option value="">Choose</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <label class="f">Language<select id="f-lang" data-lang></select></label>
+    </div>
+    <div class="row"><div class="f-lab" style="margin-bottom:6px">Video buddy</div><div class="avatars" data-avatars></div></div>
+    <p class="q-total" id="film-total"></p>
+    <div class="warn-note" id="film-warn" hidden style="margin:0 0 12px"></div>
+    <button class="btn btn-primary btn-lg" id="go-qr" style="width:100%" type="button">Approve and show QR code</button>
+    <p class="notice" id="go-why" hidden style="margin:8px 0 0;text-align:center;color:var(--danger)"></p>
+    <p class="notice" style="margin:8px 0 0;text-align:center">Tapping this confirms the video and summary match what you told this family.</p>
+    <div class="q-links"><a href="#family">▶ Preview the video</a><a href="#review">Edit the wording</a></div>
   </div>
 
-  <div class="panel recipe-bar">
-    <label class="lab" for="recipe-sel">Start from a recipe</label>
-    <select id="recipe-sel"></select>
-    <button class="btn btn-ghost" id="recipe-use" type="button">Use recipe</button>
-    <button class="btn btn-ghost" id="recipe-del" type="button" hidden>Delete</button>
-    <span class="recipe-note" id="recipe-note"></span>
-  </div>
-
-  <div class="choose-grid">
-    <div class="stack">
-      <div class="panel">
-        <div class="panel-h"><h2>For this family</h2></div>
-        <div class="panel-b">
-          <div class="patient">
-            <label class="f">Child's first name<input id="f-name" value="Mia" autocomplete="off" maxlength="20"></label>
-            <label class="f">Age<select id="f-age"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
-            <label class="f">Parent / carer<input id="f-parent" value="Priya" autocomplete="off" maxlength="20"></label>
-            <label class="f">Clinician<input id="f-doc" value="Dr Sarah" autocomplete="off" maxlength="24"></label>
-          </div>
-          <div class="who-extra">
-            <div class="row"><div class="f-lab" style="margin-bottom:6px">Video buddy: pick one that looks like the child</div><div class="avatars" data-avatars></div></div>
-            <label class="f">Family's language<select id="f-lang" data-lang></select></label>
-          </div>
-        </div>
+  <details class="panel more" id="more">
+    <summary>Change scenes, questions and names</summary>
+    <div class="more-b">
+      <div class="two">
+        <label class="f">Parent / carer (optional)<input id="f-parent" value="Priya" autocomplete="off" maxlength="20"></label>
+        <label class="f">Clinician (remembered on this computer)<input id="f-doc" value="Dr Sarah" autocomplete="off" maxlength="24"></label>
       </div>
-
-      <div class="panel">
-        <div class="panel-h"><h2>Topic</h2><span class="notice">Only approved topics can be chosen</span></div>
-        <div class="panel-b"><div class="topics" id="topics" role="radiogroup" aria-label="Topic"></div><div class="meta" id="topic-meta" style="margin-top:10px"></div></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h"><h2>Scenes</h2><span class="notice" id="scene-sub"></span></div>
-        <div class="panel-b" id="picks"></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h"><h2>Questions families often ask</h2><span class="notice">Answered in the parent summary</span></div>
-        <div class="panel-b" id="qpicks"></div>
+      <div><h2 class="sub-h">Scenes</h2><p class="notice" id="scene-sub" style="margin:2px 0 6px"></p><div id="picks"></div></div>
+      <div><h2 class="sub-h">Questions families often ask</h2><p class="notice" style="margin:2px 0 6px">Answered in the parent summary</p><div id="qpicks"></div></div>
+      <div class="sends" id="film-sends" style="margin:0"></div>
+      <div>
+        <h2 class="sub-h">Save as a recipe</h2>
+        <p class="notice" style="margin:2px 0 8px">Saves the topic, the ticked scenes and the ticked questions, so next time it's one pick. Name it after its scenes, not a child: nothing about the child is saved.</p>
+        <div class="save-row"><input id="recipe-name" maxlength="60" placeholder="e.g. Murmur · with the play scene" aria-label="Recipe name"><button class="btn btn-ghost" id="recipe-save" type="button">Save</button></div>
+        <p class="recipe-note" id="recipe-note" style="margin:6px 0 0"></p>
+        <button class="btn btn-ghost" id="recipe-del" type="button" hidden style="margin-top:8px">Delete this saved recipe</button>
       </div>
     </div>
-
-    <aside class="side">
-      <div class="panel">
-        <div class="panel-h"><h2 id="film-title">Mia's video</h2></div>
-        <div class="panel-b">
-          <p class="total" id="film-total"></p>
-          <ol class="order" id="film-order"></ol>
-          <div class="sends" id="film-sends"></div>
-          <button class="btn btn-primary btn-lg" id="build" style="width:100%">Build Mia's video</button>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-h"><h2>Save as recipe</h2></div>
-        <div class="panel-b">
-          <div class="save-row"><input id="recipe-name" maxlength="60" placeholder="e.g. Murmur · with the play scene" aria-label="Recipe name"><button class="btn btn-ghost" id="recipe-save" type="button">Save</button></div>
-          <p class="notice" style="margin:0">Saves the topic, the ticked scenes and the ticked questions. Name it after its scenes, not a child: nothing about the child is saved. The age version always comes from the child's age.</p>
-        </div>
-      </div>
-    </aside>
-  </div>
+  </details>
 </section>
 
 <!-- ============ 2. REVIEW ============ -->
 <section class="view" data-view="review" hidden>
   <div class="page-head">
     <div>
-      <div class="eyebrow">Step 2 · Before the family leaves</div>
-      <h1 id="rv-title">Check Mia's video</h1>
-      <p class="lede">Every scene comes from your approved library. Switch scenes on or off and adjust the wording. Nothing reaches the family until you sign off.</p>
+      <a href="#choose" class="backlink clin-only">← Back to new video</a>
+      <div class="eyebrow" style="margin-top:10px">Optional · Edit the wording</div>
+      <h1 id="rv-title">Edit Mia's video</h1>
+      <p class="lede">Only if you want to change something: switch a scene on or off, or change a line or the parent summary. Every scene comes from your approved library.</p>
     </div>
     <button class="btn btn-ghost" id="preview">▶ Preview video</button>
   </div>
@@ -475,8 +449,8 @@ body.family-only .brand{pointer-events:none}
       </div>
       <div class="panel">
         <div class="panel-b">
-          <label class="signoff"><input type="checkbox" id="signoff"><span>I've checked every scene and the summary, and they match what I told this family.</span></label>
-          <button class="btn btn-primary btn-lg" id="approve" style="width:100%" disabled>Approve and hand over</button>
+          <button class="btn btn-primary btn-lg" id="approve" style="width:100%" type="button">Approve and show QR code</button>
+          <p class="notice" style="margin:8px 0 0;text-align:center">Tapping this confirms the video and summary match what you told this family.</p>
           <div class="audit" id="audit"></div>
         </div>
       </div>
@@ -486,6 +460,7 @@ body.family-only .brand{pointer-events:none}
 
 <!-- ============ 3. FAMILY ============ -->
 <section class="view" data-view="family" hidden>
+  <div class="clin-bar clin-only"><a href="#choose" class="backlink">← Back to new video</a><button class="btn btn-primary" id="fam-approve" type="button">Approve and show QR code</button></div>
   <div class="fam-head">
     <div class="fam-who">
       <img id="fam-av" src="avatars/hazel.jpg" alt="">
@@ -544,12 +519,6 @@ body.family-only .brand{pointer-events:none}
 </section>
 </main>
 
-<div class="overlay" id="overlay" hidden>
-  <div class="panel proc" role="status">
-    <h2 id="proc-title">Building Mia's video</h2>
-    <ol id="proc-steps"></ol>
-  </div>
-</div>
 <div class="overlay" id="handover" hidden>
   <div class="panel handover" role="dialog" aria-modal="true" aria-labelledby="ho-title">
     <h2 id="ho-title">Hand Mia's video to Priya</h2>
@@ -557,7 +526,7 @@ body.family-only .brand{pointer-events:none}
     <div class="qr" id="ho-qr"></div>
     <input class="ho-link" id="ho-link" readonly aria-label="Link to the family's video">
     <p class="notice" id="ho-note" style="margin:0"></p>
-    <div class="ho-btns"><button class="btn btn-ghost" id="ho-copy" type="button">Copy link</button><button class="btn btn-ghost" id="ho-open" type="button">Open on this device</button><button class="btn btn-primary" id="ho-done" type="button">Done</button></div>
+    <div class="ho-btns"><button class="btn btn-ghost" id="ho-copy" type="button">Copy link</button><button class="btn btn-ghost" id="ho-open" type="button">Open on this device</button><button class="btn btn-primary" id="ho-done" type="button">Done · next family</button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -928,7 +897,7 @@ async function unpackFamily(code){
 const str = (x, max, dflt) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : dflt;
 function applyFamily(o){
   S.name = str(o.n, 20, 'Mia').replace(/[^\p{L}\p{M}' -]/gu, '') || 'Mia';
-  S.doc = str(o.d, 24, 'Dr Sarah'); S.parent = str(o.p, 20, 'Priya');
+  S.doc = str(o.d, 24, 'Dr Sarah'); S.parent = str(o.p, 20, '');
   S.age = Number.isInteger(o.a) && o.a >= 3 && o.a <= 10 ? o.a : 5;
   S.lang = LANGS.some(l => l.id === o.l) ? o.l : 'en';
   S.avatar = AVATARS.some(a => a.id === o.b) ? o.b : 'hazel';
@@ -983,38 +952,29 @@ function toast(msg){
 function syncNames(){
   const prev = [S.name, S.parent, S.doc, S.age].join('|');
   S.name = ($('#f-name').value.trim() || 'Mia').replace(/[^\p{L}\p{M}' -]/gu, '').slice(0, 20) || 'Mia';
-  S.parent = $('#f-parent').value.trim() || 'Priya';
+  S.parent = $('#f-parent').value.trim();
   S.doc = $('#f-doc').value.trim() || 'Dr Sarah';
-  const newAge = +$('#f-age').value;
+  const newAge = $('#f-age').value ? +$('#f-age').value : S.age;      // "Choose" keeps the wording until an age is picked
   if (prev !== [S.name, S.parent, S.doc, newAge].join('|')) {
     // edited lines and the summary carry the names and the age wording, so they start again; nothing changed is left approved
     const lost = Object.keys(S.edits).length || S.sumEdited.size;
     S.age = newAge; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
     if (lost) toast('Names or age changed, so hand edits to the wording and summary were reset.');
   }
-  $('#build').textContent = `Build ${S.name}'s video`;
-  $('#proc-title').textContent = `Building ${S.name}'s video`;
+  $('#clin-show').textContent = S.doc;
   if (typeof renderPickers === 'function') renderPickers();
   if (curView() === 'choose') { renderPicks(); renderQuestions(); renderFilm(); }
 }
 ['#f-name','#f-parent','#f-doc','#f-age'].forEach(s => $(s).addEventListener('input', syncNames));
 $('#f-age').addEventListener('change', () => { if (curView() === 'choose') renderChoose(); });
+// the clinician's name is remembered on this computer (it is not patient data)
+const CKEY = 'heybody.clinician';
+try { const c = localStorage.getItem(CKEY); if (c) $('#f-doc').value = c; } catch {}
+$('#f-doc').addEventListener('input', () => { try { localStorage.setItem(CKEY, $('#f-doc').value.trim()); } catch {} });
+$('#clin-change').addEventListener('click', () => { $('#more').open = true; $('#f-doc').focus(); $('#f-doc').select(); });
+const parentWho = () => S.parent || 'the family';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-/* ---------- build (processing) ---------- */
-$('#build').addEventListener('click', async () => {
-  syncNames(); S.approved = false;
-  const steps = ['Putting the scenes in order', `Personalising for ${S.name}`, 'Preparing the parent summary'];
-  const ol = $('#proc-steps');
-  ol.innerHTML = steps.map(s => `<li><span class="s"></span>${esc(s)}</li>`).join('');
-  $('#overlay').hidden = false;
-  const lis = $$('li', ol);
-  for (const li of lis) { li.className = 'run'; await sleep(520); li.className = 'done'; $('.s', li).textContent = '✓'; }
-  await sleep(300);
-  $('#overlay').hidden = true;
-  go('review');
-});
 
 /* ---------- crop helper ---------- */
 function frame(img, r, aspect = 9/16){
@@ -1083,15 +1043,16 @@ function thumbHTML(s){
 }
 
 /* ---------- step 1: choose ---------- */
-function renderChoose(){ renderTopics(); renderPicks(); renderQuestions(); renderFilm(); renderRecipes(); }
-function renderTopics(){
-  $('#topics').innerHTML = TOPICS.map(x => `<label class="tcard${x.id === S.topic ? ' on' : ''}${x.approved ? '' : ' locked'}">
-      <input type="radio" name="topic" value="${x.id}" ${x.id === S.topic ? 'checked' : ''} ${x.approved ? '' : 'disabled'}>
-      <span class="pill ${x.st}">${esc(x.approved ? `${x.s} · ${x.version}` : x.s)}</span>
-      <b>${esc(x.t)}</b><span class="meta">${esc(x.d)}</span></label>`).join('');
-  $('#topic-meta').innerHTML = `<b>${esc(topic().t)}</b> · ${signoffHTML(topic())}`;
+function renderChoose(){ renderRecipes(); renderPicks(); renderQuestions(); renderFilm(); }
+// why the approve button can't be used yet, or '' when it can
+function blocker(){
+  if (!$('#f-name').value.trim()) return "Type the child's first name.";
+  if (!$('#f-age').value) return "Choose the child's age.";
+  if (!topic().approved) return 'This topic is not approved yet.';
+  if (!activeScenes().length) return 'Choose at least one scene.';
+  if (!((S.summary || defaultSummary()).seek || '').trim()) return '"Get help if" in the parent summary is empty, and it is always sent.';
+  return '';
 }
-$('#topics').addEventListener('change', e => { const x = TOPICS.find(t => t.id === e.target.value); if (x?.approved) { S.topic = x.id; S.approved = false; renderChoose(); } });
 function pickRow(s){
   const gone = hiddenForBand(s), lock = lockWhy(s);
   const note = lock || (NEEDS[s.id] ? `Also brings in: ${needsOf(s.id).map(desc).join('; ')}` : '');
@@ -1123,23 +1084,25 @@ $('#qpicks').addEventListener('change', e => {
   S.approved = false; renderFilm();
 });
 function renderFilm(){
-  const on = activeScenes();
-  $('#film-title').textContent = `${S.name}'s video`;
-  $('#film-total').textContent = `${on.length} scenes · ${fmtMin(estTotal())}`;
-  $('#film-order').innerHTML = on.map(s => `<li>${esc(desc(s.id))}</li>`).join('');
+  const on = activeScenes(), named = !!$('#f-name').value.trim();
+  if (usedSig === null) usedSig = recipeSig();
+  const changed = recipeSig() !== usedSig;
+  $('#film-total').innerHTML = `<b>${named ? esc(S.name) + "'s video" : 'The video'}</b> · ${on.length} scenes · ${fmtMin(estTotal())} · with a parent summary${changed ? ' · <span class="pill teal">Scenes or questions changed for this family</span>' : ''}`;
+  $('#topic-meta').innerHTML = `${esc(topic().t)} · ${signoffHTML(topic())}`;
+  $('#film-warn').hidden = !quizGap();
+  $('#film-warn').textContent = quizGap() ? 'The quiz asks "Can you still run and play?" but no chosen scene says so. Open "Change scenes" below to add one.' : '';
+  const why = blocker(); $('#go-qr').disabled = !!why; $('#go-why').textContent = why; $('#go-why').hidden = !why;
   const nq = S.questions.size;
   $('#film-sends').innerHTML = `<b>Parent summary, sent with the video</b>
     <span>What we found · What it means${S.lang !== 'en' ? '' : (S.summary && S.sumEdited.has('means')) ? ' (edited by hand · check the fever sentence)' : S.picked.has('fever') ? ' (with the fever sentence)' : ' (without the fever sentence)'} · What to do</span>
     <span>Get help if: always sent</span>
     <span>${nq ? `${nq} famil${nq > 1 ? 'y questions' : 'y question'}` : 'No family questions'}</span>`;
-  $('#build').textContent = `Build ${S.name}'s video`;
-  $('#build').disabled = !topic().approved || !on.length;
 }
 
 /* ---------- saved recipes (topic, ticked scenes, ticked questions; never anything about a child) ---------- */
 const RKEY = 'heybody.recipes.v1';
 const BUILTIN = [{id:'builtin-murmur-standard', name:'Innocent murmur · standard', topic:'heart-murmur', scenes:['common','grow','teach'], questions:[0, 1, 2], builtin:true}];
-let storeOK = true, writeFailed = false, sessionRecipes = [];
+let storeOK = true, writeFailed = false, sessionRecipes = [], curRecipe = 'builtin-murmur-standard';
 const validRecipe = x => x && typeof x === 'object' && typeof x.id === 'string' && typeof x.name === 'string' && typeof x.topic === 'string' && Array.isArray(x.scenes) && Array.isArray(x.questions);
 function loadRecipes(){
   if (writeFailed) { storeOK = false; return sessionRecipes; }      // once a save has failed, this session's copy is the truth
@@ -1156,28 +1119,34 @@ function saveRecipes(list){
 }
 const allRecipes = () => [...BUILTIN, ...loadRecipes()];
 function renderRecipes(keep){
-  const sel = $('#recipe-sel'), cur = keep ?? sel.value;
-  const saved = loadRecipes();
-  sel.innerHTML = `<option value="builtin-murmur-standard">Innocent murmur · standard (built in)</option>` + saved.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
-  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
-  $('#recipe-del').hidden = !saved.some(r => r.id === sel.value);
+  if (keep) curRecipe = keep;
+  const sel = $('#recipe-sel'), saved = loadRecipes();
+  // approved recipes first; topics not yet approved stay visible, greyed, with their status
+  sel.innerHTML = `<optgroup label="Ready to use">${BUILTIN.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}${saved.map(r => `<option value="${esc(r.id)}">${esc(r.name)} (saved)</option>`).join('')}</optgroup>`
+    + `<optgroup label="Coming soon">${TOPICS.filter(x => !x.approved).map(x => `<option disabled>${esc(x.t)} · ${esc(x.s)}</option>`).join('')}</optgroup>`;
+  if (![...sel.options].some(o => o.value === curRecipe)) curRecipe = 'builtin-murmur-standard';
+  sel.value = curRecipe;
+  $('#recipe-del').hidden = !saved.some(r => r.id === curRecipe);
   $('#recipe-note').textContent = storeOK
     ? `${saved.length ? `${saved.length} saved recipe${saved.length > 1 ? 's' : ''} in this browser. ` : ''}Recipes stay in this browser and hold no details about any child.`
     : 'This browser is blocking storage, so saved recipes are kept only until you reload or close this page.';
 }
-$('#recipe-sel').addEventListener('change', () => renderRecipes());
-$('#recipe-use').addEventListener('click', () => {
-  const r = allRecipes().find(x => x.id === $('#recipe-sel').value); if (!r) return;
+// what the scenes and questions look like, to tell when they've been changed from the chosen recipe
+const recipeSig = () => JSON.stringify([S.topic, [...S.picked].sort(), [...S.questions].sort((a, b) => a - b)]);
+let usedSig = null;
+function applyRecipe(r, quiet){
   const tp = TOPICS.find(x => x.id === r.topic);
-  if (!tp?.approved) { toast('That recipe\'s topic is not approved, so it can\'t be used.'); return; }
-  S.topic = tp.id;
+  if (!tp?.approved) { toast('That recipe\'s topic is not approved, so it can\'t be used.'); renderRecipes(); return false; }
+  curRecipe = r.id; S.topic = tp.id;
   const hadFever = S.picked.has('fever');
   S.picked = new Set(r.scenes.filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
   S.questions = new Set(r.questions.filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
-  S.approved = false; refreshSummary();
+  S.approved = false; refreshSummary(); usedSig = recipeSig();
   renderChoose();
-  toast(`Using "${r.name}".` + (hadFever !== S.picked.has('fever') && S.summary && S.sumEdited.has('means') ? ' You edited "What it means" by hand, so add or remove the fever sentence there yourself.' : ''));
-});
+  if (!quiet) toast(`Using "${r.name}".` + (hadFever !== S.picked.has('fever') && S.summary && S.sumEdited.has('means') ? ' You edited "What it means" by hand, so add or remove the fever sentence there yourself.' : ''));
+  return true;
+}
+$('#recipe-sel').addEventListener('change', () => { const r = allRecipes().find(x => x.id === $('#recipe-sel').value); if (r) applyRecipe(r); });
 $('#recipe-save').addEventListener('click', () => {
   const name = $('#recipe-name').value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!name) { toast('Give the recipe a name first.'); $('#recipe-name').focus(); return; }
@@ -1189,12 +1158,12 @@ $('#recipe-save').addEventListener('click', () => {
   const list = old.filter(x => x !== prev); list.push(r);
   const kept = saveRecipes(list);
   $('#recipe-name').value = '';
-  renderRecipes(r.id);
+  renderRecipes(r.id); usedSig = recipeSig(); renderFilm();
   toast(`${prev ? 'Replaced' : 'Saved'} "${name}". ` + (kept ? 'It will be here next time in this browser.' : 'This browser is blocking storage, so it is kept only until you reload or close this page.'));
 });
 $('#recipe-del').addEventListener('click', () => {
-  const id = $('#recipe-sel').value, list = loadRecipes(), r = list.find(x => x.id === id); if (!r) return;
-  saveRecipes(list.filter(x => x.id !== id)); renderRecipes('builtin-murmur-standard'); toast(`Deleted "${r.name}".`);
+  const id = curRecipe, list = loadRecipes(), r = list.find(x => x.id === id); if (!r) return;
+  saveRecipes(list.filter(x => x.id !== id)); applyRecipe(BUILTIN[0], true); toast(`Deleted "${r.name}". The standard recipe is in use again.`);
 });
 
 /* ---------- review ---------- */
@@ -1213,7 +1182,7 @@ function renderAudit(){
   $('#audit').innerHTML = `<span>Library: ${esc(signoffText(topic()))}</span><span>${n} scenes · ${fmtMin(estTotal())} · ${nq} family question${nq === 1 ? '' : 's'}</span><span>${edited ? `${edited} wording change${edited > 1 ? 's' : ''} will be logged` : 'No wording changes'}</span>`;
 }
 function renderReview(){
-  $('#rv-title').textContent = `Check ${S.name}'s video`;
+  $('#rv-title').textContent = `Edit ${S.name}'s video`;
   const story = $('#story'); story.innerHTML = quizGap() ? QUIZ_GAP_NOTE() : '';
   let n = 0;
   SCENES.forEach(s => {
@@ -1248,22 +1217,23 @@ function renderReview(){
     + '<p class="notice" id="seek-note" hidden style="margin:0;color:var(--danger)">"Get help if" is always sent, so it can\'t be empty.</p>';
   Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; if (e.target.value === defaultSummary()[k]) S.sumEdited.delete(k); else S.sumEdited.add(k); S.approved = false; updateApprove(); }));
   renderAudit();
-  $('#signoff').checked = S.approved;
   updateApprove();
 }
 function updateApprove(){
   const seekOK = !!(S.summary?.seek || '').trim();
-  $('#approve').disabled = !$('#signoff').checked || !seekOK;
+  $('#approve').disabled = !!blocker();
   const note = $('#seek-note'); if (note) note.hidden = seekOK;
 }
-$('#signoff').addEventListener('change', updateApprove);
 let handoverLink = '';
-$('#approve').addEventListener('click', async () => {
+// one tap is the sign-off: approve, then show the code for the family to scan
+async function handOver(){
+  const why = blocker();
+  if (why) { toast(why); if (curView() !== 'choose') go('choose'); return; }
   S.approved = true;
   const code = await packFamily();
   handoverLink = location.href.split('#')[0] + '#family:' + code;
-  $('#ho-title').textContent = `Hand ${S.name}'s video to ${S.parent}`;
-  $('#ho-lede').textContent = `Ask ${S.parent} to point their phone camera at this code. ${S.name}'s video opens on their phone: nothing is typed and nothing is stored.`;
+  $('#ho-title').textContent = `Hand ${S.name}'s video to ${parentWho()}`;
+  $('#ho-lede').textContent = `Ask ${S.parent || 'the parent'} to point their phone camera at this code. ${S.name}'s video opens on their phone: nothing is typed and nothing is stored.`;
   $('#ho-link').value = handoverLink;
   let drawn = false;
   if (typeof qrcode === 'function') {
@@ -1276,10 +1246,25 @@ $('#approve').addEventListener('click', async () => {
     ? "The video's details travel inside the link itself, after the #, which browsers never send to a server."
     : 'This link is too long for a code (usually from long hand edits). Copy the link instead.';
   $('#handover').hidden = false; $('#ho-done').focus();
-});
+  if (curView() === 'family') renderFamily();
+}
+['#go-qr', '#approve', '#fam-approve'].forEach(id => $(id).addEventListener('click', handOver));
 const closeHandover = () => { $('#handover').hidden = true; };
-$('#ho-done').addEventListener('click', () => { closeHandover(); go('family'); });
+// clear everything about this family, ready for the next one (the recipe and clinician stay)
+function nextFamily(){
+  closeHandover();
+  $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = '';
+  S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false;
+  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
+  syncNames();
+  const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; applyRecipe(r, true) || applyRecipe(BUILTIN[0], true);
+  go('choose');
+  setTimeout(() => $('#f-name').focus(), 60);
+  toast('Ready for the next family. Nothing about the last one was kept.');
+}
+$('#ho-done').addEventListener('click', nextFamily);
 $('#ho-open').addEventListener('click', () => { const w = window.open(handoverLink, '_blank', 'noopener'); if (!w) { closeHandover(); go('family'); } });
+$('#handover').addEventListener('click', e => { if (e.target.id === 'handover') closeHandover(); });
 $('#ho-copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(handoverLink); toast('Link copied.'); }
   catch { $('#ho-link').select(); toast('Select the link above and copy it.'); }
@@ -1296,7 +1281,8 @@ function renderFamily(){
   $('#fam-av').src = `avatars/${S.avatar}.jpg`;
   $('#fam-title').textContent = t('title');
   $('#grown').dir = LANG().rtl ? 'rtl' : 'ltr';
-  $('#fam-eyebrow').textContent = `For ${S.name} and ${S.parent} · from ${S.doc}`;
+  $('#fam-eyebrow').textContent = `For ${S.name} and ${S.parent || 'family'} · from ${S.doc}`;
+  $('#fam-approve').textContent = S.approved ? 'Show the QR code again' : 'Approve and show QR code';
   $('#fam-badge').textContent = S.approved ? `✓ Approved by ${S.doc}` : 'Preview: not yet approved';
   $('#fam-badge').className = 'pill ' + (S.approved ? 'ok' : 'warn');
   $('#start-label').textContent = t('play');

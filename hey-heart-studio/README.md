@@ -9,56 +9,84 @@ speaks to the child, the summary speaks to the parent.
 Hey Body does not record, listen to or read the consult, and no AI chooses the scenes. It only
 adds the child's name, the doctor's name, the age version and the language.
 
-**Everything runs in the browser.** No patient data is stored or sent. The only things kept are
-saved recipes (see below), which hold no details about any child, and the clinician's name.
+**Everything runs in the browser.** No patient data is stored or sent. The only things kept, in
+the browser's `localStorage`, are the clinician's name (`heybody.clinician`), saved recipes
+(`heybody.recipes.v1`) and which recipe was used last (`heybody.lastRecipe`). None of them holds
+anything about a child.
 
 ## The flow
 
-**One screen, one tap.** For a family seen before with the standard recipe, the clinician
-types the child's first name, picks the age and taps **Approve and show QR code**. That tap is
-the sign-off: there is no separate build step, waiting screen or tick box.
+**Name, age, tap.** The first screen is one card. For a typical family the clinician types the
+child's first name, taps the age and taps **Approve**. That tap is the sign-off and shows the QR
+code straight away: there is no build step, waiting screen or tick box. The first time on a
+computer the clinician also types their own name once.
 
-1. **New video** (`#choose`; old `#consult` links open it):
-   - **What are you explaining?** Picking a recipe applies it at once: its topic, scenes and
-     questions. Approved recipes come first (the built-in one, then any saved). Topics that are
-     not approved yet are listed under "Coming soon", greyed, with their status.
-   - The sign-off details for the topic (version, approver, dates) sit under the picker.
-   - The child's first name, age and language, and the video buddy. The name and age start
-     empty for each new family (the demo opens with the "Mia" sample) and the approve button
-     says what is missing until both are filled in.
-   - A one-line total: "Mia's video · 13 scenes · about 2.6 min · with a parent summary". If the
-     scenes or questions differ from the recipe, it says "Scenes or questions changed for this
-     family".
-   - **Approve and show QR code**, then two optional links: **▶ Preview the video** and
-     **Edit the wording**.
-   - **Change scenes, questions and names** (folded away): the parent / carer's name
-     (optional; without it the page says "the family"), the clinician's name, the scene tick
-     boxes, the family questions, what the parent summary includes, and saving or deleting a
-     recipe.
-   - The clinician's name is shown at the top ("Clinician: Dr Sarah · change") and remembered on
-     this computer (`heybody.clinician` in `localStorage`). It is the only thing remembered apart
-     from saved recipes, and it is not patient data.
-2. **The hand-over**: a QR code for the parent to scan in the room, plus "Copy link" and "Open
-   on this device". **Done · next family** clears the child's name, age, parent, buddy, hand edits
-   and approval, puts the scenes and questions back to the recipe in use, and puts the cursor in
-   the name box. Nothing about the last family is kept. See "The family link" below.
-3. **Edit the wording** (`#review`, optional): the storyboard. The scene switches share one state
-   with the first screen. The clinician can switch scenes, edit the wording (an edited scene is
-   tagged "Edited · not the signed-off wording" and edits are counted in the audit line) and edit
-   the parent summary, then approve from there. Going back keeps hand edits. Changing the child's
-   or doctor's name, or the age, resets them (they carry the old name or age wording) and clears
-   approval.
-4. **Preview** (`#family` in the clinician's browser): the family page as the parent will see it,
-   with "← Back to new video" and an approve button. With the teach-back scene in, the page starts
-   with "Did Mia teach you?": the three things from the film as tick boxes for the parent. The
-   ticks stay in that page; nothing is sent anywhere.
-5. **Scene library** (`#library`): the approved / in-production topics, with their sign-off details.
+1. **New video** (`#choose`; old `#consult` links open it). The card opens **blank** for every
+   family, with the cursor in the name box:
+   - **Child's first name**, **Grown-up's name (optional)** (blank means the page says "the
+     family"), **Age** (one tap on 3 to 10; digits on the keyboard work too) and **Language**
+     (English, Mandarin, Arabic, Vietnamese; the translations are marked as drafts).
+   - **Try a sample child** (or the link `#choose:sample`) fills in the demo sample: Mia, age 5,
+     English, and "Dr Sarah" only if no clinician name is set yet. Sample values are marked
+     "Sample" on screen and are never stored. Typing a different name leaves the sample, and
+     clears the sample clinician name.
+   - **You're approving** (the read-back next to the approve button) says, in words, exactly what
+     the tap will send: "Mia's heart video · about 2½ min · plus a summary for the grown-ups",
+     the age version, the language and whether the voice is recorded or a computer voice, and
+     what differs from the recipe (for example "+ Keep playing", "1 line reworded by you"), or
+     "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
+     **Read the whole summary** (shows the summary exactly as the family will read it; for a
+     translation it shows the translated text, with a switch to the English source) and
+     **▶ Watch the video**.
+   - **Your name, as families will see it** appears only when no clinician name is set. It is
+     remembered on this computer (`heybody.clinician`) so it is asked for once. The approve
+     button says whose name goes on the page ("Approve as Dr Sarah"); **Not Dr Sarah?** under it
+     opens the name box on a shared computer, and **Forget my name on this computer** removes it.
+   - **Approve** (Enter on the button) stays greyed until the name, age and clinician name are in,
+     the topic is approved, at least one scene is chosen and "Get help if" is filled in. Tapping it
+     while greyed says what is missing and moves to it. Pressing Enter in a box moves to the next
+     missing thing; it never approves.
+   - **The sign-off pill** in the card's heading ("✓ Approved script v1.0 · sample sign-off")
+     opens the topic's sign-off details.
+   - **Change what's in the video** (folded away): optional scenes (core scenes are listed,
+     locked, in a closed "Always in the video" section), the questions answered for the
+     grown-ups, a link to the storyboard for changing a line or the summary, and saving or
+     deleting a recipe.
+2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
+   and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
+   camera here"), with a one-line recap of what was approved. The child can pick a different
+   video buddy there: it changes the buddy only, keeps the approval and redraws the code.
+   **No phone camera? Play it on this screen** opens the family page on this screen. Along the
+   bottom: **← Change something** (back to the card, with the details kept; approval is cleared
+   only if something is changed), **Copy link** (falls back to showing the link to copy by hand)
+   and **Done · next family**. Escape also goes back to the card, which then says "Mia's code has
+   been shown" with **Show it again** and **Done · next family**.
+3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
+   to English), buddy, hand edits and approval. The scenes and questions go back to the recipe in
+   use, and the cursor goes to the name box. For 15 seconds a message offers **Show Mia's code
+   again**, in case the parent hadn't scanned it; only the link itself is held in memory for those
+   15 seconds. **Start again** (the link next to the name) clears the card without showing a code.
+4. **Change the wording** (`#review`, optional, from "Change what's in the video"): the
+   storyboard. The clinician can switch optional scenes, edit a line (an edited scene is tagged
+   "Edited · not the signed-off wording") or the parent summary, change the language or buddy,
+   watch the video and approve from there. The age is shown, not changed, here (it is set on the
+   card). Any change is listed on the card's read-back before approving. Changing the child's or
+   doctor's name, or the age, resets hand edits (they carry the old name or age wording) and
+   clears approval.
+5. **Watch the video** (`#family` in the clinician's browser): the family page as the parent will
+   see it, with a bar on top to go back to the card or approve. With the teach-back scene in, the
+   page starts with "Did Mia teach you?": the three things from the film as tick boxes for the
+   parent. The ticks stay in that page; nothing is sent anywhere.
+6. **About the scenes** (`#library`): every topic, approved or on the way, with its sign-off
+   details.
 
-The approve button stays off, with the reason underneath, until there is a name and an age, the
-topic is approved, at least one scene is chosen and "Get help if" is filled in.
+Reloading the page, or coming back to it, starts blank (and says why): details about a child are
+never kept.
 
 The standard recipe gives the standard film: the original 12 scenes, in the same order and with
-the same recorded voices, plus the teach-back scene before goodnight (13 scenes).
+the same recorded voices, plus the teach-back scene before goodnight (13 scenes). The recorded
+voice is used for English, for unedited lines and for the names it was recorded with (Mia, Dr
+Sarah); anything else uses the computer voice, and the read-back says so.
 
 ## Rules that keep a mix safe
 
@@ -111,8 +139,10 @@ people who can see the artifact.
 
 ## Saved recipes
 
-"Save as a recipe" (under "Change scenes, questions and names") stores a name, the topic, the ticked scenes and the ticked questions, in
-`localStorage` (`heybody.recipes.v1`). It never stores anything about a child, and refuses a
+"Save as a recipe" (under "Change what's in the video") stores a name, the topic, the ticked
+scenes and the ticked questions, in `localStorage` (`heybody.recipes.v1`). Once a recipe is saved,
+the recipes appear as one-tap buttons at the top of the card, and the last one used is picked
+again next time (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
 recipe name containing the child's name. Saving under an existing name replaces that recipe; the
 built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
@@ -120,8 +150,9 @@ One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe g
 
 ## Sign-off details
 
-The approved topic shows a version, who approved it, when, and when it is due for review, on
-the first screen, on its library card and in the Review audit line. **The current values are samples**
+The approved topic shows a version, who approved it, when, and when it is due for review, behind
+the sign-off pill on the first screen, on its "About the scenes" card and in the storyboard's audit
+line. **The current values are samples**
 ("Sample reviewer", "Sample date") and are marked as such on screen. Replace them in `TOPICS`
 in `index.html` with the real ones. Topics not yet approved show "Draft · not yet approved ·
 review date set at approval".

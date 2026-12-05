@@ -220,22 +220,32 @@ soon as the name is in (the box is left), and again at approval, **Start again**
 when the page closes. Nothing needs deleting by hand, and Approve is never held up by it.
 
 - The child's box is a first name: all of it counts, and each word of it ("Kai Smith" catches
-  "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other). The
-  grown-up's box counts word by word ("Priya and Raj" catches "Priya play" and "Raj's pick";
-  "Mrs Patel" catches "Patel family"), leaving out roles, titles and joining words ("Mum", "Nan",
-  "carer", "Mrs", "and"). Single letters don't count on their own.
+  "Kai mix"; a child called Al, Nana or Bin, or "A-J", is protected like any other), except
+  joining words ("Mia and Leo" doesn't remove "Run and play"). The grown-up's box counts word by
+  word ("Priya and Raj" catches "Priya play" and "Raj's pick"; "Mrs Patel" catches "Patel
+  family"), leaving out roles, titles and joining words ("Mum", "Nan", "carer", "Mrs", "and").
+  A name particle (de, la, van, al, bin) counts only as the first word typed or as the only name
+  ("Al Smith", "Dr Van"); in "Maria de la Cruz" or "Mr Al Hassan" it is part of the surname, so
+  "Versión de base" stays. Single letters don't count on their own.
 - A word is matched whole: "Kai's mix" holds Kai and "Kaiser" doesn't. Any kind of apostrophe, or
-  none, accents, dots inside initials and hidden joining marks are ignored, so "D’Arcy", "D'Arcy"
-  and "DArcy" match, "Zoe’s mix" holds Zoë, "A.J. no fever" holds AJ, and a Persian name typed
-  with a joiner matches. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai
+  none, and accents are ignored, so "D’Arcy", "D'Arcy" and "DArcy" match and "Zoe’s mix" holds
+  Zoë. Dots between letters and hidden marks are read both ways, and either way counts: "A.J. no
+  fever" holds AJ and "Mia.short", "Mrs.Patel version" and "For J.Smith" hold Mia, Patel and
+  Smith; a Persian name typed with a joiner matches, and a zero-width space or soft hyphen
+  ("Mia" + hidden mark + "mix") ends a word. Names in scripts written without spaces (Chinese, Japanese, Korean, Thai
   and others) are found anywhere in the recipe name ("小明的版本" holds 小明), a name written
   straight into such text is found too ("Mia的视频" holds Mia), and in Arabic and Hebrew a short
   word joined to the front ("for", "and") is allowed.
 - Saving a recipe uses the same names, so "Priya play" can't be saved while the grown-up is
   "Priya and Raj".
-- When only a word of the grown-up's name matched (it may be an ordinary word: "Short version" for
-  a Mrs Short), the message says which word and offers **Keep it**, which puts the recipe back as
-  it was and leaves it for this family. Never for the child's name.
+- When one recipe was removed and only a word of the grown-up's name matched (it may be an
+  ordinary word: "Short version" for a Mrs Short), the message says which word and offers **Keep
+  it**, which puts that recipe back in its place on the shelf (ticked again if it was in use and
+  nothing else was chosen since) and leaves it while the grown-up's box stays as it is. It is
+  never offered when two or more recipes went, and never for the child's name: a kept recipe is
+  still removed if the child's name is or becomes one of its words, if the grown-up's box changes
+  (a new family is checked afresh), and after **Start again** or **Done**. Pressed after the names
+  changed, it says "Not kept". The "Kept …" message is taken off at approval too.
 - A message says so ("Removed the saved recipe “Kai heart mix”, because recipes never keep a
   family's name. The scenes on this card stay as they are."). The card keeps this family's ticks,
   shown as changes from the standard recipe, and the hand-over says "standard recipe · changed for
@@ -245,7 +255,9 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   **Done**.
 - The tiles are redrawn only once the tap in progress has landed, even a slow press, so the age
   row doesn't move under the finger; if the card moved, a second tap in the same spot straight
-  away counts as part of a double tap. Keyboard focus stays where it was. Tapping the standard tile
+  away counts as part of a double tap. A message's own button (**Keep it**, "Show … code again")
+  goes when tapped, so a double tap on it is one tap too, and doesn't reach the age or language
+  buttons underneath. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
   counts), and a word of the clinician's own name (a "Dr Lee standard" recipe stays when a child

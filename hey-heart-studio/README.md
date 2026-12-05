@@ -228,11 +228,12 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   - joining words ("and", "the", "for", "of", "with"): "Mia and Leo" doesn't remove "Run and
     play", and "the Patel family" counts only Patel. "Or" counts unless it is between two words
     ("Or Cohen", "Or and Noa"; not "Mum or Dad").
-  - a particle before the surname it belongs to: in "Maria do Carmo", "Mrs de la Cruz" or "Mr Al
-    Hassan", Carmo, Cruz and Hassan count, so "What to do" and "Versión de base" stay. As the first
-    or last word it counts ("Al Smith", "Thanh Le").
+  - a particle straight before the surname it belongs to (only spaces or hyphens between): in
+    "Maria do Carmo", "Mrs de la Cruz" or "Mr Al-Hassan", Carmo, Cruz and Hassan count, so "What to
+    do" and "Versión de base" stay. As the first or last word, or before "and", "&", a comma or a
+    bracket, it counts ("Al Smith", "Thanh Le", "Anita Das and Raj", "Mrs Le & Mr Tran").
   - Ma, Pa, Nan, Nana and Mam as roles ("Nan & Grandad", "Sarah (Nan)", "Her Nan", "Priya's ma").
-    After a title or a name with a space they are a surname ("Mrs Ma", "Lily Ma").
+    After a title or a name with a space they are a surname ("Mrs Ma", "Mrs. Ma", "Lily J. Ma").
 
   A Chinese or Korean full name written together also gives its given name ("王小明" catches
   "小明的视频"), unless that is a role ("王妈妈" doesn't make 妈妈 a name). Single letters don't
@@ -276,10 +277,12 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   buttons underneath. Keyboard focus stays where it was. Tapping the standard tile
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
-  counts), and the clinician's own name where it is written as their name: the whole name, or a
-  title and a word of it ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set" all stay). The
-  same word written any other way still counts: when Dr Patel sees the Patels, "For the Patels"
-  is removed, and when Dr Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.
+  counts), and the clinician's own name where it is written as their name: their own title (or
+  Dr or Prof if their box has none) followed by words of their name, or their whole name of two
+  words or more ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set", "Dr Wei Lee standard",
+  "Wei Lee short" all stay). The same word written any other way still counts: when Dr Patel sees
+  the Patels, "For the Patels" and "Mrs Patel version" are removed, and when Dr Sarah Jones sees a
+  Sarah, "Sarah's mix" is. A family's own page never touches recipes.
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.

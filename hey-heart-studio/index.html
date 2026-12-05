@@ -1565,11 +1565,16 @@ const PARTICLE = /^(de|da|do|dos|das|di|du|del|la|le|el|al|van|von|der|den|ter|t
 const nameWords = (n, roles) => {
   const ws = splitWords(n), out = [];
   const real = x => !JOINING.test(x.w) && !/^or$/i.test(x.w) && !PARTICLE.test(x.w) && !(roles && (roles.test(x.w) || PRONOUN.test(x.w)));
+  // a particle belongs to the surname straight after it (through more particles, with only spaces or hyphens between): "de la Cruz", "Al-Hassan";
+  // not to a name after "and", "&", a comma or a bracket ("Anita Das and Raj" keeps Das)
+  const ownSurname = i => { for (let j = i + 1; j < ws.length; j++) { if (!/^[\s-]+$/.test(ws[j].sep) || JOINING.test(ws[j].w)) return false; if (real(ws[j])) return true; if (!PARTICLE.test(ws[j].w)) return false; } return false; };
+  // Ma or Nan straight after a title or a name, with only a space between (a title's full stop and middle initials allowed: "Mrs. Ma", "Lily J. Ma")
+  const spaced = sep => /^\.?\s+$/.test(sep.replace(/(^|\s)\p{L}\.?(?=\s)/gu, ' '));
   ws.forEach((x, i) => {
     const w = x.w, b = ws[i - 1];
     if (JOINING.test(w) || (/^or$/i.test(w) && i > 0 && i < ws.length - 1) || (roles && PRONOUN.test(w))) return;      // ("Her Nan", "their grandad")
-    if (PARTICLE.test(w) && i > 0 && ws.slice(i + 1).some(real)) return;
-    if (roles && roles.test(w) && !(ROLENAME.test(w) && b && /^ +$/.test(x.sep) && (TITLE.test(b.w) || (b.r === b.w && real(b) && !PRONOUN.test(b.w))))) return;
+    if (PARTICLE.test(w) && i > 0 && ownSurname(i)) return;
+    if (roles && roles.test(w) && !(ROLENAME.test(w) && b && spaced(x.sep) && (TITLE.test(b.w) || (b.r === b.w && real(b) && !PRONOUN.test(b.w))))) return;
     out.push(w);
     const g = [...w].slice(-2).join(''); if (/^[\p{sc=Han}\p{sc=Hangul}]{3,4}$/u.test(w) && !CJKROLE.test(g)) out.push(g);
   });
@@ -1579,12 +1584,17 @@ const childWords = n => n ? [...new Set([n, ...nameWords(n)])] : [];
 const parentWords = n => [...new Set(nameWords(n, NOTNAME))];
 // this family's names, as above (not the demo's sample child; a grown-up typed alongside still counts)
 const familyWords = () => ({c: S.sample ? [] : childWords(kid()), p: parentWords(S.parent)});
-// a recipe's name as the checks read it: the clinician's own name written in it ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set") is
-// left out, so it doesn't count as a family's name; the same word written any other way ("For the Patels" when the clinician is Dr Patel) does
+// a recipe's name as the checks read it: the clinician's own name written in it ("Dr Lee standard", "Dr Patel – short", "Dr Evans's set",
+// "Dr Wei Lee standard") is left out, so it doesn't count as a family's name. That is the clinician's own title (Dr, Prof, or whatever their box
+// says) followed by words of their name, or their whole name of two words or more. The same word written any other way still counts: "For the
+// Patels" or "Mrs Patel version" when the clinician is Dr Patel
 const recipeText = t => {
-  const d = (S.doc || '').trim(); if (!d) return t;
-  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), titled = splitName(d).filter(w => !TITLE.test(w)).map(w => `(?:mr|mrs|ms|miss|mx|dr|prof|sir)\\.?\\s+${esc(w)}`);
-  return [esc(d).replace(/\s+/g, '\\s+'), ...titled].reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]s|s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
+  const ws = splitWords(S.doc || ''); if (!ws.length) return t;
+  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), names = ws.filter(x => !TITLE.test(x.w)).map(x => esc(x.w)); if (!names.length) return t;
+  const titles = [...new Set(ws.filter(x => TITLE.test(x.w)).map(x => x.w.toLowerCase()))], any = `(?:${names.join('|')})`;
+  const pats = [`(?:${(titles.length ? titles : ['dr', 'prof']).join('|')})\\.?\\s+${any}(?:[\\s-]+${any})*`];
+  if (names.length > 1) pats.push(names.join('[\\s-]+'));
+  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]s|s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
 };
 const holdsChild = (c, name) => { const t = recipeText(name); return c.some(w => nameIn(w, t)); };
 const parentWordIn = (p, name) => { const t = recipeText(name); return p.find(w => nameIn(w, t, true)); };

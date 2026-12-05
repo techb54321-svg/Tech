@@ -278,13 +278,14 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
   straight from the name box uses the standard recipe, as it looked.
 - Not removed: the demo's sample child Mia (a grown-up's name typed during the demo still
   counts), and the clinician's own name where it is written as their name: their box as typed,
-  of two words or more (a title's full stop optional: "Dr A Patel standard", "Dr. Wei J. Lee
-  standard", "Dra. García – corta"), the same without its title ("Wei Lee short"), or their own
-  title (Dr or Prof if the box has none) and one word of their name ("Dr Patel – short", "Dr
-  Evans's set", "Dr da Silva – short"). Anything after that still counts: for Dr Sarah Jones, "Dr
-  Jones - Sarah's mix" holds a child called Sarah. The same word written any other way counts too:
-  when Dr Patel sees the Patels, "For the Patels" and "Mrs Patel version" are removed, and when Dr
-  Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.
+  of two words or more (a full stop after a word optional: "Dr A Patel standard", "Dr. Wei J. Lee
+  standard", "Dra. García – corta", "Dr.Lee short"), the same without its title ("Wei Lee
+  short"), or their own title (Dr or Prof if the box has none) and one word of their name,
+  hyphenated or after a particle ("Dr Patel – short", "Dr Das – short", "Dr Jean-Paul set", "Dr da
+  Silva – short", "Dr Evans's set", "Dr Patels set"). Anything after that still counts: for Dr
+  Sarah Jones, "Dr Jones - Sarah's mix" holds a child called Sarah. The same word written any other
+  way counts too: when Dr Patel sees the Patels, "For the Patels" and "Mrs Patel version" are
+  removed, and when Dr Sarah Jones sees a Sarah, "Sarah's mix" is. A family's own page never touches recipes.
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.

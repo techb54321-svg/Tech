@@ -1585,21 +1585,25 @@ const parentWords = n => [...new Set(nameWords(n, NOTNAME))];
 // this family's names, as above (not the demo's sample child; a grown-up typed alongside still counts)
 const familyWords = () => ({c: S.sample ? [] : childWords(kid()), p: parentWords(S.parent)});
 // a recipe's name as the checks read it: the clinician's own name written in it is left out, so it doesn't count as a family's name. That is
-// their box as typed, of two words or more ("Dr A Patel standard", "Dr. Wei J. Lee standard", "Dra. García – corta"; a title's full stop is
-// optional), the same without its title ("Wei Lee short"), or their own title (Dr or Prof if the box has none) and one word of their name
-// ("Dr Patel – short", "Dr Evans's set", "Dr da Silva – short"). Anything after that still counts: "Dr Jones - Sarah's mix" holds Sarah, and
-// "For the Patels" or "Mrs Patel version" hold Patel when the clinician is Dr Patel
+// their box as typed, of two words or more ("Dr A Patel standard", "Dr. Wei J. Lee standard", "Dra. García – corta", "Dr.Lee short"; a full
+// stop after a word is optional), the same without its title ("Wei Lee short"), or their own title (Dr or Prof if the box has none) and one word
+// of their name, hyphenated or after a particle ("Dr Patel – short", "Dr Das – short", "Dr Jean-Paul set", "Dr da Silva – short", "Dr Evans's
+// set", "Dr Patels set"). Anything after that still counts: "Dr Jones - Sarah's mix" holds Sarah, and "For the Patels" or "Mrs Patel version"
+// hold Patel when the clinician is Dr Patel
+const CLINTITLE = /^(dra|drª|dott|dottssa|doc|pr)$/i;
 const recipeText = t => {
-  const d = (S.doc || '').trim(); if (!d) return t;
-  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), tok = y => esc(y.replace(/\.$/, '')) + '\\.?';
-  const toks = d.split(/\s+/), rest = toks.filter(y => !TITLE.test(y.replace(/\.$/, ''))), ws = splitWords(d);
-  const titles = [...new Set(ws.filter(x => TITLE.test(x.w)).map(x => x.w.toLowerCase()))];
-  const parts = ws.filter(x => PARTICLE.test(x.w)).map(x => esc(x.w)), names = ws.filter(x => !TITLE.test(x.w) && !PARTICLE.test(x.w)).map(x => esc(x.w));
+  const d = (S.doc || '').trim().replace(/\.(?=\p{L})/gu, '. '); if (!d) return t;      // "Dr.Lee" reads as "Dr. Lee"
+  const esc = y => y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), bare = y => y.replace(/\.$/, ''), SEP = '(?:\\.\\s*|\\.?\\s+)';
+  const uniq = a => [...new Map(a.map(y => [y.toLowerCase(), y])).values()];      // (each word once: repeated words would make the pattern slow)
+  const toks = d.split(/\s+/), title = (y, i) => TITLE.test(bare(y)) || CLINTITLE.test(bare(y)) || (i === 0 && toks.length > 1 && /\.$/.test(y));
+  const rest = toks.filter((y, i) => !title(y, i)).map(bare), titles = uniq(toks.filter(title).map(y => bare(y).toLowerCase()));
+  const whole = rest.map(y => y.replace(/[^\p{L}\p{M}'‘’ʼ-]/gu, '').replace(/^-+|-+$/g, '')).filter(hasLetter);
+  const words = uniq([...whole, ...whole.flatMap(y => y.split('-'))].filter(hasLetter)).sort((x, y) => y.length - x.length), parts = words.filter(y => PARTICLE.test(y));
   const pats = [];
-  if (toks.length > 1) pats.push(toks.map(tok).join('\\s+'));
-  if (rest.length > 1 && rest.length < toks.length) pats.push(rest.map(tok).join('\\s+'));
-  if (names.length) pats.push(`(?:${(titles.length ? titles : ['dr', 'prof']).join('|')})\\.?\\s+${parts.length ? `(?:(?:${parts.join('|')})[\\s-]+)*` : ''}(?:${names.join('|')})`);
-  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
+  if (toks.length > 1) pats.push(toks.map(y => esc(bare(y))).join(SEP));
+  if (rest.length > 1 && rest.length < toks.length) pats.push(rest.map(esc).join(SEP));
+  if (words.length) pats.push(`(?:${(titles.length ? titles : ['dr', 'prof']).map(esc).join('|')})${SEP}${parts.length ? `(?:(?:${parts.map(esc).join('|')})[\\s-]+)*` : ''}(?:${words.map(esc).join('|')})`);
+  return pats.reduce((u, p) => u.replace(new RegExp(`(^|[^\\p{L}])${p}(?:['‘’ʼ]?s)?(?=$|[^\\p{L}])`, 'giu'), '$1 '), t);
 };
 const holdsChild = (c, name) => { const t = recipeText(name); return c.some(w => nameIn(w, t)); };
 const parentWordIn = (p, name) => { const t = recipeText(name); return p.find(w => nameIn(w, t, true)); };

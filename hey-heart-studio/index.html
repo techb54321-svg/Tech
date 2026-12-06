@@ -275,6 +275,54 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
   .chip{height:40px;min-width:40px;padding:0 10px}
   .go-long{display:none}
 }
+/* QR cards: one printed card for every family with this topic; the family adds the child's name and age on their own phone */
+.qc{position:fixed;inset:0;z-index:50;background:var(--ho-bg);overflow-y:auto;overscroll-behavior:contain}
+.qc-in{max-width:1000px;margin:0 auto;padding:22px 20px 32px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+.qc h2{font-size:clamp(24px,3.2vw,34px);color:var(--red);margin:4px 0 10px;outline:none}
+.qc-text p{margin:0 0 10px}
+.qc-what{margin:0 0 14px;padding-inline-start:20px;display:grid;gap:4px}
+.qc-text label.f{max-width:360px;margin-top:4px}
+.qc-err{margin:6px 0 0;color:var(--danger);font-weight:700}
+.qc-err:empty,.qc-done:empty{display:none}
+.qc-done{margin:12px 0 0;font-weight:700;color:var(--ok)}
+.qc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.qc-prev{display:grid;justify-items:center;gap:8px;position:sticky;top:16px}
+.qc-prev .notice{margin:0;text-align:center;max-width:40ch}
+#qc-card{width:100%;display:grid;justify-items:center}
+.qc .ho-linkwrap{margin-top:10px}
+@media (max-width:760px){.qc-in{grid-template-columns:minmax(0,1fr);padding-inline:16px}.qc-prev{position:static}}
+/* the card itself, on screen and on paper: 85 × 55 mm, a little larger than a bank card */
+.pc{container-type:inline-size;width:min(100%,380px);aspect-ratio:85/55;background:#fff;color:#14232B;border-radius:10px;box-shadow:var(--shadow);display:grid;grid-template-columns:37% minmax(0,1fr);gap:4%;padding:4.5%;font-family:var(--body);font-weight:600;line-height:1.28;overflow:hidden;align-items:center}
+.pc-qr svg{width:100%;height:auto;display:block}
+.pc-ph{aspect-ratio:1;border:2px dashed #9AA8AE;border-radius:6px;display:grid;place-items:center;text-align:center;padding:8%;font-size:2.8cqw;color:#5A6B72}
+.pc-t{display:grid;gap:1.3cqw;min-width:0;font-size:3.6cqw}      /* (cqw sizes the card's own text; the card itself is the container) */
+.pc-brand{font-family:var(--display);color:#B3163A;font-size:3.8cqw;letter-spacing:.02em}
+.pc-h{font-family:var(--display);font-size:5.9cqw;line-height:1.08}
+.pc-topic{color:#1C6E74;font-weight:800}
+.pc ol{margin:0;padding-inline-start:4.6cqw;display:grid;gap:.4cqw}
+.pc-by{font-size:3.1cqw;color:#33444C}
+.pc-langs{font-size:2.9cqw;color:#5A6B72}
+/* the family's side: a card asks for the child's first name and age before the video */
+#card-ask{display:none;max-width:560px;margin:4px auto 0}
+body.card-ask:not(.fam-broken) #card-ask{display:block}
+body.card-ask .fam-head,body.card-ask .family-grid{display:none}
+body.fam-wait #card-ask{visibility:hidden}
+#card-ask .panel-b{display:grid;gap:12px}
+.ca-art{aspect-ratio:16/9;position:relative;overflow:hidden;contain:paint;background:var(--sunk);border-radius:12px}
+.ca-art img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+#ca-title{font-size:clamp(26px,6vw,36px);color:var(--red);outline:none}
+#card-ask p{margin:0}
+#ca-form{display:grid;gap:14px}
+#ca-form label.f input{font-size:18px;padding:10px 12px}
+.ca-grp{display:grid;gap:6px}
+.ca-grp>span{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+.ca-avs{display:flex;flex-wrap:wrap;gap:6px 14px}
+.ca-avs .hoav[aria-checked="true"] .face{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
+.ca-avs .hoav .face{width:54px;height:54px}
+#ca-err{color:var(--danger);font-weight:800}
+#ca-err:empty{display:none}
+#ca-by{font-size:13px;font-weight:700;white-space:normal;border-radius:12px;justify-self:start;padding:4px 10px}
+#fam-rename[hidden]{display:none}
 /* hand-over: the screen turns to the family */
 .ho{position:fixed;inset:0;z-index:50;background:var(--ho-bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 .ho-top{margin:0;padding:10px 18px;font-size:13px;font-weight:700;color:var(--muted)}
@@ -376,8 +424,7 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
 .scene-b{min-width:0;display:grid;gap:6px}
 .scene-b .tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .scene-b .why{font-size:12.5px;color:var(--muted)}
-.scene-b textarea{width:100%;border:1px solid transparent;background:var(--bg);border-radius:8px;padding:7px 9px;resize:vertical;min-height:58px;font-size:14px;line-height:1.45}
-.scene-b textarea:hover,.scene-b textarea:focus{border-color:var(--line)}
+.scene-b .line{margin:0;background:var(--bg);border-radius:8px;padding:7px 9px;font-size:14px;line-height:1.45}
 .switch{position:relative;width:42px;height:24px;flex:none}
 .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
 .switch span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.15s}
@@ -389,8 +436,8 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
 .side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);display:grid;gap:14px}
 .sum-field{display:grid;gap:4px;margin-bottom:12px}
 .sum-field b{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.sum-field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 9px;resize:vertical;font-size:14px;min-height:64px}
-.sum-field.seek textarea{border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.sum-field p{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;line-height:1.45}
+.sum-field.seek p{border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
 .audit{font-size:12.5px;color:var(--muted);display:grid;gap:3px;margin-top:12px}
 
 /* player */
@@ -514,6 +561,34 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
 .grown .panel-b h3{font-size:17px;margin-bottom:6px}
 .grown p{margin:0;font-size:14.5px}
 .seek-card{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 30%,transparent)}
+.grown-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+body.fam-broken .grown-top{display:none}
+#printsheet{display:none}
+@media print{      /* the take-home sheet: one clean page, nothing else from the screen */
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff !important}
+  body>*:not(#printsheet){display:none !important}
+  #printsheet{display:block !important;color:#111;font:11pt/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+  #printsheet .ps-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #1C6E74;padding-bottom:10px;margin-bottom:12px}
+  #printsheet .ps-head img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+  #printsheet h1{font-size:20pt;margin:0;line-height:1.15}
+  #printsheet .ps-by{margin:3px 0 0;font-size:10pt;color:#333}
+  #printsheet .ps-qr{margin:0 0 0 auto;text-align:center;width:31mm;flex:none}
+  #printsheet .ps-qr svg{width:31mm;height:31mm;display:block}
+  #printsheet .ps-qr figcaption{font-size:8pt;color:#333;margin-top:2px}
+  #printsheet h2{font-size:12.5pt;margin:0 0 3px;color:#1C6E74}
+  #printsheet section{margin:0 0 10px;break-inside:avoid}
+  #printsheet p{margin:0}
+  #printsheet .ps-facts ul{margin:4px 0 0;padding-inline-start:20px}
+  #printsheet .ps-seek{border:2px solid #B3261E;border-radius:8px;padding:8px 10px}
+  #printsheet .ps-seek h2{color:#B3261E}
+  #printsheet .ps-qa div{margin-bottom:5px}
+  #printsheet .ps-qa b{display:block}
+  #printsheet .ps-foot{margin-top:12px;border-top:1px solid #999;padding-top:6px;font-size:8.5pt;color:#444}
+  #printsheet.cards{display:grid !important;grid-template-columns:repeat(2,85mm);grid-template-rows:repeat(4,55mm) auto;justify-content:center;align-content:start}
+  #printsheet.cards .pc{width:85mm;height:55mm;aspect-ratio:auto;border-radius:0;box-shadow:none;outline:.25mm dashed #8A979C;outline-offset:-.12mm;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printsheet.cards .ps-cardfoot{grid-column:1/-1;align-self:start;margin-top:5mm;font-size:8pt;color:#444}
+}
 .seek-card h3{color:var(--danger)}
 .qa{display:grid;gap:10px}
 .qa div{font-size:14.5px}
@@ -570,7 +645,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* studio boxes are 16px on touch-size screens, so phones don't zoom in when one is tapped */
-@media (max-width:899px){.save-row input,.scene-b textarea,.sum-field textarea,.pers select{font-size:16px}}
+@media (max-width:899px){.save-row input,.pers select{font-size:16px}}
 </style>
 
 <header class="top">
@@ -667,8 +742,8 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
     <div>
       <a href="#choose" class="backlink clin-only" data-back>← Back to new video</a>
       <div class="eyebrow" style="margin-top:10px">Optional · Storyboard</div>
-      <h1 id="rv-title">Change the wording for the video</h1>
-      <p class="lede">Change a scene or a line only if you need to. Anything you change is listed above the approve button before you approve.</p>
+      <h1 id="rv-title">Every line in the video</h1>
+      <p class="lede">Read every line before you approve, and tick the optional scenes that fit this child. The wording is the signed-off wording, so it can't be changed here.</p>
     </div>
     <button class="btn btn-ghost" id="preview">▶ Watch the video</button>
   </div>
@@ -712,9 +787,26 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
     <div class="fam-tools">
       <label class="f" id="fam-lang-wrap" style="flex-direction:row;align-items:center;gap:8px">Language <select class="lang-sel" id="fam-lang" data-lang aria-label="Language"></select></label>
       <span class="pill ok" id="fam-badge">✓ Approved by Dr Sarah</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="fam-rename" hidden>Change name or age</button>
     </div>
   </div>
   <div class="panel" id="fam-broken" role="alert"><div class="panel-b"><h3>This link didn't open fully</h3><p>Part of the link may be missing, or this phone couldn't read it. Please scan the code again, or ask the clinic for a new one.</p></div></div>
+  <div class="panel" id="card-ask">
+    <div class="panel-b">
+      <div class="ca-art" id="ca-art"></div>
+      <div><div class="eyebrow" id="ca-from"></div><h1 id="ca-title" tabindex="-1">A video for your child</h1><p class="notice" id="ca-topic" lang="en" dir="ltr"></p></div>
+      <form id="ca-form" novalidate>
+        <label class="f"><span id="ca-lang-l">Language</span><select id="ca-lang"></select></label>
+        <p id="ca-lede"></p>
+        <label class="f"><span id="ca-name-l">Child's first name</span><input id="ca-name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="20" enterkeyhint="done"></label>
+        <div class="ca-grp"><span id="ca-age-l">Age</span><div class="chips" id="ca-ages" role="radiogroup" aria-labelledby="ca-age-l"></div></div>
+        <div class="ca-grp"><span id="ca-buddy-l">Pick a buddy</span><div class="ca-avs" id="ca-avs" role="radiogroup" aria-labelledby="ca-buddy-l"></div></div>
+        <p id="ca-err" role="alert"></p>
+        <button class="btn btn-primary btn-lg" id="ca-go" type="submit">Make the video</button>
+      </form>
+      <p id="ca-by" lang="en" dir="ltr"></p>
+    </div>
+  </div>
   <div class="family-grid">
     <div class="player" id="player">
       <div class="stage" id="stage">
@@ -736,7 +828,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
     </div>
 
     <div>
-      <div class="eyebrow" style="margin-bottom:10px">For grown-ups</div>
+      <div class="grown-top"><div class="eyebrow">For grown-ups</div><button type="button" class="btn btn-ghost btn-sm" id="fam-print"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span id="fam-print-l">Print a take-home sheet</span></button></div>
       <div class="grown" id="grown"></div>
     </div>
   </div>
@@ -760,6 +852,31 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
   <div class="lib-grid" id="lib"></div>
 </section>
 </main>
+
+<div class="qc" id="qrcards" role="dialog" aria-modal="true" aria-labelledby="qc-title" hidden>
+  <div class="qc-in">
+    <div class="qc-text">
+      <div class="eyebrow">QR cards · print once, hand one to each family</div>
+      <h2 id="qc-title" tabindex="-1">QR cards</h2>
+      <p>Hand a card over like a leaflet. The family scans it on their own phone and types their child's first name and age there, so nothing about a child is typed on this computer or printed on the card.</p>
+      <ul class="qc-what" id="qc-what"></ul>
+      <label class="f">Your name, as the doctor who approves the video<input id="qc-doc" autocomplete="off" maxlength="24"></label>
+      <p class="qc-err" id="qc-err" role="alert"></p>
+      <p class="warn-note" id="qc-sample" hidden>This video's sign-off uses sample names and dates. Real sign-off details are needed before real use.</p>
+      <div class="qc-btns">
+        <button class="btn btn-primary" id="qc-print" type="button">Approve and print 8 cards</button>
+        <button class="btn btn-ghost" id="qc-copy" type="button">Approve and copy the link</button>
+        <button class="btn btn-ghost" id="qc-close" type="button">Close</button>
+      </div>
+      <p class="qc-done" id="qc-done" role="status"></p>
+      <label class="ho-linkwrap" id="qc-linkwrap" hidden>Couldn't copy automatically. Select the link and copy it:<input class="ho-link" id="qc-link" readonly></label>
+    </div>
+    <div class="qc-prev">
+      <div id="qc-card"></div>
+      <p class="notice">A4 sheet of 8 cards, 85 × 55 mm, with cut lines. Also fits on a clinic letter, a discharge pack or the waiting-room wall.</p>
+    </div>
+  </div>
+</div>
 
 <div class="ho" id="handover" role="dialog" aria-modal="true" aria-labelledby="ho-title" hidden>
   <p class="ho-top">↻ Turn the screen to the family</p>
@@ -790,6 +907,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div id="printsheet" aria-hidden="true"></div>
 
 <script src="vendor/qrcode.min.js"></script>
 <script src="vendor/tiny-inflate.js"></script>
@@ -1220,9 +1338,10 @@ const unb64u = str => { const t = str.replace(/-/g, '+').replace(/_/g, '/'); con
 const through = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
 async function packFamily(){
   const o = {v:1, n:S.name, d:S.doc, p:S.parent, a:S.age, l:S.lang, b:S.avatar, t:S.topic, s:[...S.picked], q:[...S.questions], ok:S.approved ? 1 : 0};
-  if (Object.keys(S.edits).length) o.e = S.edits;
-  if (S.summary && S.sumEdited.size) o.m = Object.fromEntries([...S.sumEdited].map(k => [k, S.summary[k]]));
   if (S.approved) { o.w = S.when || todayNum(); o.f = printOf(o); }      // the day, and a fingerprint of the exact words approved
+  return packObj(o);
+}
+async function packObj(o){
   const raw = new TextEncoder().encode(JSON.stringify(o));
   if ('CompressionStream' in window) { try { return 'z' + b64u(await through(raw, new CompressionStream('deflate-raw'))); } catch {} }
   return 'j' + b64u(raw);
@@ -1248,9 +1367,9 @@ const famPrint = () => {
   const sm = {...(S.summary || defaultSummary())}; sm.seek = (sm.seek || '').trim() || defaultSummary().seek;
   const txt = JSON.stringify([topic().id, topic().version, S.lang, activeScenes().map(s => [s.id, sceneText(s)]),
     isOn(sceneById('quiz')) ? qz() : 0, isOn(sceneById('teach')) ? bullets() : 0, [sm.found, sm.means, sm.todo, sm.seek], chosenQA()]);
-  let h = 0x811c9dc5; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0).toString(36);
+  return fnv(txt);
 };
+const fnv = txt => { let h = 0x811c9dc5; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
 const str = (x, max, dflt) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : dflt;
 // what a link means, exactly as the family's phone reads it (the studio uses the same, so the fingerprint matches)
 const FAMKEYS = ['name', 'doc', 'parent', 'age', 'lang', 'avatar', 'topic', 'picked', 'questions', 'edits', 'summary', 'sumEdited', 'approved'];
@@ -1263,17 +1382,24 @@ function familyState(o){
   S.topic = hasContent(o.t) ? o.t : 'heart-murmur';
   S.picked = new Set((Array.isArray(o.s) ? o.s : []).filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
   S.questions = new Set((Array.isArray(o.q) ? o.q : []).filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
-  S.edits = {}; if (o.e && typeof o.e === 'object') Object.entries(o.e).forEach(([k, v]) => { if (sceneById(k) && typeof v === 'string') S.edits[k] = v.slice(0, 600); });
-  S.summary = defaultSummary(); S.sumEdited = new Set();
-  if (o.m && typeof o.m === 'object') Object.entries(o.m).forEach(([k, v]) => { if (k in S.summary && typeof v === 'string' && (k !== 'seek' || v.trim())) { S.summary[k] = v.slice(0, 1200); S.sumEdited.add(k); } });
+  S.edits = {}; S.summary = defaultSummary(); S.sumEdited = new Set();      // the wording can't be changed by hand, so a link's own wording (older links) is never shown
   S.approved = o.ok === 1;
 }
 const printOf = o => { const keep = Object.fromEntries(FAMKEYS.map(k => [k, S[k]])); try { familyState(o); return famPrint(); } finally { Object.assign(S, keep); } };
+// a card's fingerprint: every word of the topic's standard video, in each age version and language, with a stand-in name.
+// The clinician's computer and the family's phone work it out the same way, so a card printed before the wording changed opens as "not yet approved".
+const CARD_VARIANTS = [[4, 'en'], [6, 'en'], [9, 'en'], [6, 'zh'], [6, 'ar'], [6, 'vi']];
+function cardPrint(t, d){
+  const r = BUILTIN.find(x => x.topic === t); if (!r || !hasContent(t)) return '';
+  return fnv(CARD_VARIANTS.map(([a, l]) => printOf({n: 'Name', d, a, l, t, s: r.scenes, q: r.questions, ok: 1})).join('.'));
+}
 function applyFamily(o){
   familyState(o);
   S.when = Number.isInteger(o.w) && o.w > 20200000 && o.w < 21000000 ? o.w : 0;
   // approved words only: a link made before the wording changed opens as "not yet approved" (links from before fingerprints open as they always did)
-  S.stale = S.approved && typeof o.f === 'string' && o.f !== famPrint(); if (S.stale) S.approved = false;
+  // an older link with hand-changed wording opens with the signed-off wording, marked "not yet approved"
+  const hadEdits = [o.e, o.m].some(x => x && typeof x === 'object' && Object.keys(x).length);
+  S.stale = S.approved && (hadEdits || (typeof o.f === 'string' && o.f !== famPrint())); if (S.stale) S.approved = false;
   $('#f-name').value = S.name; $('#f-doc').value = S.doc; $('#f-parent').value = S.parent; $('#f-age').value = String(S.age);
   renderPickers();
 }
@@ -1285,7 +1411,7 @@ function openFamilyLink(code){
   if ($('#toast').textContent) { clearTimeout(toast.h); $('#toast').hidden = true; $('#toast').textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }      // the last link's message isn't this one's
   return unpackFamily(code).then(o => {
     if (my !== familySeq) return;
-    document.body.classList.remove('fam-broken');
+    document.body.classList.remove('fam-broken', 'card-ask'); cardO = null; caKid = null;
     applyFamily(o); familyCode = code;
     famLink = {o, lang: S.lang, edited: activeScenes().some(x => x.id in S.edits) || S.sumEdited.size > 0};      // an edit to a scene not in the video doesn't count
     renderPickers();
@@ -1295,6 +1421,7 @@ function openFamilyLink(code){
 // the family changes language: their own language is put back exactly as approved; when the doctor changed any wording,
 // other languages aren't offered (they would show the standard wording, which may say something different)
 function famLang(l){
+  if (cardO && caKid) { famLink.o = {...famLink.o, l}; famLink.lang = l; applyFamily(famLink.o); renderFamily(); return; }      // a card's approval covers every language
   if (l === famLink.lang) { applyFamily(famLink.o); renderFamily(); return; }
   if (famLink.edited) { renderPickers(); return; }
   setLang(l);
@@ -1302,7 +1429,7 @@ function famLang(l){
 
 /* ---------- routing ---------- */
 const VIEWS = ['choose','review','family','library'];
-const curView = () => { const v = location.hash.slice(1).split(':')[0]; return VIEWS.includes(v) ? v : 'choose'; };
+const curView = () => { const v = location.hash.slice(1).split(':')[0]; return v === 'card' ? 'family' : VIEWS.includes(v) ? v : 'choose'; };      // a QR card opens on the family's page
 let navAt = -1e9, booting = true, focusNext = false;      // focusNext: "Use this video" asks the card to move on to what's missing once it shows
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (a && a.hash !== location.hash) navAt = performance.now(); }, true);      // a link to the page already showing goes nowhere
 // a tap that changes what is under the finger (the hand-over opening or closing, the card clearing): a second tap in the same spot
@@ -1321,7 +1448,14 @@ const setRestore = m => { try { if (history.scrollRestoration !== m) history.scr
 function route(){
   const h = location.hash.slice(1), [hv, code] = h.split(':');
   const asked = performance.now() - navAt < 1000, boot = booting, moveOn = focusNext; navAt = -1e9; booting = false; focusNext = false;
-  if (h && !VIEWS.includes(hv)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
+  if (h && !VIEWS.includes(hv) && hv !== 'card') { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
+  if (hv === 'card' && code !== undefined) {      // a QR card: the family types the name and age on this phone
+    $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
+    player.stop();
+    const my = ++famWait; document.body.classList.add('fam-wait');
+    openCardLink(code).finally(() => { if (my === famWait) document.body.classList.remove('fam-wait'); });
+    return;
+  }
   if (hv === 'family' && code !== undefined) {      // (a family's own page keeps its place on reload, as it always has: set at start-up)
     $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
     player.stop();
@@ -1825,7 +1959,7 @@ function renderReadback(){
     <div class="rb-chg">${changePills()}</div>
     ${quizGap() ? '<div class="rb-gap">The quiz asks "Can you still run and play?" but no chosen scene says so. Add one under "Change scenes or questions" in step 1.</div>' : ''}
     <div class="rb-todo"${peekOpen ? ' hidden' : ''}><b>What to do</b>${todo}</div>
-    <div class="rb-links"><button type="button" class="linkish hit" id="peek-btn" aria-expanded="${peekOpen}" aria-controls="peek">${peekOpen ? 'Hide the summary' : 'Read the whole summary'}</button>${S.doc ? '<a href="#family">▶ Watch the video</a><a href="#review" id="wording-link">Change the wording</a>' : ''}</div>`;
+    <div class="rb-links"><button type="button" class="linkish hit" id="peek-btn" aria-expanded="${peekOpen}" aria-controls="peek">${peekOpen ? 'Hide the summary' : 'Read the whole summary'}</button>${S.doc ? '<a href="#family">▶ Watch the video</a><a href="#review" id="wording-link">See every line</a>' : ''}</div>`;
 }
 // the translated summaries always carry the fever sentence; the English has it only with the fever scene (worked out, not retyped)
 function trExtra(){
@@ -2072,21 +2206,20 @@ $('#recipe-del').addEventListener('click', () => {
 
 /* ---------- review ---------- */
 function reviewTags(s){
-  const edited = s.id in S.edits ? '<span class="pill tag-edit">Edited · not the signed-off wording</span>' : '';
   const cv = s.voice && isOn(s) && !voiceOK(s) ? `<span class="pill warn" title="${esc(voiceWhy(s))}">Computer voice</span>` : '';
   const lock = !s.core && !hiddenForBand(s) ? lockWhy(s) : '';
   const why = desc(s.id) + '.' + (s.task ? ' The video pauses so the child can join in.' : '') + (lock ? ` ${lock}.` : '');
-  return edited + cv + `<span class="why">${esc(why)}</span>`;
+  return cv + `<span class="why">${esc(why)}</span>`;
 }
 function renderAudit(){
-  const n = activeScenes().length, edited = Object.keys(S.edits).length, nq = S.questions.size;
-  $('#audit').innerHTML = `<span>Library: ${esc(signoffText(topic()))}</span><span>${n} scenes · ${fmtHalf(estTotal())} · ${nq} family question${nq === 1 ? '' : 's'}</span><span>${edited ? `${edited} line${edited > 1 ? 's' : ''} changed from the approved wording` : 'No wording changes'}</span>`;
+  const n = activeScenes().length, nq = S.questions.size;
+  $('#audit').innerHTML = `<span>Library: ${esc(signoffText(topic()))}</span><span>${n} scenes · ${fmtHalf(estTotal())} · ${nq} family question${nq === 1 ? '' : 's'}</span><span>Signed-off wording, unchanged</span>`;
 }
 function renderReview(){
-  $('#rv-title').textContent = kid() ? `Change the wording for ${kid()}'s video` : 'Change the wording for the video';
+  $('#rv-title').textContent = kid() ? `Every line in ${kid()}'s video` : 'Every line in the video';
   const v = activeScenes().filter(s => s.voice), cvn = v.filter(s => !voiceOK(s)).length;
   const banner = S.lang !== 'en' ? 'Draft translation for the demo. Needs certified medical translation before real use. Age versions are English-only for now. Read by the phone\'s computer voice.'
-    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from what ${C().narrator}'s own voice says (another name, age version or your edits).` : '';
+    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from what ${C().narrator}'s own voice says (another name or age version).` : '';
   $('#rv-banner').textContent = banner; $('#rv-banner').hidden = !banner;
   const story = $('#story'); story.innerHTML = quizGap() ? QUIZ_GAP_NOTE() : '';
   let n = 0;
@@ -2100,17 +2233,11 @@ function renderReview(){
     el.innerHTML = `${thumbHTML(s)}
       <div class="scene-b">
         <div class="tags">${reviewTags(s)}</div>
-        <textarea id="ed-${s.id}" maxlength="600" aria-label="Narration for scene: ${esc(desc(s.id))}" rows="2">${esc(sceneText(s))}</textarea>
+        <p class="line" id="ln-${s.id}">${esc(sceneText(s))}</p>
       </div>
       ${s.core ? `<span class="pill mute" style="align-self:start">${hiddenForBand(s) ? `Left out for ages ${BANDLABEL()}` : 'Always included'}</span>`
         : `<label class="switch" title="${esc(title)}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Include scene: ${esc(desc(s.id))}"><span></span></label>`}`;
     const th = $('.thumb', el); if (on) th.insertAdjacentHTML('beforeend', `<span class="n">${n}</span>`);
-    $('textarea', el).addEventListener('input', e => {
-      // a line typed back to the signed-off wording is no longer an edit
-      if (e.target.value.length > 600) e.target.value = e.target.value.slice(0, 600);      // the link keeps 600 characters a line
-      if (e.target.value === fill(baseText(s))) delete S.edits[s.id]; else S.edits[s.id] = e.target.value;
-      S.approved = false; $('.tags', el).innerHTML = reviewTags(s); renderAudit(); updateApprove();
-    });
     $('input[type=checkbox]', el)?.addEventListener('change', e => { setPick(s.id, e.target.checked); renderReview(); $(`#in-${s.id}`)?.focus(); });
     story.appendChild(el);
   });
@@ -2120,9 +2247,7 @@ function renderReview(){
   $('#band-text').textContent = $('#f-age').value ? `Age ${S.age} · ages ${BANDLABEL()} version · change the age on the first screen` : `Ages ${BANDLABEL()} version · pick the age on the first screen`;
   if (!S.summary) S.summary = defaultSummary();
   const labels = {found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if'};
-  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always included</span>' : ''}</b><textarea id="sum-${k}" rows="3" maxlength="1200">${esc(S.summary[k])}</textarea></label>`).join('')
-    + '<p class="notice" id="seek-note" hidden style="margin:0;color:var(--danger)">"Get help if" is always included, so it can\'t be empty.</p>';
-  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { if (e.target.value.length > 1200) e.target.value = e.target.value.slice(0, 1200); S.summary[k] = e.target.value; if (e.target.value === defaultSummary()[k]) S.sumEdited.delete(k); else S.sumEdited.add(k); S.approved = false; updateApprove(); }));
+  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<div class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always included</span>' : ''}</b><p id="sum-${k}">${esc(S.summary[k])}</p></div>`).join('');
   renderAudit();
   updateApprove();
 }
@@ -2169,7 +2294,7 @@ function drawQR(link, child = S.name){
   $('#ho-qr').hidden = !drawn;
   $('#ho-note').textContent = drawn
     ? `The video and summary open on your phone. No app, no sign-in. Nothing about ${child} is stored or sent.`
-    : 'This link is too long for a code (usually from long hand edits). Use Copy link instead.';
+    : 'This link is too long for a code. Use Copy link instead.';
 }
 // one line for the clinic letter or the record: the day, the content and its version, the age version, the language, the
 // changes and who approved it. It never holds the child's name, age or the link (it goes into that child's own record).
@@ -2213,6 +2338,7 @@ function buddyOnHandover(id){
 }
 // Back on the hand-over: close it and keep everything; once its history entry is left, run what was waiting (hoPop)
 window.addEventListener('popstate', () => {
+  if (!$('#qrcards').hidden && !history.state?.qc) { closeCards(true); return; }
   if (!$('#handover').hidden && !history.state?.ho) { closeHandover(true); return; }
   const f = hoPop; hoPop = null; f?.();
 });
@@ -2262,7 +2388,7 @@ function clearFamily(){
   if (S.sampleDoc) { $('#f-doc').value = ''; S.sampleDoc = false; }
   docRowOpen = !$('#f-doc').value.trim();
   // nothing about this child stays in the hidden pages either (each is rebuilt when it's next opened)
-  ['#story', '#summary-edit', '#grown'].forEach(x => $(x).innerHTML = '');
+  ['#story', '#summary-edit', '#grown', '#printsheet'].forEach(x => $(x).innerHTML = '');
   ['#rv-title', '#fam-eyebrow', '#fam-title', '#start-label', '#fam-gets', '#ho-title', '#ho-who', '#ho-pick', '#ho-recap', '#ho-note', '#shown-text', '#band-text', '#band-hint', '#pers-pill', '#rv-banner'].forEach(x => $(x).textContent = '');
   $('#peek').innerHTML = ''; $('#peek').hidden = true; $('#rv-banner').hidden = true;
   player.load([]);
@@ -2348,6 +2474,7 @@ $('#ho-copy').addEventListener('click', async () => {
 const ENTER_FIELDS = '#f-name, #f-parent, #f-doc, [data-age], [data-langchip], [data-recipe]';
 document.addEventListener('keydown', e => {
   if (!$('#handover').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeHandover(); } return; }
+  if (!$('#qrcards').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeCards(); } return; }
   const el = e.target;
   if (e.key === 'Enter') {
     if (el.id === 'go-qr') { if (e.repeat) e.preventDefault(); return; }
@@ -2381,7 +2508,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   const id = items[j].dataset.age || items[j].dataset.langchip || items[j].dataset.recipe, key = Object.keys(items[j].dataset)[0];
   items[j].click();
-  $(`#${grp.id} [data-${key === 'langchip' ? 'langchip' : key}="${id}"]`)?.focus();
+  ($(`#${grp.id} [data-${key === 'langchip' ? 'langchip' : key}="${id}"]`) || (items[j].isConnected ? items[j] : null))?.focus();      // (the card form's chips stay in place)
 });
 let ageKey = 0, ageKeyT = 0;
 const ageKeyOff = e => { if (ageKey && !(e.type === 'keydown' && /^([0-9]|Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key))) { clearTimeout(ageKeyT); ageKey = 0; } };      // digits, and the keys held to type them (Shift on AZERTY)
@@ -2393,6 +2520,7 @@ const estTotal = () => activeScenes().reduce((a, s) => a + estimate(s), 0);
 
 /* ---------- family ---------- */
 function renderFamily(){
+  if (document.body.classList.contains('card-ask')) return;      // a card still waiting for the child's name: no video behind it
   if (!S.summary) S.summary = defaultSummary();
   $('#grown').lang = $('#fam-title').lang = $('#stage').lang = $('#caption').lang = S.lang;
   $('#fam-title').dir = $('#start-label').dir = LANG().rtl ? 'rtl' : 'ltr';
@@ -2407,6 +2535,8 @@ function renderFamily(){
   $('#fam-badge').textContent = S.approved ? `✓ Approved by ${S.doc}${S.when ? ' · ' + fmtDay(S.when) : ''}` : 'Preview: not yet approved';
   $('#fam-badge').className = 'pill ' + (S.approved ? 'ok' : 'warn');
   $('#start-label').textContent = t('play');
+  $('#fam-print-l').textContent = pt('print'); $('#fam-print').lang = S.lang;
+  $('#fam-rename').hidden = !caKid; $('#fam-rename').textContent = (CARD_UI[S.lang] || CARD_UI.en).change; $('#fam-rename').lang = S.lang;
   const sm = {...S.summary, seek: (S.summary.seek || '').trim() || defaultSummary().seek};   // "Get help if" is always sent
   const qa = chosenQA();
   const tb = isOn(sceneById('teach')), bk = C().book;
@@ -2419,10 +2549,204 @@ function renderFamily(){
     <div class="panel seek-card"><div class="panel-b"><h3>${esc(t('seek'))}</h3><p>${esc(sm.seek)}</p></div></div>
     ${qa.length ? `<div class="panel span2"><div class="panel-b"><h3>${esc(t('questions'))}</h3><div class="qa">${qa.map(([q,a]) => `<div><b>${esc(q)}</b>${esc(a)}</div>`).join('')}</div></div></div>` : ''}
     ${bk ? `<div class="panel span2" lang="en" dir="ltr"><div class="panel-b book"><img src="scenes/${bk.img}.jpg" alt="Cover of ${esc(bk.title)}"><div><h3>Keep the conversation going</h3><p>Read <b>${esc(bk.title)}</b> together at bedtime. It's by ${esc(bk.by)} and features the same ${esc(bk.friend)} from ${esc(S.name)}'s video.</p></div></div></div>` : ''}
-    <div class="panel" lang="en" dir="ltr"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
+    <div class="panel" lang="en" dir="ltr"><div class="panel-b"><h3>Rewatch any time</h3><p>${caKid ? `Scan the card again whenever you like. You'll type the name again, because nothing about ${esc(S.name)} is kept on this phone. Share the card with grandparents, carers or ${esc(S.name)}'s teacher.` : `This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.`}</p></div></div>`;
   player.load(activeScenes());
   $$('#stage [role=img][aria-label]').forEach(e => e.lang = 'en');      // these picture labels are English whatever the video's language
 }
+/* ---------- take-home sheet ----------
+   A printed page for the family: the summary, the "get help" box, their questions and a code to watch again. It is
+   built from what is on the page when someone prints (the button, or the browser's own Print), and lives only there. */
+const PRINT_UI = {
+  en: {print:'Print a take-home sheet', scan:'Scan to watch the video again'},
+  zh: {print:'打印一页带回家', scan:'扫码再看一次视频'},
+  ar: {print:'اطبع ورقة للمنزل', scan:'امسح الرمز لمشاهدة الفيديو مرة أخرى'},
+  vi: {print:'In một trang mang về nhà', scan:'Quét mã để xem lại video'},
+};
+const pt = k => (PRINT_UI[S.lang] || PRINT_UI.en)[k];
+const qrSvg = (link, alt) => { if (typeof qrcode !== 'function' || !link) return '';
+  for (const level of ['M', 'L']) { try { const q = qrcode(0, level); q.addData(link); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true, alt}); } catch {} } return ''; };
+function buildPrintSheet(){
+  const ps = $('#printsheet');
+  ps.classList.remove('cards');
+  if (curView() !== 'family' || document.body.classList.contains('fam-broken') || document.body.classList.contains('card-ask') || !famLinkReady()) { ps.innerHTML = ''; return; }
+  const sm = {...(S.summary || defaultSummary())}; sm.seek = (sm.seek || '').trim() || defaultSummary().seek;
+  const link = document.body.classList.contains('family-only') ? location.href : (S.approved && handoverLink) || '';
+  const code = link ? qrSvg(link, `Code that opens ${S.name}'s video`) : '';
+  const by = S.approved ? `✓ Approved by ${S.doc}${S.when ? ' · ' + fmtDay(S.when) : ''}` : 'Preview: not yet approved';
+  const qa = chosenQA(), tb = isOn(sceneById('teach'));
+  ps.lang = S.lang; ps.dir = LANG().rtl ? 'rtl' : 'ltr';
+  ps.innerHTML = `<div class="ps-head"><img src="avatars/${S.avatar}.jpg" alt=""><div><h1>${esc(t('title'))}</h1><p class="ps-by" lang="en" dir="ltr">${esc(by)}</p></div>${code ? `<figure class="ps-qr">${code}<figcaption>${esc(pt('scan'))}</figcaption></figure>` : ''}</div>
+    ${tb ? `<section class="ps-facts"><h2>${esc(t('facts'))}</h2><ul>${bullets().map(b => `<li>${esc(b)}</li>`).join('')}</ul></section>` : ''}
+    <section><h2>${esc(t('found'))}</h2><p>${esc(sm.found)}</p></section>
+    <section><h2>${esc(t('means'))}</h2><p>${esc(sm.means)}</p></section>
+    <section><h2>${esc(t('todo'))}</h2><p>${esc(sm.todo)}</p></section>
+    <section class="ps-seek"><h2>${esc(t('seek'))}</h2><p>${esc(sm.seek)}</p></section>
+    ${qa.length ? `<section class="ps-qa"><h2>${esc(t('questions'))}</h2>${qa.map(([q, a]) => `<div><b>${esc(q)}</b>${esc(a)}</div>`).join('')}</section>` : ''}
+    <p class="ps-foot" lang="en" dir="ltr">${esc(topic().t)} ${esc(topic().version || '')} · from ${esc(S.doc || 'your doctor')} · Hey Body${S.lang !== 'en' ? ' · draft translation, not yet certified' : ''}</p>`;
+}
+const famLinkReady = () => !document.body.classList.contains('fam-wait');
+addEventListener('beforeprint', () => $('#qrcards').hidden ? buildPrintSheet() : buildCardSheet());
+$('#fam-print').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+/* ---------- QR cards ----------
+   The clinician approves a topic's standard video once and prints cards. A card's code holds only the doctor's name, the topic,
+   the day and a fingerprint of the words. The family types the child's first name and age on their own phone; that stays in
+   the open page only (never in the link, never stored), so scanning the card again asks again. */
+let qcTopic = '', qcLink = '', qcDoc = '', qcWhen = 0, qcOpener = null;
+const qcName = () => $('#qc-doc').value.trim().replace(/\s+/g, ' ');
+function cardHTML(){
+  const x = TOPICS.find(y => y.id === qcTopic), d = qcLink ? qcDoc : (qcName() || 'your name');
+  const qr = qcLink ? qrSvg(qcLink, `Code that opens the ${C_of(qcTopic).noun} video`) : '<div class="pc-ph">Your code appears here when you approve</div>';
+  return `<div class="pc" lang="en" dir="ltr"><div class="pc-qr">${qr}</div><div class="pc-t"><b class="pc-brand">Hey Body</b><b class="pc-h">A video for your child</b>`
+    + `<span class="pc-topic">${esc(x.t)}</span><ol><li>Scan with your phone camera</li><li>Type your child's first name and age</li><li>Watch together</li></ol>`
+    + `<span class="pc-by">From ${esc(d)}${qcLink ? ` · approved ${esc(fmtDay(qcWhen))}` : ''}</span>`
+    + `<span class="pc-langs">Ages 3 to 10 · English · <span lang="zh">中文</span> · <span lang="ar" dir="rtl">العربية</span> · <span lang="vi">Tiếng Việt</span></span></div></div>`;
+}
+const C_of = t => CONTENT[t] || CONTENT['heart-murmur'];
+function openCards(t){
+  const x = TOPICS.find(y => y.id === t), r = BUILTIN.find(y => y.topic === t);
+  if (!x || !r || !hasContent(t)) return;
+  qcTopic = t; qcLink = ''; qcOpener = document.activeElement;
+  const doc = storedDoc() || (S.sampleDoc ? '' : $('#f-doc').value.trim());
+  $('#qc-doc').value = doc; $('#qc-err').textContent = ''; $('#qc-done').textContent = ''; $('#qc-linkwrap').hidden = true;
+  $('#qc-title').textContent = `QR cards: ${x.t}`;
+  const sc = r.scenes.map(id => C_of(t).desc?.[id]).filter(Boolean);
+  $('#qc-what').innerHTML = `<li>Each card opens the standard ${esc(C_of(t).noun)} video (the core scenes${sc.length ? ', plus ' + sc.map(y => `“${esc(y)}”`).join(', ') : ''}), its quiz and the summary for parents, including when to get help.</li>`
+    + `<li>The family picks the age version (3 to 10) and the language: English, or a draft translation in Mandarin, Arabic or Vietnamese.</li>`
+    + `<li>Your name and today's date go on every card. If the approved wording changes later, old cards open marked “not yet approved”.</li>`;
+  $('#qc-sample').hidden = !x.sample;
+  $('#qc-card').innerHTML = cardHTML();
+  try { if (!history.state?.qc) history.pushState({qc: 1}, ''); } catch {}
+  $('#qrcards').hidden = false; $('#qrcards').scrollTop = 0;
+  $('header.top').inert = true; $('main').inert = true;
+  $('#qc-title').focus();
+  if (!$('#toast').hidden) placeToast();
+}
+function closeCards(fromBack){
+  if ($('#qrcards').hidden) return;
+  $('#qrcards').hidden = true; qcLink = ''; $('#qc-card').innerHTML = ''; $('#qc-link').value = '';
+  $('#printsheet').innerHTML = ''; $('#printsheet').classList.remove('cards');
+  $('header.top').inert = false; $('main').inert = false;
+  const o = qcOpener; qcOpener = null; if (o && o.isConnected && o !== document.body) o.focus({preventScroll: true});
+  if (!fromBack && history.state?.qc) { try { history.back(); } catch {} }
+}
+// pressing either Approve button is the sign-off for every card from this sheet or link
+async function approveCards(){
+  const d = qcName();
+  if (!d) { $('#qc-err').textContent = 'Type your name first. It goes on every card as the doctor who approved the video.'; $('#qc-doc').focus(); return false; }
+  $('#qc-err').textContent = '';
+  qcDoc = d; qcWhen = todayNum();
+  const code = await packObj({v: 1, k: 'card', d, t: qcTopic, w: qcWhen, f: cardPrint(qcTopic, d)});
+  qcLink = location.href.split('#')[0] + '#card:' + code;
+  if (storedDoc() !== d) { try { localStorage.setItem(CKEY, d); } catch {} }      // the clinician's own name is remembered, as on the studio card
+  if (!$('#f-doc').value.trim() || S.sampleDoc) { $('#f-doc').value = d; S.sampleDoc = false; syncNames(); docKeptNote(); }
+  $('#qc-card').innerHTML = cardHTML(); $('#qc-link').value = qcLink;
+  $('#qc-done').textContent = `✓ Approved by ${d} · ${fmtDay(qcWhen)}. Scan the card above with your own phone to see what families see.`;
+  return true;
+}
+function buildCardSheet(){
+  const ps = $('#printsheet'); ps.lang = 'en'; ps.dir = 'ltr'; ps.classList.add('cards');
+  if (!qcLink) { ps.innerHTML = '<p class="ps-cardfoot">Press “Approve and print 8 cards” in Hey Body first. Nothing to print yet.</p>'; return; }
+  const x = TOPICS.find(y => y.id === qcTopic), one = cardHTML();
+  ps.innerHTML = one.repeat(8) + `<p class="ps-cardfoot">Hey Body QR cards · ${esc(x.t)} ${esc(x.version || '')} · approved by ${esc(qcDoc)} on ${esc(fmtDay(qcWhen))}. `
+    + `Each card opens the standard video; the family adds the child's first name and age on their own phone. Nothing about a child is on the card.${x.sample ? ' This video\'s sign-off uses SAMPLE names and dates: not for real use.' : ''}</p>`;
+}
+$('#qc-doc').addEventListener('input', () => {      // a new name needs a new approval
+  qcLink = ''; $('#qc-done').textContent = ''; $('#qc-err').textContent = ''; $('#qc-linkwrap').hidden = true; $('#qc-card').innerHTML = cardHTML();
+});
+$('#qc-doc').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#qc-print').focus(); } });
+$('#qc-print').addEventListener('click', async () => { if (await approveCards()) { buildCardSheet(); window.print(); } });
+$('#qc-copy').addEventListener('click', async () => {
+  if (!await approveCards()) return;
+  try { await navigator.clipboard.writeText(qcLink); $('#qc-linkwrap').hidden = true; toast('Card link copied. Put it in a clinic-letter template or on the intranet: it asks the family for the name and age.'); }
+  catch { $('#qc-linkwrap').hidden = false; $('#qc-link').focus(); $('#qc-link').select(); }
+});
+$('#qc-close').addEventListener('click', () => closeCards());
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cards]'); if (!b) return;
+  const t = b.dataset.cards || (BUILTIN.some(r => r.topic === S.topic) ? S.topic : BUILTIN[0].topic);
+  openCards(t);
+});
+
+// the family's side of a card (the page's words follow the language picked at the top; draft translations)
+const CARD_UI = {
+  en: {title: 'A video for your child', from: 'From {doctor}', lang: 'Language', lede: "Type your child's first name and age. The video is made for them right here on this phone. Nothing you type is stored or sent.",
+    name: "Child's first name", age: 'Age', buddy: 'Pick a buddy', go: 'Make the video', errName: "Type your child's first name.", errAge: "Choose your child's age.", change: 'Change name or age'},
+  zh: {title: '给孩子的一段视频', from: '来自 {doctor}', lang: '语言', lede: '请输入孩子的名字和年龄。视频会在这部手机上为孩子生成。您输入的内容不会被保存或发送。',
+    name: '孩子的名字', age: '年龄', buddy: '选一个小伙伴', go: '生成视频', errName: '请输入孩子的名字。', errAge: '请选择孩子的年龄。', change: '更改名字或年龄'},
+  ar: {title: 'فيديو لطفلك', from: 'من {doctor}', lang: 'اللغة', lede: 'اكتب الاسم الأول لطفلك وعمره. يُصنع الفيديو له هنا على هذا الهاتف. لا يُحفظ ولا يُرسل أي شيء تكتبه.',
+    name: 'الاسم الأول للطفل', age: 'العمر', buddy: 'اختر رفيقًا', go: 'اصنع الفيديو', errName: 'اكتب الاسم الأول لطفلك.', errAge: 'اختر عمر طفلك.', change: 'غيّر الاسم أو العمر'},
+  vi: {title: 'Video dành cho con bạn', from: 'Từ {doctor}', lang: 'Ngôn ngữ', lede: 'Nhập tên và tuổi của con. Video được tạo ngay trên điện thoại này. Những gì bạn nhập không được lưu hay gửi đi.',
+    name: 'Tên của con', age: 'Tuổi', buddy: 'Chọn một người bạn', go: 'Tạo video', errName: 'Hãy nhập tên của con.', errAge: 'Hãy chọn tuổi của con.', change: 'Đổi tên hoặc tuổi'},
+};
+let cardO = null, cardStale = false, caKid = null, caLang = 'en', caAge = 0, caBuddy = 'hazel', caErrKey = '';
+const cu = k => (CARD_UI[caLang] || CARD_UI.en)[k];
+const phoneLang = () => { try { return (navigator.languages || [navigator.language]).map(x => String(x || '').slice(0, 2).toLowerCase()).find(x => LANGS.some(l => l.id === x)) || 'en'; } catch { return 'en'; } };
+function openCardLink(code){
+  document.body.classList.add('family-only');
+  const my = ++familySeq;
+  if ($('#toast').textContent) { clearTimeout(toast.h); $('#toast').hidden = true; $('#toast').textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }
+  return unpackFamily(code).then(o => {
+    if (my !== familySeq) return;
+    if (o.k !== 'card' || !hasContent(o.t) || !BUILTIN.some(r => r.topic === o.t)) throw new Error('not a card');
+    familyCode = ''; famLink = null; caKid = null; player.stop();
+    cardO = {d: str(o.d, 24, 'your doctor'), t: o.t, w: Number.isInteger(o.w) && o.w > 20200000 && o.w < 21000000 ? o.w : 0};
+    cardStale = typeof o.f !== 'string' || o.f !== cardPrint(o.t, o.d);
+    caLang = phoneLang(); caAge = 0; caBuddy = C_of(o.t).buddy || 'hazel'; caErrKey = ''; $('#ca-name').value = '';
+    document.body.classList.remove('fam-broken'); document.body.classList.add('card-ask');
+    renderCardAsk();
+  }).catch(() => { if (my !== familySeq) return; cardO = null; caKid = null; familyCode = ''; famLink = null; player.stop(); document.body.classList.remove('card-ask'); document.body.classList.add('fam-broken'); });
+}
+function renderCardAsk(){
+  if (!cardO) return;
+  const x = TOPICS.find(y => y.id === cardO.t), L = LANGS.find(l => l.id === caLang) || LANGS[0], rtl = !!L.rtl;
+  const box = $('#card-ask'); box.lang = caLang; box.dir = rtl ? 'rtl' : 'ltr';
+  $('#ca-art').innerHTML = topicArt(x);
+  $('#ca-from').textContent = cu('from').replace('{doctor}', cardO.d);
+  $('#ca-title').textContent = cu('title');
+  $('#ca-topic').textContent = x.t;
+  ['lang', 'name', 'age', 'buddy'].forEach(k => $(`#ca-${k}-l`).textContent = cu(k));
+  $('#ca-lede').textContent = cu('lede'); $('#ca-go').textContent = cu('go');
+  $('#ca-err').textContent = caErrKey ? cu(caErrKey) : '';
+  const sel = $('#ca-lang'); if (!sel.options.length) sel.innerHTML = LANGS.map(l => `<option value="${l.id}">${esc(l.label)}</option>`).join(''); sel.value = caLang;
+  const ages = $('#ca-ages'); if (!ages.children.length) ages.innerHTML = [3, 4, 5, 6, 7, 8, 9, 10].map(a => `<button type="button" class="chip" role="radio" data-caage="${a}" aria-checked="false" tabindex="-1">${a}</button>`).join('');
+  $$('[data-caage]', ages).forEach(b => b.setAttribute('aria-checked', String(+b.dataset.caage === caAge)));
+  const avs = $('#ca-avs'); if (!avs.children.length) avs.innerHTML = AVATARS.map(a => `<button type="button" class="hoav" role="radio" data-caav="${a.id}" aria-checked="false" tabindex="-1" aria-label="${a.n}"><span class="face"><img src="avatars/${a.id}.jpg" alt=""></span>${a.n}</button>`).join('');
+  $$('[data-caav]', avs).forEach(b => b.setAttribute('aria-checked', String(b.dataset.caav === caBuddy)));
+  roving(ages); roving(avs);
+  $('#ca-by').textContent = cardStale ? 'This card is older than the current video, so the video is marked “not yet approved”. Ask the clinic for a new card if you are unsure.'
+    : `✓ Approved by ${cardO.d}${cardO.w ? ' · ' + fmtDay(cardO.w) : ''}`;
+  $('#ca-by').className = cardStale ? 'pill warn' : 'pill ok';
+}
+const caError = (k, el) => { caErrKey = k; $('#ca-err').textContent = cu(k); el?.focus(); };
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-caage]'); if (a) { caAge = +a.dataset.caage; if (caErrKey === 'errAge') caErrKey = ''; renderCardAsk(); return; }
+  const b = e.target.closest('[data-caav]'); if (b) { caBuddy = b.dataset.caav; renderCardAsk(); }
+});
+$('#ca-lang').addEventListener('change', e => { caLang = e.target.value; renderCardAsk(); });
+$('#ca-name').addEventListener('input', () => { if (caErrKey === 'errName') { caErrKey = ''; $('#ca-err').textContent = ''; } });
+$('#ca-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!cardO) return;
+  const name = $('#ca-name').value.replace(/[^\p{L}\p{M}' -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);      // the same letters a family link allows
+  if (!name) { caError('errName', $('#ca-name')); return; }
+  if (!caAge) { caError('errAge', $('#ca-ages [tabindex="0"]')); return; }
+  caErrKey = '';
+  const r = BUILTIN.find(x => x.topic === cardO.t);
+  const o = {v: 1, n: name, d: cardO.d, p: '', a: caAge, l: caLang, b: caBuddy, t: cardO.t, s: [...r.scenes], q: [...r.questions], ok: cardStale ? 0 : 1, w: cardO.w};
+  applyFamily(o); familyCode = '';
+  famLink = {o, lang: S.lang, edited: false};
+  caKid = {name};
+  document.body.classList.remove('card-ask');
+  renderFamily(); window.scrollTo(0, 0);
+  $('#start')?.focus({preventScroll: true});
+});
+$('#fam-rename').addEventListener('click', () => {
+  if (!cardO) return;
+  player.stop(); caLang = S.lang; caAge = S.age; caBuddy = S.avatar; caErrKey = '';
+  document.body.classList.add('card-ask'); renderCardAsk(); window.scrollTo(0, 0);
+  $('#ca-name').focus(); $('#ca-name').select();
+});
+
 $('#grown').addEventListener('change', e => {
   if (!e.target.matches('[data-tb]')) return;
   const box = e.target.closest('.tb'); $('.tb-done', box).hidden = $$('[data-tb]', box).some(x => !x.checked);
@@ -2836,7 +3160,7 @@ const player = (() => {
 /* ---------- library ---------- */
 $('#lib').innerHTML = TOPICS.map(x => `<div class="panel topic${x.approved ? '' : ' off'}">
   <div class="art">${topicArt(x)}</div>
-  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.approved ? `${x.s} · ${CONTENT[x.id]?.scenes.length || 0} scenes in the library` : x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><p class="meta">${signoffHTML(x)}</p>${hasContent(x.id) && BUILTIN.some(r => r.topic === x.id) ? `<span class="use-row"><button type="button" class="btn btn-primary btn-sm use" data-use-topic="${x.id}">Use this video</button><button type="button" class="btn btn-ghost btn-sm" data-topic-link="${x.id}">Copy a link to this video</button></span>` : ''}</div></div>`).join('');
+  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.approved ? `${x.s} · ${CONTENT[x.id]?.scenes.length || 0} scenes in the library` : x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><p class="meta">${signoffHTML(x)}</p>${hasContent(x.id) && BUILTIN.some(r => r.topic === x.id) ? `<span class="use-row"><button type="button" class="btn btn-primary btn-sm use" data-use-topic="${x.id}">Use this video</button><button type="button" class="btn btn-ghost btn-sm" data-topic-link="${x.id}">Copy a link to this video</button><button type="button" class="btn btn-ghost btn-sm" data-cards="${x.id}">Print QR cards</button></span>` : ''}</div></div>`).join('');
 // a link that opens the studio with this video chosen, for a bookmark, the home screen or the intranet page next to the leaflet
 $('#lib').addEventListener('click', async e => {
   const b = e.target.closest('[data-topic-link]'); if (!b) return;
@@ -2851,7 +3175,7 @@ $('#lib').addEventListener('click', async e => {
 });
 // step 1 says how many topics are on the way in one line; their names are under "About the scenes", never choosable
 { const n = TOPICS.filter(x => !x.approved).length;
-  $('#soon').innerHTML = `${n ? `<span id="soon-n">${n} more topic${n === 1 ? '' : 's'} on the way</span> · ` : ''}<a href="#library" class="linkish">About the scenes</a>`; }
+  $('#soon').innerHTML = `${n ? `<span id="soon-n">${n} more topic${n === 1 ? '' : 's'} on the way</span> · ` : ''}<a href="#library" class="linkish">About the scenes</a> · <button type="button" class="linkish" data-cards="">Print QR cards</button>`; }
 
 renderPickers();
 syncNames();

@@ -61,7 +61,9 @@ a device the clinician taps the video once and types their own name once.
      10. Anything else (0, 1, 2, 11 and up) leaves the age as it was and says "Hey Body videos are
      for ages 3 to 10." (Before, "11" quietly picked 10 and "2" did nothing.) A "1" left waiting is
      forgotten as soon as another key is pressed or the screen is tapped, so the message never
-     arrives after a valid age has been chosen.
+     arrives after a valid age has been chosen. Holding Shift (or Caps Lock, Alt Gr) between the
+     two digits doesn't count as another key, so "10" also works on a French (AZERTY) keyboard,
+     where the digits are typed with Shift.
    - On a phone, while the name is typed, the page scrolls just enough that the age row sits above
      the on-screen keyboard (under the name box, never past its label), so the age can be tapped
      without closing the keyboard first. Tested with a simulated keyboard, not yet on a real phone.
@@ -129,6 +131,7 @@ a device the clinician taps the video once and types their own name once.
    translation (not yet certified)", a saved recipe by its name, and changes are listed as on the
    read-back. If the browser won't copy, the line appears in a box to copy by hand. The button is
    hidden on phones (upright or held sideways, whatever their width), where nobody writes notes.
+   A short browser window on a desktop or laptop (one with a mouse) keeps it.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The chosen video stays ticked (it is not about a
    child); its scenes and questions go back to its recipe, the scene list folds away, and the card
@@ -166,7 +169,8 @@ a device the clinician taps the video once and types their own name once.
    details. The approved topic has a **Use this video** button, which ticks it in the library
    and goes back to the card with the cursor in the name box, and **Copy a link to this video**.
    Topics on the way are shown muted, with no buttons. If the browser won't copy, the link
-   appears in a box under the button, selected, to copy by hand.
+   appears in a box under the button, selected, to copy by hand (one box, however many times the
+   button is pressed).
 
    **A link for each video.** `#choose:heart-murmur` opens Hey Body with that video already
    ticked and the cursor in the name box, even on a device that has never used it. It's for a
@@ -264,7 +268,9 @@ code may only open for people who can see the artifact.
   right after `#family:` gets the same message. While any link is being read (a fraction of a
   second), the page shows only its header, so the page's built-in sample ("Mia", "Dr Sarah") is
   never painted, not even for a frame. A message left from a link opened earlier in the same tab
-  is taken off when the next one opens.
+  is taken off when the next one opens. If two links are opened one after the other in the same
+  tab, the one opened last always wins, even when the earlier one is slower to read (before,
+  a slow earlier link finishing late could replace the newer child's video).
 - **Older phones.** Phones whose browser can't unpack the code itself (iPhone Safari before
   iOS 16.4) unpack it with a small bundled library (`vendor/tiny-inflate.js`). A link cut short
   stops with the damaged-link message instead of guessing.
@@ -275,7 +281,9 @@ code may only open for people who can see the artifact.
   edits.) An edit to a scene that was later taken out of the video doesn't count.
 - **Screen readers.** The page says it is in English, and the translated parts of the family
   page say their own language: the title, the video's cards and play button, the captions and the
-  grown-ups' panels. The player's own buttons stay English, as they are. The two English-only
+  grown-ups' panels. The player's own buttons stay English, as they are, and so do the English
+  descriptions of the buddy pictures in the video ("The child's video buddy"), which say they
+  are English so a screen reader doesn't read them in an Arabic or Mandarin voice. The two English-only
   panels on a translated page ("Keep the conversation going", "Rewatch any time") stay left to
   right on an Arabic page, so their full stops no longer jump to the wrong end, and the Arabic
   title and play button run right to left, so the child's name comes where an Arabic reader

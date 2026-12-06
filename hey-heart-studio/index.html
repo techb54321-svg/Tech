@@ -317,7 +317,7 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
   .qr{width:min(320px,62vw,38vh)}
   #ho-note{order:1}      /* "Play it on this screen" sits right under the code; the note below it is what scrolls */
 }
-@media (max-height:500px) and (orientation:landscape){ #ho-notes{display:none} }
+@media (max-height:500px) and (orientation:landscape) and (pointer:coarse){ #ho-notes{display:none} }      /* a phone held sideways; a short laptop window keeps it */
 @media (max-width:380px){      /* iPhone SE: six buddies in one row, the code a little smaller, so "Play it on this screen" shows */
   .ho-av-row{gap:4px}
   .hoav .face{width:40px;height:40px}
@@ -1277,18 +1277,20 @@ function applyFamily(o){
   $('#f-name').value = S.name; $('#f-doc').value = S.doc; $('#f-parent').value = S.parent; $('#f-age').value = String(S.age);
   renderPickers();
 }
-let familyCode = '';
+let familyCode = '', familySeq = 0;
 function openFamilyLink(code){
   document.body.classList.add('family-only');          // a family sees only their own video
+  const my = ++familySeq;                                // a slower, older link finishing late never replaces the newest one
   if (code && code === familyCode) return Promise.resolve();
   if ($('#toast').textContent) { clearTimeout(toast.h); $('#toast').hidden = true; $('#toast').textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }      // the last link's message isn't this one's
   return unpackFamily(code).then(o => {
+    if (my !== familySeq) return;
     document.body.classList.remove('fam-broken');
     applyFamily(o); familyCode = code;
     famLink = {o, lang: S.lang, edited: activeScenes().some(x => x.id in S.edits) || S.sumEdited.size > 0};      // an edit to a scene not in the video doesn't count
     renderPickers();
     if (S.stale) toast(`This video has been updated since ${S.doc} approved it, so it is marked “not yet approved”. Ask the clinic if you're unsure.`);
-  }).catch(() => { familyCode = ''; famLink = null; player.stop(); document.body.classList.add('fam-broken'); });      // never someone else's video
+  }).catch(() => { if (my !== familySeq) return; familyCode = ''; famLink = null; player.stop(); document.body.classList.add('fam-broken'); });      // never someone else's video
 }
 // the family changes language: their own language is put back exactly as approved; when the doctor changed any wording,
 // other languages aren't offered (they would show the standard wording, which may say something different)
@@ -2382,7 +2384,7 @@ document.addEventListener('keydown', e => {
   $(`#${grp.id} [data-${key === 'langchip' ? 'langchip' : key}="${id}"]`)?.focus();
 });
 let ageKey = 0, ageKeyT = 0;
-const ageKeyOff = e => { if (ageKey && !(e.type === 'keydown' && /^[0-9]$/.test(e.key))) { clearTimeout(ageKeyT); ageKey = 0; } };
+const ageKeyOff = e => { if (ageKey && !(e.type === 'keydown' && /^([0-9]|Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key))) { clearTimeout(ageKeyT); ageKey = 0; } };      // digits, and the keys held to type them (Shift on AZERTY)
 addEventListener('keydown', ageKeyOff, true); addEventListener('pointerdown', ageKeyOff, true);
 const agesNote = () => toast('Hey Body videos are for ages 3 to 10.');
 $('#preview').addEventListener('click', () => go('family'));
@@ -2419,6 +2421,7 @@ function renderFamily(){
     ${bk ? `<div class="panel span2" lang="en" dir="ltr"><div class="panel-b book"><img src="scenes/${bk.img}.jpg" alt="Cover of ${esc(bk.title)}"><div><h3>Keep the conversation going</h3><p>Read <b>${esc(bk.title)}</b> together at bedtime. It's by ${esc(bk.by)} and features the same ${esc(bk.friend)} from ${esc(S.name)}'s video.</p></div></div></div>` : ''}
     <div class="panel" lang="en" dir="ltr"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
   player.load(activeScenes());
+  $$('#stage [role=img][aria-label]').forEach(e => e.lang = 'en');      // these picture labels are English whatever the video's language
 }
 $('#grown').addEventListener('change', e => {
   if (!e.target.matches('[data-tb]')) return;
@@ -2841,6 +2844,7 @@ $('#lib').addEventListener('click', async e => {
   const card = b.closest('.panel-b'); $('.ho-linkwrap', card)?.remove();
   try { await navigator.clipboard.writeText(link); toast('Link copied. It opens Hey Body with this video chosen, ready for a name: bookmark it, or put it next to the leaflet on your intranet.'); }
   catch {
+    $('.ho-linkwrap', card)?.remove();      // two quick presses that both fail still leave one box
     const w = document.createElement('label'); w.className = 'ho-linkwrap'; w.style.marginTop = '8px'; w.textContent = "Couldn't copy automatically. Select the link and copy it:";
     const i = document.createElement('input'); i.className = 'ho-link'; i.readOnly = true; i.value = link; w.append(i); card.append(w); i.focus(); i.select();
   }

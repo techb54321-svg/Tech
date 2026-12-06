@@ -261,6 +261,7 @@ details.more[open]>summary::before{content:"▾"}
 #fam-gets{font-weight:700;color:var(--muted);font-size:14px}
 body.family-only .clin-only{display:none!important}
 body:not(.family-only) #fam-lang-wrap{display:none}
+body.fam-wait .fam-head,body.fam-wait .family-grid{visibility:hidden}
 body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .family-grid{display:none}
 #fam-broken{max-width:560px;margin:8px auto 0}
 @media (max-width:560px){
@@ -316,6 +317,7 @@ body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .fam
   .qr{width:min(320px,62vw,38vh)}
   #ho-note{order:1}      /* "Play it on this screen" sits right under the code; the note below it is what scrolls */
 }
+@media (max-height:500px) and (orientation:landscape){ #ho-notes{display:none} }
 @media (max-width:380px){      /* iPhone SE: six buddies in one row, the code a little smaller, so "Play it on this screen" shows */
   .ho-av-row{gap:4px}
   .hoav .face{width:40px;height:40px}
@@ -810,7 +812,7 @@ const S = {
   lang: 'en', avatar: 'hazel',
   when: 0, stale: false,      // the day the clinician approved (yyyymmdd, from this device's clock); a family link whose wording has changed since
 };
-let famLink = null;      // a family's own page: the opened link, so its own language can be put back exactly as approved
+let famLink = null, famWait = 0;      // a family's own page: the opened link, so its own language can be put back exactly as approved
 const fill = t => t.replace(/\{name\}/g, S.name).replace(/\{parent\}/g, S.parent).replace(/\{doctor\}/g, S.doc || '[your name]');     // a marked gap until the clinician's name is in
 
 /* ---------- scene library: Heart · Innocent murmur v1.0 ---------- */
@@ -1278,11 +1280,12 @@ function applyFamily(o){
 let familyCode = '';
 function openFamilyLink(code){
   document.body.classList.add('family-only');          // a family sees only their own video
-  if (code === familyCode) return Promise.resolve();
+  if (code && code === familyCode) return Promise.resolve();
+  if ($('#toast').textContent) { clearTimeout(toast.h); $('#toast').hidden = true; $('#toast').textContent = ''; if (toast.expire) { toast.expire(); toast.expire = null; } }      // the last link's message isn't this one's
   return unpackFamily(code).then(o => {
     document.body.classList.remove('fam-broken');
     applyFamily(o); familyCode = code;
-    famLink = {o, lang: S.lang, edited: Object.keys(S.edits).length > 0 || S.sumEdited.size > 0};
+    famLink = {o, lang: S.lang, edited: activeScenes().some(x => x.id in S.edits) || S.sumEdited.size > 0};      // an edit to a scene not in the video doesn't count
     renderPickers();
     if (S.stale) toast(`This video has been updated since ${S.doc} approved it, so it is marked “not yet approved”. Ask the clinic if you're unsure.`);
   }).catch(() => { familyCode = ''; famLink = null; player.stop(); document.body.classList.add('fam-broken'); });      // never someone else's video
@@ -1317,10 +1320,12 @@ function route(){
   const h = location.hash.slice(1), [hv, code] = h.split(':');
   const asked = performance.now() - navAt < 1000, boot = booting, moveOn = focusNext; navAt = -1e9; booting = false; focusNext = false;
   if (h && !VIEWS.includes(hv)) { try { history.replaceState(null, '', '#choose'); } catch {} }   // old #consult links (and any unknown hash) open step 1
-  if (hv === 'family' && code) {      // (a family's own page keeps its place on reload, as it always has: set at start-up)
+  if (hv === 'family' && code !== undefined) {      // (a family's own page keeps its place on reload, as it always has: set at start-up)
     $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
     player.stop();
-    openFamilyLink(code).then(() => { if (curView() === 'family' && familyCode === code) renderFamily(); });      // a damaged link shows only its message
+    const my = ++famWait; document.body.classList.add('fam-wait');      // nothing shows until the link is read: never the page's built-in sample
+    openFamilyLink(code).then(() => { if (curView() === 'family' && code && familyCode === code) renderFamily(); })      // a damaged link shows only its message
+      .finally(() => { if (my === famWait) document.body.classList.remove('fam-wait'); });
     return;
   }
   if (document.body.classList.contains('family-only')) { try { history.replaceState({...(history.state || {}), leftFamily: 1}, ''); } catch {} location.reload(); return; }      // left a family's link opened in this tab: the studio starts blank, as after a reload
@@ -2093,13 +2098,14 @@ function renderReview(){
     el.innerHTML = `${thumbHTML(s)}
       <div class="scene-b">
         <div class="tags">${reviewTags(s)}</div>
-        <textarea id="ed-${s.id}" aria-label="Narration for scene: ${esc(desc(s.id))}" rows="2">${esc(sceneText(s))}</textarea>
+        <textarea id="ed-${s.id}" maxlength="600" aria-label="Narration for scene: ${esc(desc(s.id))}" rows="2">${esc(sceneText(s))}</textarea>
       </div>
       ${s.core ? `<span class="pill mute" style="align-self:start">${hiddenForBand(s) ? `Left out for ages ${BANDLABEL()}` : 'Always included'}</span>`
         : `<label class="switch" title="${esc(title)}"><input type="checkbox" id="in-${s.id}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''} aria-label="Include scene: ${esc(desc(s.id))}"><span></span></label>`}`;
     const th = $('.thumb', el); if (on) th.insertAdjacentHTML('beforeend', `<span class="n">${n}</span>`);
     $('textarea', el).addEventListener('input', e => {
       // a line typed back to the signed-off wording is no longer an edit
+      if (e.target.value.length > 600) e.target.value = e.target.value.slice(0, 600);      // the link keeps 600 characters a line
       if (e.target.value === fill(baseText(s))) delete S.edits[s.id]; else S.edits[s.id] = e.target.value;
       S.approved = false; $('.tags', el).innerHTML = reviewTags(s); renderAudit(); updateApprove();
     });
@@ -2112,9 +2118,9 @@ function renderReview(){
   $('#band-text').textContent = $('#f-age').value ? `Age ${S.age} · ages ${BANDLABEL()} version · change the age on the first screen` : `Ages ${BANDLABEL()} version · pick the age on the first screen`;
   if (!S.summary) S.summary = defaultSummary();
   const labels = {found:'What we found', means:'What it means', todo:'What to do', seek:'Get help if'};
-  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always included</span>' : ''}</b><textarea id="sum-${k}" rows="3">${esc(S.summary[k])}</textarea></label>`).join('')
+  $('#summary-edit').innerHTML = Object.keys(labels).map(k => `<label class="sum-field ${k}"><b>${labels[k]}${k === 'seek' ? ' <span class="pill red" style="text-transform:none;letter-spacing:0">Always included</span>' : ''}</b><textarea id="sum-${k}" rows="3" maxlength="1200">${esc(S.summary[k])}</textarea></label>`).join('')
     + '<p class="notice" id="seek-note" hidden style="margin:0;color:var(--danger)">"Get help if" is always included, so it can\'t be empty.</p>';
-  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { S.summary[k] = e.target.value; if (e.target.value === defaultSummary()[k]) S.sumEdited.delete(k); else S.sumEdited.add(k); S.approved = false; updateApprove(); }));
+  Object.keys(labels).forEach(k => $('#sum-' + k).addEventListener('input', e => { if (e.target.value.length > 1200) e.target.value = e.target.value.slice(0, 1200); S.summary[k] = e.target.value; if (e.target.value === defaultSummary()[k]) S.sumEdited.delete(k); else S.sumEdited.add(k); S.approved = false; updateApprove(); }));
   renderAudit();
   updateApprove();
 }
@@ -2228,8 +2234,8 @@ function closeHandover(fromBack, toName, edit){
   // focus goes back where it came from, or to the empty name box after a re-show, or to the approve button
   const o = hoOpener; hoOpener = null;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const back = toName || (edit && fine) ? (v === 'choose' ? $('#f-name') : null)
-    : v === 'choose' && !nameOK() ? $('#f-name')
+  const back = toName ? (v === 'choose' ? $('#f-name') : null)
+    : v === 'choose' && (!nameOK() || (edit && fine)) ? $('#f-name')
     : o && o.isConnected && o.offsetParent && !o.closest('#handover, #toast') && o !== document.body ? o
     : ({choose: $('#go-qr'), review: $('#approve'), family: $('#fam-approve')})[v];
   if (back) back.focus({preventScroll: true}); else document.activeElement?.blur?.();      // never scroll the page under the clinician
@@ -2295,7 +2301,7 @@ const childOnScreen = () => !document.body.classList.contains('family-only')
   && (!$('#handover').hidden || S.approved || !!($('#f-name').value.trim() || $('#f-parent').value.trim() || $('#f-age').value));
 function idleCheck(){
   if (!childOnScreen()) return;
-  if ($('#c-play').getAttribute('aria-label') === 'Pause' && !document.hidden) { touchedAt = Date.now(); return; }      // the family is watching here
+  if ($('#c-play').getAttribute('aria-label') === 'Pause' && !document.hidden && !$('#stage .layer.on .qopt')) { touchedAt = Date.now(); return; }      // the family is watching here (a quiz waiting for a tap is not)
   const now = Date.now(), idle = now - touchedAt, away = hiddenAt ? now - hiddenAt : 0, code = !$('#handover').hidden;
   if (away >= IDLE_CARD || idle >= (code ? IDLE_CODE : IDLE_CARD)) {
     lastShown = null; clearFamily(); touchedAt = Date.now();
@@ -2376,6 +2382,8 @@ document.addEventListener('keydown', e => {
   $(`#${grp.id} [data-${key === 'langchip' ? 'langchip' : key}="${id}"]`)?.focus();
 });
 let ageKey = 0, ageKeyT = 0;
+const ageKeyOff = e => { if (ageKey && !(e.type === 'keydown' && /^[0-9]$/.test(e.key))) { clearTimeout(ageKeyT); ageKey = 0; } };
+addEventListener('keydown', ageKeyOff, true); addEventListener('pointerdown', ageKeyOff, true);
 const agesNote = () => toast('Hey Body videos are for ages 3 to 10.');
 $('#preview').addEventListener('click', () => go('family'));
 function estimate(s){ if (s.kind === 'quiz') return 30000; if (voiceOK(s)) return Math.max(4500, (s.lead || 450) + s.vdur * 1000 + 950); const w = sceneText(s).split(/\s+/).length; return Math.max(3800, w * 390 + 1400) + (s.lead || 0); }
@@ -2384,7 +2392,8 @@ const estTotal = () => activeScenes().reduce((a, s) => a + estimate(s), 0);
 /* ---------- family ---------- */
 function renderFamily(){
   if (!S.summary) S.summary = defaultSummary();
-  $('#grown').lang = $('#fam-title').lang = S.lang;
+  $('#grown').lang = $('#fam-title').lang = $('#stage').lang = $('#caption').lang = S.lang;
+  $('#fam-title').dir = $('#start-label').dir = LANG().rtl ? 'rtl' : 'ltr';
   renderPickers();
   $('#fam-av').src = `avatars/${S.avatar}.jpg`;
   $('#fam-title').textContent = t('title');
@@ -2829,8 +2838,12 @@ $('#lib').innerHTML = TOPICS.map(x => `<div class="panel topic${x.approved ? '' 
 $('#lib').addEventListener('click', async e => {
   const b = e.target.closest('[data-topic-link]'); if (!b) return;
   const link = location.href.split('#')[0] + '#choose:' + b.dataset.topicLink;
+  const card = b.closest('.panel-b'); $('.ho-linkwrap', card)?.remove();
   try { await navigator.clipboard.writeText(link); toast('Link copied. It opens Hey Body with this video chosen, ready for a name: bookmark it, or put it next to the leaflet on your intranet.'); }
-  catch { toast(`Couldn't copy automatically. The link is ${link}`); }
+  catch {
+    const w = document.createElement('label'); w.className = 'ho-linkwrap'; w.style.marginTop = '8px'; w.textContent = "Couldn't copy automatically. Select the link and copy it:";
+    const i = document.createElement('input'); i.className = 'ho-link'; i.readOnly = true; i.value = link; w.append(i); card.append(w); i.focus(); i.select();
+  }
 });
 // step 1 says how many topics are on the way in one line; their names are under "About the scenes", never choosable
 { const n = TOPICS.filter(x => !x.approved).length;

@@ -59,7 +59,9 @@ a device the clinician taps the video once and types their own name once.
      (English, Mandarin, Arabic, Vietnamese; the translations are marked as drafts).
    - Typing an age: 3 to 9 pick that age, and "1" waits a moment for a second digit, so "10" picks
      10. Anything else (0, 1, 2, 11 and up) leaves the age as it was and says "Hey Body videos are
-     for ages 3 to 10." (Before, "11" quietly picked 10 and "2" did nothing.)
+     for ages 3 to 10." (Before, "11" quietly picked 10 and "2" did nothing.) A "1" left waiting is
+     forgotten as soon as another key is pressed or the screen is tapped, so the message never
+     arrives after a valid age has been chosen.
    - On a phone, while the name is typed, the page scrolls just enough that the age row sits above
      the on-screen keyboard (under the name box, never past its label), so the age can be tapped
      without closing the keyboard first. Tested with a simulated keyboard, not yet on a real phone.
@@ -107,9 +109,10 @@ a device the clinician taps the video once and types their own name once.
    video buddy there: it changes the buddy only, keeps the approval and redraws the code.
    **No phone camera? Play it on this screen** opens the family page on this screen. Along the
    bottom: **← Change something** (back to the card, with the details kept; approval is cleared
-   only if something is changed; with a mouse or keyboard the cursor goes into the name box with
-   the name selected, because a typo is the usual reason; on a touch screen it doesn't, so the
-   keyboard doesn't pop up), **Copy for notes** (below), **Copy link** (if the browser won't copy,
+   only if something is changed; on the card, with a mouse or keyboard, the cursor goes into the
+   name box with the name selected, because a typo is the usual reason; on a touch screen it
+   doesn't, so the keyboard doesn't pop up; from the storyboard or the preview, the cursor goes
+   back to that page's approve button, as before), **Copy for notes** (below), **Copy link** (if the browser won't copy,
    the link appears in a box with "Select the link and copy it") and **Done · next family**.
    Escape, or the browser's Back (an iPad edge-swipe), also goes back to
    the card, which then says "Mia's code has been shown" with **Show it again** and
@@ -125,7 +128,7 @@ a device the clinician taps the video once and types their own name once.
    is), and says "(Demo with the sample child.)" for the demo. A translation is named with "draft
    translation (not yet certified)", a saved recipe by its name, and changes are listed as on the
    read-back. If the browser won't copy, the line appears in a box to copy by hand. The button is
-   hidden on phones, where nobody writes notes.
+   hidden on phones (upright or held sideways, whatever their width), where nobody writes notes.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The chosen video stays ticked (it is not about a
    child); its scenes and questions go back to its recipe, the scene list folds away, and the card
@@ -141,12 +144,15 @@ a device the clinician taps the video once and types their own name once.
    everything about the child, as **Done** does, and says "Cleared after 5 minutes without use.
    Nothing about the child was kept." That message stays until the next touch, so the next
    clinician sees why the card is blank. It never clears while the video is playing on the
-   clinic's screen, or on a family's own page. Only the time of the last touch is kept, in memory.
+   clinic's screen, or on a family's own page. A quiz question waiting for a tap doesn't count as
+   playing: if nobody answers for 5 minutes, the screen clears. Only the time of the last touch is kept, in memory.
 4. **Change the wording** (`#review`, optional, from the read-back's **Change the wording**
    link): the storyboard. It opens once a video is chosen and the child's name, age and the
    clinician's name are in, so it never shows stand-in names; before that its address goes back
    to what is missing. The clinician can switch optional scenes, edit a line (an edited scene is tagged
-   "Edited · not the signed-off wording") or the parent summary, change the language or buddy,
+   "Edited · not the signed-off wording") or the parent summary (a line holds up to 600
+   characters and a summary part up to 1200, which is what the family's link keeps, so the
+   clinician approves exactly what the family reads), change the language or buddy,
    watch the video and approve from there. The age is shown, not changed, here (it is set on the
    card). Any change is listed on the card's read-back before approving. Changing the child's or
    doctor's name, or the age, resets hand edits (they carry the old name or age wording) and
@@ -159,7 +165,8 @@ a device the clinician taps the video once and types their own name once.
 6. **About the scenes** (`#library`): every topic, approved or on the way, with its sign-off
    details. The approved topic has a **Use this video** button, which ticks it in the library
    and goes back to the card with the cursor in the name box, and **Copy a link to this video**.
-   Topics on the way are shown muted, with no buttons.
+   Topics on the way are shown muted, with no buttons. If the browser won't copy, the link
+   appears in a box under the button, selected, to copy by hand.
 
    **A link for each video.** `#choose:heart-murmur` opens Hey Body with that video already
    ticked and the cursor in the name box, even on a device that has never used it. It's for a
@@ -253,19 +260,27 @@ code may only open for people who can see the artifact.
 - **A damaged link** (cut short when pasted, or a phone that can't read it) shows "This link
   didn't open fully. Part of the link may be missing, or this phone couldn't read it. Please scan
   the code again, or ask the clinic for a new one." and nothing else: no video, no names. (It used
-  to show the sample child's video, which a parent could take for another child's.)
+  to show the sample child's video, which a parent could take for another child's.) A link cut
+  right after `#family:` gets the same message. While any link is being read (a fraction of a
+  second), the page shows only its header, so the page's built-in sample ("Mia", "Dr Sarah") is
+  never painted, not even for a frame. A message left from a link opened earlier in the same tab
+  is taken off when the next one opens.
 - **Older phones.** Phones whose browser can't unpack the code itself (iPhone Safari before
   iOS 16.4) unpack it with a small bundled library (`vendor/tiny-inflate.js`). A link cut short
   stops with the damaged-link message instead of guessing.
 - **Language on the family page.** For a link without hand edits, the parent can switch
-  language as before. If the clinician changed the wording or the summary, those edits are in one
-  language only, so the other languages are greyed out in the menu and the page stays exactly as
-  approved. (Before, switching language dropped the clinician's edits.)
+  language as before. If the clinician changed the wording of a scene in the video, or the
+  summary, those edits are in one language only, so the other languages are greyed out in the menu
+  and the page stays exactly as approved. (Before, switching language dropped the clinician's
+  edits.) An edit to a scene that was later taken out of the video doesn't count.
 - **Screen readers.** The page says it is in English, and the translated parts of the family
-  page say their own language. The two English-only panels on a translated page ("Keep the
-  conversation going", "Rewatch any time") stay left to right on an Arabic page, so their full
-  stops no longer jump to the wrong end. Captions in the player don't carry a language yet (the
-  player was left unchanged).
+  page say their own language: the title, the video's cards and play button, the captions and the
+  grown-ups' panels. The player's own buttons stay English, as they are. The two English-only
+  panels on a translated page ("Keep the conversation going", "Rewatch any time") stay left to
+  right on an Arabic page, so their full stops no longer jump to the wrong end, and the Arabic
+  title and play button run right to left, so the child's name comes where an Arabic reader
+  expects it. (The language is set on the player's area from outside it; the player itself was
+  left unchanged.)
 
 ## Saved recipes
 

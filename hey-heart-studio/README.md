@@ -131,7 +131,8 @@ a device the clinician taps the video once and types their own name once.
    translation (not yet certified)", a saved recipe by its name, and changes are listed as on the
    read-back. If the browser won't copy, the line appears in a box to copy by hand. The button is
    hidden on phones (upright or held sideways, whatever their width), where nobody writes notes.
-   A short browser window on a desktop or laptop (one with a mouse) keeps it.
+   A short browser window on a desktop or laptop (one with a mouse) keeps it, unless the window
+   is also narrower than 640 pixels, where four buttons don't fit in one row.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The chosen video stays ticked (it is not about a
    child); its scenes and questions go back to its recipe, the scene list folds away, and the card

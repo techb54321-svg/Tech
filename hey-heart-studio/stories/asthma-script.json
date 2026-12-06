@@ -1,0 +1,1402 @@
+{
+ "topic": {
+  "id": "lungs-asthma",
+  "noun": "asthma",
+  "narrator": "Lungs",
+  "libraryLine": "Lungs and Leo explore squeezy tubes, the blue puffer and the spacer step by step, and what to do if breathing gets hard.",
+  "version": "v0.1 draft",
+  "bandHint": {
+   "little": "Shorter, simpler words. Leaves out the slow-breath, 4-4-4 first-aid and thunderstorm scenes, and says 'ambulance' instead of Triple Zero.",
+   "mid": "The standard script.",
+   "big": "More detail: airways, bronchial tubes, inflammation and mucus, and the first-aid puff counts."
+  }
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "kind": "title",
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "A special video for {name}, from {doctor}.",
+   "little": "A special video for {name}, from {doctor}.",
+   "big": "A special video for {name}, from {doctor}.",
+   "desc": "Title card: a special video for the child, from you",
+   "visual": null
+  },
+  {
+   "id": "hello",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "Hellooo! It's us, your lungs! Every bubble you blow is made with our air. Let's blow one together... whooo! Now let's find out about asthma!",
+   "little": "Hellooo! It's us, your lungs! Let's blow a bubble together... whooo! Now let's learn about asthma!",
+   "big": "Hellooo! It's us, your lungs! Every bubble you blow, every laugh and every word you say is made with air from us. Let's blow one together... whooo! Now, let's explore asthma, and your puffer and spacer.",
+   "desc": "Lungs says hello while the child blows a bubble, and says the video is about asthma",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A sunny felt backyard at golden hour: stitched grass, a clay garden tap, a washing line with tiny felt socks. Leo (a felt boy puppet of about six with brown skin, curly black yarn hair, a mustard-and-red striped T-shirt, denim shorts and red sneakers) stands in the middle, cheeks puffed, blowing one big shimmering soap bubble from a chunky felt bubble wand. Lungs (a cheerful pair of needle-felted lungs in soft coral pink: two plump rounded lobes joined at the top by a short ribbed felt windpipe, a round white eye with a black bead pupil on each lobe and one wide stitched smile where the lobes meet, rosy cheeks, tiny felt arms, stubby legs in pale-blue sneakers, and a little pale-blue knitted beanie on top of the windpipe) peeks up from behind a clay flowerpot beside him, eyes wide with delight. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "A big bubble slowly swells from Leo's wand and floats up, as Lungs pops up from behind the flowerpot and waves both little arms.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "home",
+   "kind": null,
+   "core": true,
+   "task": "breathe",
+   "notFor": [],
+   "text": "We live in your chest, behind your ribs. Take a big breath in... we fill up like balloons! Now breathe out slowly... ahhh.",
+   "little": "We live in your chest. Big breath in... we get big like balloons! Breathe out... ahhh.",
+   "big": "We live in your chest, safe behind your ribs, one on each side of your heart. Breathe in: we fill with air like two balloons. Breathe out slowly... ahhh.",
+   "desc": "Where the lungs live: hands on chest, a big breath in, a slow breath out",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "Leo sits cross-legged on a felt picnic rug in the backyard, both hands resting flat on his chest, eyes closed and smiling. Lungs sits beside him in the same pose, round and relaxed, with two pastel felt balloons tied to a fence post behind them. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo's shoulders lift as he breathes in while Lungs puffs up round like the balloons, then both gently sink as they breathe out.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "tubes",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "When you breathe in, air zooms down lots of little breathing tubes into us. Most of the time, they're wide open, like slides at the park. Wheee!",
+   "little": "Air zooms down little tubes into us. Most of the time, they're wide open. Wheee!",
+   "big": "Air travels down your windpipe, then into smaller and smaller tubes called airways, or bronchial tubes. They branch out like an upside-down tree. Most of the time, they're wide open.",
+   "desc": "The breathing tubes (airways), which are usually wide open",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A felt playground whose play equipment is one big, wide, open tube slide in soft pink felt that branches into smaller and smaller slides, like an upside-down tree. Tiny cotton-wool air puffs with dot eyes queue at the top. Lungs waits at the bottom with arms open; Leo cheers from the side. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The little cotton-wool air puffs whizz down the wide branching slides and tumble happily into Lungs' arms.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "flare",
+   "kind": null,
+   "core": true,
+   "task": "tube",
+   "notFor": [],
+   "text": "But with asthma, our tubes can get grumpy. They squeeze tight, swell up inside and get sticky. That's a flare-up! It's like breathing through a thin straw.",
+   "little": "But with asthma, sometimes our tubes get grumpy and squeeze tight. That's a flare-up. Like breathing through a teeny straw!",
+   "big": "Asthma means our airways can get inflamed. In a flare-up, the muscle in their walls squeezes tight, the lining swells, and sticky mucus can clog them. It's like breathing through a thin straw.",
+   "desc": "What asthma is: in a flare-up the tubes squeeze tight, swell and get sticky, like breathing through a thin straw",
+   "descLittle": "What asthma is: in a flare-up the tubes get grumpy and squeeze tight, like breathing through a teeny straw",
+   "visual": {
+    "chars": [
+     "Lungs"
+    ],
+    "frame": "The same pink felt tube slide, now pinched narrow in the middle by a soft red wool band, its inside puffy and a little swollen, with a few small blobs of glossy clear clay goo stuck to the walls. One cotton-wool air puff is wedged in the narrow part. Lungs peers in from the side with a comic 'oh dear' face, not frightened. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The red band slowly squeezes the tube narrower and the little air puff wriggles through, slow and squished, as Lungs puffs out its cheeks.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "signs",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "When our tubes get tight, they give you clues: a cough, a whistly wheeze, a tight chest, a sore tummy, or feeling puffed out. Tell a grown-up straight away!",
+   "little": "Cough, cough? Wheeze, wheeze? A sore tummy? Breathing feels hard? Tell a grown-up straight away!",
+   "big": "When our airways flare up, you might cough, wheeze, feel short of breath, or have a tight chest. Some kids get a sore tummy or feel really tired. Don't wait: tell an adult straight away.",
+   "desc": "Signs of a flare-up (cough, wheeze, tight chest, sore tummy, puffed out): tell a grown-up straight away",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs",
+     "Mum"
+    ],
+    "frame": "A felt park on a bright afternoon. Leo has stopped playing near a felt see-saw, one hand on his chest, a tiny puff of cotton-wool cough cloud in front of his mouth. Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes) stands nearby on the path. Lungs, by Leo's red sneakers, points towards her. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo gives a little cough, then hurries over and tugs his mum's sleeve, and Lungs gives a big thumbs-up.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "reliever",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "When our tubes get tight, here comes your blue or grey puffer! It's called a reliever. It helps our tubes relax and open, fast. Keep it close, wherever you go!",
+   "little": "When our tubes get tight, the blue puffer helps them open up. Phew!",
+   "big": "When our airways tighten, your reliever puffer comes to the rescue. It's usually blue or grey. It relaxes the squeezing muscles fast, and keeps the airways open for a few hours. Keep it with you at home, school and sport.",
+   "desc": "The reliever puffer (blue or grey) opens the tubes fast: keep it close, wherever you go",
+   "visual": {
+    "chars": [
+     "Lungs"
+    ],
+    "frame": "A felt playground stage under a soft spotlight: a plain blue felt-and-clay puffer (L-shaped inhaler, no label, no writing) stands centre stage on a clay rock like a hero. Lungs stands beside it in a tiny red felt cape, hands on hips. Behind them, the pink felt tube slide from before, still pinched in the middle. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The puffer gives a little hop, a soft blue sparkle drifts over to the slide, and the pinched tube loosens and opens wide as Lungs' cape flutters and it sighs happily.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "spacer",
+   "kind": null,
+   "core": true,
+   "task": "shake",
+   "notFor": [],
+   "text": "Spacer steps! This see-through helper is your spacer. Take the cap off your puffer. Shake, shake, shake! Then the puffer goes into the spacer, standing tall like a tower.",
+   "little": "Spacer steps! Cap off. Shake, shake, shake! Puffer in the spacer. Ready!",
+   "big": "Now for the spacer steps. This clear chamber is your spacer. Take the cap off, check with your grown-up that the puffer isn't empty or out of date, shake it well, then push it upright into the spacer.",
+   "desc": "Spacer steps: cap off, shake, puffer upright into the end of the spacer (8–10 also: check it isn't empty or out of date)",
+   "visual": {
+    "chars": [
+     "Lungs"
+    ],
+    "frame": "A wooden felt tabletop: a clear plastic spacer tube (mouthpiece at one end, the puffer fitting into the other) lies on its side, and beside it stands the blue puffer with its little cap on. Lungs leans in and peers through the clear spacer like a telescope, one bead eye hugely magnified. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Two short clips. Clip A (5 s): the puffer's cap pops off by itself and the puffer jiggles side to side as if shaken. Cut at 'Then'. Clip B (5 s): the puffer hops upright into the end of the spacer with a click, and Lungs claps.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "mouthpiece",
+   "kind": null,
+   "core": false,
+   "task": "seal",
+   "notFor": [],
+   "text": "Pop the mouthpiece between your teeth, then close your lips around it, nice and tight, like a fishy kiss. No gaps, so no medicine sneaks out!",
+   "little": "Teeth on the mouthpiece, lips closed tight, like a fishy kiss!",
+   "big": "Hold the mouthpiece between your teeth and seal your lips around it, with no gaps. That way the medicine goes in, instead of leaking out the sides.",
+   "desc": "Spacer step 2 (mouthpiece): teeth on it, lips sealed tight, no gaps (most children aged 4 and over)",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "Close-up at a felt table: Leo sits up straight holding the clear spacer level with both hands, the blue puffer upright in the far end, his lips sealed snugly around the mouthpiece and his eyes smiling. Beside him, Lungs makes exaggerated fish lips. A small orange felt goldfish bobs in a clay fishbowl in the background. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Lungs puckers up big fish lips to copy Leo, and the goldfish in the bowl behind them puckers too.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "mask",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Your spacer has a soft little mask. Your grown-up holds it over your nose and mouth, snug as a hug, with no gaps. Keep it on while you breathe!",
+   "little": "Your spacer has a soft mask. It goes over your nose and mouth, snug as a hug!",
+   "big": "Your spacer has a mask. It covers your nose and mouth with a snug seal and no gaps. Keep it on the whole time you breathe, while your grown-up holds it gently in place.",
+   "desc": "Spacer step 2 (mask): held snug over nose and mouth, no gaps, kept on while breathing (usually children under about 4)",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Mum",
+     "Lungs"
+    ],
+    "frame": "A cosy felt lounge room with a patchwork couch. Leo sits on the lap of Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes); a small round clear mask on the end of the clear spacer covers his nose and mouth, the blue puffer upright in the far end, and her sage-green cardigan arm holds it gently in place. Beside them, a fluffy felt teddy wears its own tiny felt mask, and Lungs sits on the armrest. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo's eyes smile above the mask and his chest rises and falls calmly, the teddy's tummy rises and falls in time, and Lungs nods along.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "puff",
+   "kind": null,
+   "core": true,
+   "task": "breaths",
+   "notFor": [],
+   "text": "Spacer on your mouth, snug, no gaps! Press once: psst! One puff floats into the spacer. Breathe in... and out, slow and gentle, four times. Count on your fingers!",
+   "little": "Spacer on, snug, no gaps! Press once: psst! Now four slow breaths, in and out. Count on your fingers!",
+   "big": "Seal the spacer snugly to your mouth, with no gaps. Press once to release one puff into the spacer, then breathe in and out normally four times, keeping the spacer in place the whole time.",
+   "desc": "Spacer step 3 (fits mouthpiece or mask): spacer snug on the mouth with no gaps, press once, then 4 slow, gentle breaths in and out, counted on fingers",
+   "visual": {
+    "chars": [
+     "Leo"
+    ],
+    "frame": "Side view of the clear spacer held level, the blue puffer upright in its far end. The frame is cropped at Leo's chin, so only his mustard-and-red striped T-shirt chest shows behind the tube (works for mouthpiece and mask alike). Inside the spacer, a soft white puff of felt-fibre mist has just bloomed. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The mist inside the spacer drifts toward the near end and fades a little with each slow rise and fall of Leo's striped chest.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "again",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "One puff at a time! For the next puff, shake again, press once, and four more breaths. Your grown-up knows how many puffs you need. Then cap back on!",
+   "little": "One puff at a time. Shake again for the next one! Then cap back on.",
+   "big": "Only one puff goes in the spacer at a time. For each puff, shake again, press once, and take four breaths. Your doctor and grown-up know how many puffs you need. Finished? Cap back on.",
+   "desc": "One puff at a time: shake again before each puff; the grown-up knows how many; cap back on",
+   "visual": {
+    "chars": [
+     "Leo"
+    ],
+    "frame": "Felt tabletop: the blue puffer stands in the end of the clear spacer, its little cap lying nearby. Leo sits behind the table, proud, holding up one finger. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Two short clips. Clip A (8 s): the puffer, standing in the end of the spacer, jiggles side to side as Leo holds up one finger. Cut at 'Then'. Clip B (5 s): the cap hops back onto the puffer and Leo nods.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "slowbreath",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [
+    "little"
+   ],
+   "text": "A big-kid trick from your doctor, for when you're well: one slow, deep breath in through the spacer, hold it, breathe out. In a flare-up, stick to four normal breaths.",
+   "little": "Big-kid trick: one slow breath in through the spacer, hold it, breathe out.",
+   "big": "When you're well, there's another way your doctor showed you: breathe in slowly and deeply through the spacer, hold your breath for about five to ten seconds, then breathe out. In a flare-up, stick to four normal breaths.",
+   "desc": "Older children: one slow, deep breath in through the spacer and hold, when well; in a flare-up, four normal breaths (tick only if you teach this method)",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "Leo sits tall on a wooden park bench, the clear spacer at his lips, with Lungs sitting next to him. Both have their eyes squeezed shut in comic concentration. Autumn felt leaves on the path. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo's chest slowly rises as he breathes in through the spacer while Lungs puffs up beside him; they hold still with lips gently closed and eyebrows raised (no puffed-out cheeks), then both let the breath out with a happy sigh.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "clean",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Your spacer likes a bubble bath too! Warm, soapy water, then let it drip dry. No rinsing and no towel, so medicine won't stick to the sides.",
+   "little": "Your spacer has a bubble bath! Then it drips dry. No towel!",
+   "big": "Your spacer needs washing too, as its instructions say: warm water with dishwashing liquid, no rinsing, then let it drip dry. Don't wipe it dry, because wiping makes the medicine stick to the sides.",
+   "desc": "Spacer care: warm water with dishwashing liquid, no rinsing, drip dry, no towel (or as the spacer's own instructions say)",
+   "visual": {
+    "chars": [
+     "Lungs"
+    ],
+    "frame": "A felt kitchen sink full of shiny felt bubbles and a little rubber duck; the clear spacer (puffer removed) floats in the soapy water. Lungs stands on the bench with its sleeves pushed up, smiling. Beside the sink, an empty wooden dish rack. No tap running, no towel in sight. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Bubbles float up as the spacer bobs beside the duck, then it hops by itself onto the dish rack, one shiny drip falls off, and Lungs gives a thumbs-up.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "help",
+   "kind": null,
+   "core": true,
+   "task": "tall",
+   "notFor": [],
+   "text": "Breathing feels hard? Tell a grown-up and sit up tall. It's okay to feel scared. A grown-up will stay with you and help with your puffer and spacer.",
+   "little": "Breathing feels hard? Tell a grown-up and sit up tall. Feeling scared is okay. A grown-up will stay and help.",
+   "big": "If breathing feels hard, tell an adult and sit upright. Feeling scared is okay. A grown-up stays with you and gives four separate puffs of your reliever through the spacer, four breaths for each.",
+   "desc": "When breathing is hard: tell a grown-up, sit up tall, feeling scared is okay; a grown-up stays and helps with the puffer and spacer",
+   "descLittle": "When breathing is hard: tell a grown-up, sit up tall, feeling scared is okay; a grown-up stays and helps",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Mum",
+     "Lungs"
+    ],
+    "frame": "A calm, sunlit felt lounge room in the afternoon. Leo sits upright in a squashy felt armchair, back straight. Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes) kneels beside him, calm and smiling, one hand on his back; the blue puffer in the clear spacer rests ready on the cushion. Lungs perches on the armrest with one small arm on Leo's shoulder. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo takes slow, steady breaths and his shoulders relax as his mum gently rubs his back and Lungs pats his shoulder.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "firstaid",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [
+    "little"
+   ],
+   "text": "Asthma first aid goes four, four, four! Four puffs, one at a time, four breaths each. Wait four minutes. Still hard? Four more puffs. Still hard? Grown-ups call Triple Zero.",
+   "little": "Grown-ups know asthma first aid: four puffs, four breaths each, wait four minutes.",
+   "big": "Asthma first aid is four, four, four. Sit up. Four reliever puffs, one at a time, four breaths each. Wait four minutes. Still not breathing normally? Four more puffs. Still not normal? A grown-up calls Triple Zero.",
+   "desc": "Asthma first aid 4 x 4 x 4: 4 puffs, 4 breaths each, wait 4 minutes, 4 more; a grown-up calls 000 if breathing is still not normal",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Mum"
+    ],
+    "frame": "The same calm lounge room. Leo sits upright on the couch with the clear spacer and blue puffer resting on his lap; Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes) sits close beside him. On the coffee table stands a big, friendly felt sand-timer with a smiling face. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Sand trickles through the felt timer while Leo breathes calmly and his mum gives him an encouraging nod.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "helpers",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "If breathing is still hard, your grown-up will call Triple Zero, and kind ambulance helpers will come. They know just how to help kids breathe easy again.",
+   "little": "If breathing is still hard, your grown-up will call an ambulance, and kind helpers will come.",
+   "big": "If breathing still isn't back to normal, or it gets worse, your grown-up calls Triple Zero for an ambulance, and keeps giving puffs until help arrives. Paramedics are experts at helping kids breathe easy again.",
+   "desc": "If breathing is still hard (not back to normal), the grown-up calls 000 and kind ambulance helpers come to help the child breathe easy again",
+   "descLittle": "If breathing is still hard, the grown-up calls an ambulance and kind helpers come (000 is not said)",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Mum",
+     "Lungs",
+     "Paramedic"
+    ],
+    "frame": "A bright, sunny afternoon on a quiet felt street, seen from inside Leo's lounge room. Leo sits upright on the couch by the front window, calm and smiling, with Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes) beside him; the blue puffer in the clear spacer rests on her lap, ready. Outside, a friendly rounded felt ambulance (no lettering) has stopped with its lights glowing softly, and a kind felt paramedic with a bag walks up the garden path. Lungs stands on the windowsill. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The paramedic looks up and gives Leo a warm wave, Leo waves back, and Lungs gives a thumbs-up.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "triggers",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Let's be trigger spotters! Triggers are things that can make our tubes tight, and everyone has different ones. The most common one is a cold. Achoo!",
+   "little": "Let's go spotting! Some things can make our tubes tight, like a cold. Achoo!",
+   "big": "Let's be trigger spotters. Triggers are things that can set off a flare-up, and everyone has different ones. The most common is a cold or another virus, and lots of flare-ups happen when school goes back after the summer holidays.",
+   "desc": "Triggers: things that can bring on a flare-up, different for each child; colds are the most common",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A felt garden hedge at midday. Lungs tiptoes along it holding a big felt magnifying glass, with Leo creeping behind in a felt explorer hat. A small grey felt cloud character with a big red nose (the Sniffles) peeks over the top of the hedge. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The Sniffles cloud pops up and does a big achoo that puffs out sparkly specks; Lungs ducks, then giggles with Leo.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "smoke",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "We really don't like smoke: from cigarettes, vapes, wood heaters or bushfires. Even smoky clothes can bother us! Fresh air is our favourite.",
+   "little": "We don't like smoke. Fresh air is our favourite!",
+   "big": "Smoke really bothers our airways: cigarette smoke, vape mist, wood heaters, campfires and bushfire smoke. Even the smell of smoke on clothes can set us off. Smoke-free homes and cars are best for us.",
+   "desc": "Smoke (cigarettes, vapes, wood heaters, bushfires), even on clothes, bothers the lungs: fresh air is best",
+   "descLittle": "Smoke bothers the lungs: fresh air is best",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A bright felt kitchen with the window wide open onto a green garden. A small grumpy puff of grey wool smoke with a frowning face hovers by the window. Leo and Lungs stand facing it. Fresh-air ribbons in pale blue and green curl in from outside. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo and Lungs flap their arms and waft the grumpy smoke puff out of the open window, and the fresh-air ribbons swirl in around them.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "allergy",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Some tubes are fussy about dust mites, pollen, pet fur or mould. Sniff, sniff! Your doctor can help find out if any of them bother our tubes.",
+   "little": "Some tubes don't like dust, pollen or pet fur. Sniff, sniff!",
+   "big": "Some airways react to allergens: tiny dust mites, pollen, animal fur and mould. Your doctor can help work out which ones, if any, set off our flare-ups.",
+   "desc": "Allergen triggers: dust mites, pollen, pet fur, mould; the doctor helps find out which matter",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A felt garden in full bloom. Fluffy dandelion-style pollen puffs drift in the air, and a friendly fluffy ginger felt cat sits on the garden path. Leo and Lungs stand nearby. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Pollen puffs float past as the cat flicks its tail, and Leo wrinkles his nose while Lungs fans the air.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "storm",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [
+    "little"
+   ],
+   "text": "In spring and early summer, a big storm can whirl grass pollen around and make our tubes tight. On stormy days, stay inside with your blue puffer close. You're ready!",
+   "little": "In spring, big storms can blow pollen around. Stay inside, puffer close!",
+   "big": "In spring and early summer, a thunderstorm can sweep up grass pollen and bring on a flare-up: thunderstorm asthma. When a storm is coming, stay indoors with windows shut and your reliever close. Breathing hard? Tell a grown-up.",
+   "desc": "Thunderstorm asthma (spring and early summer): on stormy days stay indoors (8–10 also: windows shut) with the reliever close",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "Inside a cosy felt bedroom at dusk, the window shut, soft rain on the glass. Outside, gentle grey felt clouds drift over a paddock of tall golden felt grass. Leo and Lungs sit snugly on the window seat, with the blue puffer and clear spacer on the cushion beside them. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Felt grass sways and tiny pollen specks swirl outside the window as the clouds drift past, while Leo and Lungs stay snug and calm.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "preventer",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Your preventer is like a shield for us! It calms our tubes slowly, bit by bit. Have it every day, even when you feel great. Tight tubes? Reliever time!",
+   "little": "Your preventer medicine is a shield for us. Have it every day, even when you feel great!",
+   "big": "Your preventer works like a shield. Used every day, even when you feel well, it slowly calms the swelling in our airways, so flare-ups are less likely. In a flare-up, use your reliever instead.",
+   "desc": "The daily preventer (if prescribed): a shield that calms the tubes slowly; every day, even when well; in a flare-up, the reliever is used instead (no device shown)",
+   "visual": {
+    "chars": [
+     "Lungs",
+     "Leo"
+    ],
+    "frame": "A sunny felt breakfast table in the morning: a bowl of cereal, a clay toast rack and a little orange-juice glass. Lungs stands on the table like a small knight, holding up a round felt shield stitched with a smiley sun. Behind it, calm, relaxed pink wool breathing tubes. Leo grins from his chair. No medicine or inhaler is shown, so the scene suits any preventer. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Lungs raises the shield with a proud ta-da as a soft golden glow spreads over the calm pink tubes and Leo claps.",
+    "seconds": 10
+   },
+   "descLittle": "The daily preventer (if prescribed): a shield; every day, even when well (no device shown)"
+  },
+  {
+   "id": "rinse",
+   "kind": null,
+   "core": false,
+   "task": "swish",
+   "notFor": [],
+   "text": "After your preventer puffer, take a sip of water, swish it round your mouth, and spit it out. Swish, swish... ptoo! That keeps your mouth happy.",
+   "little": "After your preventer puffer: sip, swish, swish... and spit! Ptoo!",
+   "big": "After each dose of your preventer puffer, rinse your mouth with water and spit it out. Brushing your teeth and tongue works too. That clears away any medicine left in your mouth.",
+   "desc": "After an inhaled preventer puffer: rinse the mouth with water and spit (or brush teeth and tongue). Tick only for an inhaled-steroid preventer, not a tablet.",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "A bright felt bathroom with little square felt tiles. Leo stands on a step stool at the basin, cheeks puffed full of water; a small clear cup and a toothbrush in a holder sit on the basin edge. Lungs sits on the other side of the basin. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo swishes with big puffy cheeks, side to side, then spits into the basin with a comic splash as Lungs claps.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "sport",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Running and sport can sometimes make our tubes tight, but you can still play! Warm up first and cool down after. Chest feels tight? Stop, and tell a grown-up.",
+   "little": "You can run and play! Start slow, then go fast. Chest feels tight? Stop and tell a grown-up!",
+   "big": "Exercise and cold, dry air can make our airways tighten, but sport is still for you! Warm up and cool down. If your chest gets tight while you play, stop and tell an adult.",
+   "desc": "Sport: warm up and cool down; if the chest gets tight, stop and tell a grown-up",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "A green felt sports oval with white-stitched lines and a clay goalpost. Leo, in his red sneakers, does big arm circles; Lungs copies him with its tiny arms. A red felt soccer ball rests at their feet. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo and Lungs do big arm circles together, then Leo jogs off after the soccer ball.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "prepuff",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Your doctor says to use your blue puffer and spacer before sport. So, puffer first, then warm up... and off you go!",
+   "little": "Before running games, puffer and spacer first. Then off you go!",
+   "big": "Your doctor has said to use your reliever with the spacer before exercise. Do that first, then warm up properly, and cool down afterwards. Then go for it: footy, netball, swimming, whatever you love!",
+   "desc": "Reliever with the spacer before sport (tick only if you have advised it), then warm up",
+   "visual": {
+    "chars": [
+     "Leo"
+    ],
+    "frame": "The edge of a felt sports oval with orange felt cones on the grass. Leo sits on a bench beside his open backpack, the blue puffer and clear spacer resting on top of it. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo zips up the backpack, hops off the bench and does a few cheerful warm-up arm circles and knee lifts.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "plan",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Your grown-ups have an asthma action plan from your doctor. It says what to do. Your school gets a copy, and a spare puffer and spacer go in your bag!",
+   "little": "Your grown-ups have a special asthma plan from your doctor. It says what to do!",
+   "big": "Your asthma action plan is your written instructions: your medicines, what extra to take if you're getting worse, and what to do in a flare-up. Your school, coach and anyone who looks after you should have a copy.",
+   "desc": "The written asthma action plan: copies for school and carers; a spare reliever and spacer in the school bag (tick when the family has, or is getting today, a written plan)",
+   "descLittle": "The written asthma action plan from the doctor",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Mum",
+     "Teacher",
+     "Lungs"
+    ],
+    "frame": "A felt classroom doorway with a cork noticeboard, where a plain felt page with soft coloured blocks (no writing) is already pinned. Leo's mum (a kind felt puppet with brown skin, curly black yarn hair in a high bun, rosy cheeks, a sage-green cardigan over a cream top, mustard corduroy trousers and tan shoes) and a smiling felt teacher stand beside the noticeboard; Leo stands between them wearing a red felt backpack, the blue puffer and clear spacer peeking from its front pocket, and Lungs peeks out of the top. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo waves goodbye and skips into class while Lungs waves from the backpack.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "checkup",
+   "kind": null,
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Regular check-ups with your doctor help keep everything just right. Bring your puffer and spacer, and show off your best spacer moves!",
+   "little": "Your doctor will check how you're going. Show them your spacer moves!",
+   "big": "Regular check-ups with your GP keep your treatment right for you. Bring your puffers and spacer to show your technique, and tell them how often you've needed your reliever.",
+   "desc": "Regular GP check-ups: bring the puffer and spacer and show the steps",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Doctor",
+     "Lungs"
+    ],
+    "frame": "A cheerful felt GP's room with a clay potted plant and a felt height chart. Leo sits on the examination couch, proudly holding up the clear spacer for a friendly felt doctor (a generic doctor, not the real clinician). Lungs sits beside him swinging its stubby legs. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "The doctor claps and gives a thumbs-up as Leo beams and swings his red sneakers, and Lungs copies him.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "play",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "Lots and lots of kids have asthma, and they run, climb, swim and play. When our tubes are looked after, you can too! Woo-hoo!",
+   "little": "Lots of kids have asthma. And you can run and play! Woo-hoo!",
+   "big": "Lots of Aussie kids have asthma: about two in every classroom. When it's well looked after, it doesn't have to stop you playing sport, running or having fun. So go for it!",
+   "desc": "Lots of children have asthma (8–10: about two in every classroom); when it's looked after, they can run, swim and play",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "A sunny felt park, the big finale: Leo runs across the green wool grass with felt friends of many skin tones, a kite in the sky, and a stream of shimmering bubbles floating across the frame (a callback to the opening). Lungs bounces along beside Leo. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo races across the park through the floating bubbles, with Lungs bouncing happily beside him, puffing in and out.",
+    "seconds": 10
+   }
+  },
+  {
+   "id": "outro",
+   "kind": "end",
+   "core": false,
+   "task": null,
+   "notFor": [],
+   "text": "Remember: tight tubes? Tell a grown-up straight away. Your blue puffer and spacer help, one puff at a time. And you can run and play!",
+   "little": "Remember: tight tubes? Tell a grown-up! Your puffer and spacer help. And you can play!",
+   "big": "Remember: if your chest feels tight or breathing is hard, tell a grown-up straight away. Your reliever and spacer open our airways, one puff at a time. And with asthma looked after, you can run and play!",
+   "desc": "Recap card: tight tubes, tell a grown-up; puffer and spacer, one puff at a time; can run and play",
+   "visual": null
+  },
+  {
+   "id": "quiz",
+   "kind": "quiz",
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "Quiz time!",
+   "little": "Quiz time!",
+   "big": "Quiz time!",
+   "desc": "Three picture questions to check what the child understood",
+   "visual": null
+  },
+  {
+   "id": "award",
+   "kind": "award",
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "You did it! You're a Breathing Champion! Hooray!",
+   "little": "You did it! You're a Breathing Champion! Hooray!",
+   "big": "You did it! You're a real Breathing Champion!",
+   "desc": "Breathing Champion badge with the child's name",
+   "visual": null
+  },
+  {
+   "id": "teach",
+   "kind": "teach",
+   "core": false,
+   "task": "tell",
+   "notFor": [],
+   "text": "Now you be the teacher! Tell your grown-up the three things you found out.",
+   "little": "Now you be the teacher! Tell your grown-up three things!",
+   "big": "Now you be the teacher! Tell your grown-up the three things you found out.",
+   "desc": "Teach-back: the child tells their grown-up the three things",
+   "visual": null
+  },
+  {
+   "id": "bye",
+   "kind": null,
+   "core": true,
+   "task": null,
+   "notFor": [],
+   "text": "Goodnight! Breathe in... and out. We'll be right here, breathing with you, all night long. Sweet dreams!",
+   "little": "Goodnight! Breathe in... and out. We'll be right here, all night long.",
+   "big": "Goodnight! One slow breath in... and out. We'll be right here, breathing with you all night long. Sweet dreams, champion!",
+   "desc": "Goodnight from Lungs",
+   "visual": {
+    "chars": [
+     "Leo",
+     "Lungs"
+    ],
+    "frame": "Leo asleep in bed under a patchwork felt quilt, a crescent felt moon and stitched stars glowing through the window. Lungs is curled up on the pillow beside him, eyes closed, smiling. 16:9 handmade felt-and-clay stop-motion miniature, warm soft light, shallow depth of field.",
+    "motion": "Leo and Lungs breathe slowly in their sleep, rising and falling together, as a few last bubbles drift past the moonlit window.",
+    "seconds": 8
+   }
+  }
+ ],
+ "needs": {
+  "rinse": {
+   "ids": [
+    "preventer"
+   ],
+   "why": {
+    "little": "it starts \"After your preventer puffer…\", and the preventer scene is where the child meets their preventer",
+    "mid": "it starts \"After your preventer puffer…\", and the preventer scene is where the child meets their preventer",
+    "big": "it starts \"After each dose of your preventer puffer…\", and the preventer scene explains what a preventer does"
+   }
+  }
+ },
+ "quizTeaches": {
+  "en": [
+   "play",
+   "sport",
+   "outro"
+  ],
+  "zh": [
+   "play",
+   "sport",
+   "outro"
+  ],
+  "ar": [
+   "play",
+   "sport",
+   "outro"
+  ],
+  "vi": [
+   "play",
+   "sport",
+   "outro"
+  ]
+ },
+ "tasks": {
+  "breathe": {
+   "emoji": "🎈",
+   "prompt": {
+    "en": "Your turn! Hands on your chest. Breathe in big... and out slowly.",
+    "zh": "轮到你啦！把手放在胸口上。深深吸气……再慢慢呼气。",
+    "ar": "دورك! ضع يديك على صدرك. خذ نفسًا عميقًا... ثم ازفر ببطء.",
+    "vi": "Đến lượt bạn! Đặt tay lên ngực. Hít vào thật sâu... rồi thở ra thật chậm."
+   }
+  },
+  "tube": {
+   "emoji": "🔭",
+   "prompt": {
+    "en": "Your turn! Curl your hand into a tube and peek through it. Now squeeze it small!",
+    "zh": "轮到你啦！把手卷成一根管子，从里面看一看。现在把它捏小！",
+    "ar": "دورك! لُفّ يدك مثل الأنبوب وانظر من خلالها. والآن اضغطها لتصبح صغيرة!",
+    "vi": "Đến lượt bạn! Cuộn tay thành cái ống rồi nhìn qua đó. Giờ bóp nhỏ lại nào!"
+   }
+  },
+  "shake": {
+   "emoji": "🧴",
+   "prompt": {
+    "en": "Your turn! Shake, shake, shake your pretend puffer!",
+    "zh": "轮到你啦！摇一摇、摇一摇你假装的吸入器！",
+    "ar": "دورك! رُجّ، رُجّ، رُجّ بخّاخك الخيالي!",
+    "vi": "Đến lượt bạn! Lắc, lắc, lắc chiếc bình xịt tưởng tượng nào!"
+   }
+  },
+  "seal": {
+   "emoji": "🐟",
+   "prompt": {
+    "en": "Your turn! Make fishy lips, nice and tight. No gaps!",
+    "zh": "轮到你啦！像小鱼一样把嘴唇闭紧，不留缝隙！",
+    "ar": "دورك! اجعل شفتيك مثل شفتَي السمكة، مغلقتين بإحكام. بلا فراغات!",
+    "vi": "Đến lượt bạn! Chu môi như cá, khép thật chặt. Không hở nhé!"
+   }
+  },
+  "breaths": {
+   "emoji": "🌬️",
+   "prompt": {
+    "en": "Your turn! Breathe in and out with us, nice and slow, four times. Count on your fingers!",
+    "zh": "轮到你啦！跟我们一起慢慢地吸气、呼气，四次。用手指数一数！",
+    "ar": "دورك! تنفّس معنا ببطء، شهيقًا وزفيرًا، أربع مرات. عُدّها على أصابعك!",
+    "vi": "Đến lượt bạn! Hít vào thở ra thật chậm cùng chúng mình, bốn lần. Đếm bằng ngón tay nhé!"
+   }
+  },
+  "tall": {
+   "emoji": "🪑",
+   "prompt": {
+    "en": "Your turn! Show us how you sit up tall.",
+    "zh": "轮到你啦！做给我们看看，你怎么坐得直直的。",
+    "ar": "دورك! أرِنا كيف تجلس مستقيمًا.",
+    "vi": "Đến lượt bạn! Cho chúng mình xem bạn ngồi thẳng lưng thế nào."
+   }
+  },
+  "swish": {
+   "emoji": "💦",
+   "prompt": {
+    "en": "Your turn! Pretend to swish water round your mouth... and spit! Ptoo!",
+    "zh": "轮到你啦！假装含一口水漱一漱……再吐掉！噗！",
+    "ar": "دورك! تظاهر أنك تمضمض الماء في فمك... ثم ابصق!",
+    "vi": "Đến lượt bạn! Giả vờ súc nước trong miệng... rồi nhổ ra! Phì!"
+   }
+  },
+  "tell": {
+   "emoji": "💬",
+   "prompt": {
+    "en": "Your turn! Tell your grown-up the three things.",
+    "zh": "轮到你啦！把三件事讲给大人听。",
+    "ar": "دورك! أخبر الكبار بالأشياء الثلاثة.",
+    "vi": "Đến lượt bạn! Kể cho người lớn nghe ba điều nhé."
+   }
+  }
+ },
+ "quiz": {
+  "pics": [
+   [
+    "🥤",
+    "🦖",
+    "🌈"
+   ],
+   [
+    "🗣️",
+    "🙈",
+    "😴"
+   ],
+   [
+    "⚽",
+    "🛋️"
+   ]
+  ],
+  "en": {
+   "q": [
+    "What happens to your tubes in a flare-up?",
+    "If breathing feels hard, what do you do?",
+    "Can you still run and play?"
+   ],
+   "o": [
+    [
+     "They get tight, like a thin straw",
+     "They turn into dinosaurs",
+     "They turn into rainbows"
+    ],
+    [
+     "Tell a grown-up straight away",
+     "Hide and keep quiet",
+     "Have a nap"
+    ],
+    [
+     "Yes!",
+     "No, stay on the couch all day"
+    ]
+   ],
+   "yes": [
+    "Yes! They squeeze tight, so breathing is like using a thin straw.",
+    "Yes! Tell a grown-up straight away. They're there to help you.",
+    "Yes! When our tubes are looked after, you can run, jump and play!"
+   ],
+   "nearly": "Ooh, nearly! Have another go.",
+   "badge": "Breathing Champion",
+   "did": "I did it!"
+  },
+  "zh": {
+   "q": [
+    "哮喘发作时，你的管道会怎么样？",
+    "如果呼吸困难，你该怎么做？",
+    "你还能跑和玩吗？"
+   ],
+   "o": [
+    [
+     "收紧变细，像细吸管",
+     "变成恐龙",
+     "变成彩虹"
+    ],
+    [
+     "马上告诉大人",
+     "躲起来不出声",
+     "睡个午觉"
+    ],
+    [
+     "能！",
+     "不能，整天待在沙发上"
+    ]
+   ],
+   "yes": [
+    "对啦！管道收紧了，呼吸就像用细吸管一样。",
+    "对啦！马上告诉大人，他们会帮助你。",
+    "对啦！只要我们的管道被照顾好，你就可以跑、跳、玩！"
+   ],
+   "nearly": "哎呀，差一点！再试一次。",
+   "badge": "呼吸小冠军",
+   "did": "我做到了！"
+  },
+  "ar": {
+   "q": [
+    "ماذا يحدث لأنابيبك في نوبة الربو؟",
+    "إذا صار التنفس صعبًا، ماذا تفعل؟",
+    "هل ما زال بإمكانك الركض واللعب؟"
+   ],
+   "o": [
+    [
+     "تضيق مثل مصّاصة رفيعة",
+     "تتحوّل إلى ديناصورات",
+     "تتحوّل إلى أقواس قزح"
+    ],
+    [
+     "أُخبر شخصًا بالغًا فورًا",
+     "أختبئ وأسكت",
+     "آخذ قيلولة"
+    ],
+    [
+     "نعم!",
+     "لا، أبقى على الأريكة طوال اليوم"
+    ]
+   ],
+   "yes": [
+    "نعم! تنقبض الأنابيب، فيصبح التنفس كأنه من مصّاصة رفيعة.",
+    "نعم! أخبر شخصًا بالغًا فورًا. الكبار هنا لمساعدتك.",
+    "نعم! عندما نعتني بأنابيبنا، يمكنك أن تركض وتقفز وتلعب!"
+   ],
+   "nearly": "أوه، اقتربت! حاول مرة أخرى.",
+   "badge": "بطل التنفّس",
+   "did": "فعلتها!"
+  },
+  "vi": {
+   "q": [
+    "Khi lên cơn hen, ống thở của bạn thế nào?",
+    "Nếu thấy khó thở, bạn làm gì?",
+    "Bạn vẫn có thể chạy nhảy vui chơi chứ?"
+   ],
+   "o": [
+    [
+     "Bóp chặt lại, như ống hút nhỏ",
+     "Biến thành khủng long",
+     "Biến thành cầu vồng"
+    ],
+    [
+     "Nói với người lớn ngay",
+     "Trốn đi và im lặng",
+     "Đi ngủ trưa"
+    ],
+    [
+     "Có!",
+     "Không, nằm trên ghế cả ngày"
+    ]
+   ],
+   "yes": [
+    "Đúng rồi! Các ống bóp chặt, nên thở giống như qua một ống hút nhỏ.",
+    "Đúng rồi! Nói với người lớn ngay. Họ luôn ở đó để giúp bạn.",
+    "Đúng rồi! Khi các ống của chúng mình được chăm sóc tốt, bạn có thể chạy, nhảy và vui chơi!"
+   ],
+   "nearly": "Ôi, gần đúng rồi! Thử lại nhé.",
+   "badge": "Nhà vô địch hít thở",
+   "did": "Mình làm được rồi!"
+  }
+ },
+ "ui": {
+  "en": {
+   "hey": "Hey {name}!",
+   "sub": "Your lungs have something to tell you",
+   "from": "A video from {doctor}",
+   "facts": "{name}'s asthma facts",
+   "bullets": {
+    "little": [
+     "Sometimes my tubes get tight",
+     "If breathing is hard, I tell a grown-up",
+     "My puffer and spacer help me"
+    ],
+    "mid": [
+     "With asthma, my breathing tubes can get tight",
+     "If breathing feels hard, I tell a grown-up straight away",
+     "My puffer and spacer help: one puff at a time"
+    ],
+    "big": [
+     "In a flare-up, my airways get tight, swollen and sticky",
+     "If breathing feels hard, I tell an adult straight away",
+     "My reliever and spacer open my airways, one puff at a time"
+    ]
+   },
+   "title": "{name}'s asthma video",
+   "play": "Play {name}'s video",
+   "found": "What we found",
+   "means": "What it means",
+   "todo": "What to do",
+   "seek": "Asthma first aid",
+   "questions": "Your questions",
+   "teach": "Teach your grown-up!",
+   "tbTitle": "Did {name} teach you?",
+   "tbHint": "At the end of the video, {name} is asked to tell you three things. Tick each one {name} tells you. If one is missing, watch that part again together. These ticks stay on this phone: nothing is sent to the clinic.",
+   "tbAll": "All three! {name} is a real Breathing Champion."
+  },
+  "zh": {
+   "hey": "你好，{name}！",
+   "sub": "你的肺有话要对你说",
+   "from": "来自{doctor}的视频",
+   "facts": "{name}的哮喘小知识",
+   "bullets": {
+    "mid": [
+     "因为有哮喘，我的呼吸管道有时会收紧",
+     "如果呼吸困难，我会马上告诉大人",
+     "吸入器和储雾罐帮助我：一次喷一下"
+    ]
+   },
+   "title": "{name}的哮喘视频",
+   "play": "播放{name}的视频",
+   "found": "我们发现了什么",
+   "means": "这意味着什么",
+   "todo": "接下来怎么做",
+   "seek": "哮喘急救",
+   "questions": "您的问题",
+   "teach": "教教大人吧！",
+   "tbTitle": "{name}教会你了吗？",
+   "tbHint": "视频最后，{name}会被邀请告诉你三件事。{name}每说出一件，就勾选一项。如果漏了一件，就一起再看看那一段。这些勾选只保存在这部手机上，不会发送给诊所。",
+   "tbAll": "三件都说出来了！{name}是真正的呼吸小冠军。"
+  },
+  "ar": {
+   "hey": "مرحبًا يا {name}!",
+   "sub": "رئتاك تريدان أن تخبراك بشيء",
+   "from": "فيديو من {doctor}",
+   "facts": "حقائق عن ربو {name}",
+   "bullets": {
+    "mid": [
+     "مع الربو، يمكن أن تضيق أنابيب تنفّسي",
+     "إذا صار التنفس صعبًا، أُخبر شخصًا بالغًا فورًا",
+     "البخّاخ وحجرة الاستنشاق يساعدانني: بخّة واحدة في كل مرة"
+    ]
+   },
+   "title": "فيديو الربو الخاص بـ{name}",
+   "play": "شغّل فيديو {name}",
+   "found": "ما وجدناه",
+   "means": "ماذا يعني ذلك",
+   "todo": "ما يجب فعله",
+   "seek": "الإسعافات الأولية للربو",
+   "questions": "أسئلتكم",
+   "teach": "علّم الكبار!",
+   "tbTitle": "هل علّمك {name}؟",
+   "tbHint": "في نهاية الفيديو يُطلب من {name} أن يخبرك بثلاثة أشياء. ضع علامة على كل شيء يخبرك به. إذا نقص شيء، شاهدا ذلك الجزء معًا مرة أخرى. تبقى هذه العلامات على هذا الهاتف فقط، ولا يُرسل شيء إلى العيادة.",
+   "tbAll": "الثلاثة كلها! {name} بطل تنفّس حقيقي."
+  },
+  "vi": {
+   "hey": "Chào {name}!",
+   "sub": "Hai lá phổi có điều muốn nói với bạn",
+   "from": "Video từ {doctor}",
+   "facts": "Điều cần nhớ về hen suyễn của {name}",
+   "bullets": {
+    "mid": [
+     "Khi bị hen, ống thở của mình có thể bóp chặt",
+     "Nếu thấy khó thở, mình nói với người lớn ngay",
+     "Bình xịt và buồng đệm giúp mình: mỗi lần một nhát"
+    ]
+   },
+   "title": "Video hen suyễn của {name}",
+   "play": "Phát video của {name}",
+   "found": "Chúng tôi phát hiện gì",
+   "means": "Điều đó có nghĩa là gì",
+   "todo": "Cần làm gì",
+   "seek": "Sơ cứu hen suyễn",
+   "questions": "Câu hỏi của bạn",
+   "teach": "Dạy lại người lớn nào!",
+   "tbTitle": "{name} đã dạy lại bạn chưa?",
+   "tbHint": "Cuối video, {name} được mời kể cho bạn ba điều. Hãy đánh dấu mỗi điều {name} kể được. Nếu thiếu điều nào, hãy cùng xem lại đoạn đó. Các dấu này chỉ lưu trên điện thoại này, không gửi đến phòng khám.",
+   "tbAll": "Đủ cả ba! {name} đúng là Nhà vô địch hít thở."
+  }
+ },
+ "tr": {
+  "zh": {
+   "intro": "这是{doctor}送给{name}的特别视频。",
+   "hello": "哈喽——！是我们，你的肺！你吹的每一个泡泡，都是用我们的空气吹出来的。我们一起吹一个吧……呼——！现在，我们来认识哮喘吧！",
+   "home": "我们住在你的胸口里，在肋骨后面。深深吸一口气……我们像气球一样鼓起来！现在慢慢呼气……啊——",
+   "tubes": "你吸气的时候，空气会嗖地顺着很多细细的呼吸管道冲进我们这里。大多数时候，这些管道都是敞开的，就像公园里的滑梯。耶——！",
+   "flare": "可是，如果有哮喘，我们的管道有时会闹脾气。它们会收紧、里面肿起来，还变得黏黏的。这就叫哮喘发作！就像用一根细细的吸管呼吸。",
+   "signs": "我们的管道收紧时，会给你一些信号：咳嗽、像吹口哨一样的喘鸣声、胸口发紧、肚子痛，或者觉得气喘吁吁。马上告诉大人！",
+   "reliever": "管道收紧的时候，你的蓝色或灰色吸入器来帮忙啦！它叫缓解药。它能让我们的管道放松、张开，而且很快。不管去哪里，都要带着它！",
+   "spacer": "储雾罐步骤！这个透明的小帮手就是你的储雾罐。拿掉吸入器的盖子。摇一摇、摇一摇、摇一摇！然后把吸入器竖直插进储雾罐，像一座小塔一样站得直直的。",
+   "mouthpiece": "用牙齿轻轻咬住吸嘴，再用嘴唇把它包紧，像小鱼亲亲一样。不留缝隙，药就不会偷偷跑出去！",
+   "mask": "你的储雾罐上有一个软软的小面罩。大人会把它罩在你的鼻子和嘴巴上，贴得紧紧的，像抱抱一样，不留缝隙。呼吸的时候一直戴着哦！",
+   "puff": "把储雾罐贴紧嘴巴，不留缝隙！按一下吸入器：噗！一喷药飘进储雾罐。吸气……呼气，慢慢地、轻轻地，四次。用手指数一数！",
+   "again": "一次只喷一下！每喷一下之前，都要再摇一摇，然后按一下，再呼吸四次。大人知道你需要喷几下。最后把盖子盖回去！",
+   "slowbreath": "这是医生教你的大孩子小妙招，在身体好的时候用：通过储雾罐慢慢地深吸一口气，屏住，再呼出来。哮喘发作时，还是用四次正常呼吸。",
+   "clean": "你的储雾罐也喜欢洗泡泡澡！用加了洗洁精的温水洗，然后让它自己滴干。不用清水冲，也不用毛巾擦，这样药就不会粘在罐壁上。",
+   "help": "觉得呼吸困难？告诉大人，然后坐直。害怕也没关系。大人会一直陪着你，帮你用吸入器和储雾罐。",
+   "helpers": "如果呼吸还是很困难，大人会拨打三个零（000），友善的救护人员会来帮忙。他们最知道怎样帮助小朋友重新顺畅地呼吸。",
+   "firstaid": "哮喘急救是四、四、四！喷四下，一次一下，每下呼吸四次。等四分钟。呼吸还是很困难？再喷四下。还是很困难？大人会拨打三个零（000）。",
+   "triggers": "我们来当诱因小侦察员吧！诱因就是会让我们的管道收紧的东西，每个人的诱因都不一样。最常见的是感冒。阿嚏！",
+   "smoke": "我们真的不喜欢烟：香烟、电子烟、烧柴取暖炉或者山火的烟。就连衣服上的烟味也会让我们不舒服！新鲜空气是我们的最爱。",
+   "allergy": "有些管道很挑剔，不喜欢尘螨、花粉、宠物毛或者霉菌。嗅嗅！医生可以帮忙弄清楚，这些东西会不会让我们不舒服。",
+   "storm": "春天和初夏，一场大雷雨会把草的花粉吹得到处都是，让我们的管道收紧。有雷雨的日子，待在屋里，把蓝色吸入器放在身边。你准备好啦！",
+   "preventer": "你的预防药就像我们的盾牌！它慢慢地、一点一点让我们的管道平静下来。就算你觉得很好，也要每天用。管道收紧了？该用缓解药啦！",
+   "rinse": "用完预防药吸入器后，含一小口水，在嘴里漱一漱，然后吐掉。咕噜咕噜……噗！这样你的嘴巴会很舒服。",
+   "sport": "跑步和运动有时会让我们的管道收紧，但你还是可以玩！先热身，结束后慢慢放松。胸口发紧？停下来，告诉大人。",
+   "prepuff": "医生说运动前要先用蓝色吸入器和储雾罐。所以，先用吸入器，再热身……然后出发吧！",
+   "plan": "大人有一份医生给的哮喘行动计划，上面写着该怎么做。学校也会有一份，还有一个备用吸入器和储雾罐放在你的书包里！",
+   "checkup": "定期找医生检查，能让一切都刚刚好。带上你的吸入器和储雾罐，展示一下你最棒的储雾罐动作吧！",
+   "play": "很多很多小朋友都有哮喘，他们照样跑步、攀爬、游泳和玩耍。只要我们的管道被照顾好，你也可以！太棒啦！",
+   "outro": "记住：管道收紧了？马上告诉大人。蓝色吸入器和储雾罐会帮忙，一次喷一下。你还可以跑和玩！",
+   "quiz": "答题时间到！",
+   "award": "你做到了！你是呼吸小冠军！好耶！",
+   "teach": "现在你来当小老师！把你学到的三件事讲给大人听。",
+   "bye": "晚安！吸气……呼气。我们整夜都在这里，陪着你一起呼吸。做个好梦！"
+  },
+  "ar": {
+   "intro": "فيديو خاص لـ{name}، من {doctor}.",
+   "hello": "مرحبااا! ها نحن، رئتاك! كل فقاعة تنفخها مصنوعة من هوائنا. هيا ننفخ واحدة معًا... ووووه! والآن، هيا نتعرّف على الربو!",
+   "home": "نحن نعيش في صدرك، خلف ضلوعك. خذ نفسًا عميقًا... ننتفخ مثل البالونات! والآن ازفر ببطء... آآآه.",
+   "tubes": "عندما تتنفس، يندفع الهواء في أنابيب تنفّس صغيرة كثيرة حتى يصل إلينا. في معظم الوقت تكون مفتوحة على اتساعها، مثل الزحاليق في الحديقة. ويييي!",
+   "flare": "لكن مع الربو، قد تنزعج أنابيبنا. فتنقبض بقوة، وتتورّم من الداخل، وتصبح لزجة. هذه نوبة ربو! كأنك تتنفس من خلال مصّاصة رفيعة.",
+   "signs": "عندما تضيق أنابيبنا، تعطيك إشارات: سعال، أو صفير مثل الصفّارة، أو ضيق في الصدر، أو ألم في البطن، أو الشعور بأنك تلهث. أخبر شخصًا بالغًا فورًا!",
+   "reliever": "عندما تضيق أنابيبنا، يأتي بخّاخك الأزرق أو الرمادي! اسمه البخّاخ الإسعافي. يساعد أنابيبنا على الارتخاء والانفتاح، بسرعة. أبقِه قريبًا منك أينما ذهبت!",
+   "spacer": "خطوات حجرة الاستنشاق! هذا المساعد الشفاف هو حجرة الاستنشاق. انزع غطاء البخّاخ. رُجّ، رُجّ، رُجّ! ثم أدخل البخّاخ في طرف الحجرة، واقفًا مستقيمًا مثل برج صغير.",
+   "mouthpiece": "ضع المبسم بين أسنانك، ثم أطبق شفتيك حوله بإحكام، مثل قبلة السمكة. بلا فراغات، حتى لا يتسلّل الدواء إلى الخارج!",
+   "mask": "لحجرة الاستنشاق قناع صغير ناعم. يثبّته الشخص البالغ على أنفك وفمك، ملاصقًا كالعناق، بلا فراغات. أبقِه في مكانه وأنت تتنفّس!",
+   "puff": "ثبّت حجرة الاستنشاق على فمك جيدًا، بلا فراغات! اضغط على البخّاخ مرة واحدة: تِشّ! بخّة واحدة تطفو داخل الحجرة. شهيق... وزفير، ببطء وهدوء، أربع مرات. عُدّها على أصابعك!",
+   "again": "بخّة واحدة في كل مرة! للبخّة التالية، رُجّ من جديد، واضغط مرة واحدة، وخذ أربعة أنفاس أخرى. الشخص البالغ يعرف كم بخّة تحتاج. ثم أعِد الغطاء!",
+   "slowbreath": "حيلة الأطفال الكبار من طبيبك، لوقت تكون فيه بخير: نفَس واحد بطيء وعميق عبر حجرة الاستنشاق، احبسه، ثم ازفر. أثناء النوبة، التزم بأربعة أنفاس عادية.",
+   "clean": "حجرة الاستنشاق تحب حمّام الفقاعات أيضًا! ماء دافئ مع سائل غسل الصحون، ثم اتركها تجفّ وحدها. بلا شطف وبلا منشفة، حتى لا يلتصق الدواء بجدرانها.",
+   "help": "هل صار التنفس صعبًا؟ أخبر شخصًا بالغًا واجلس مستقيمًا. لا بأس أن تشعر بالخوف. سيبقى شخص بالغ معك ويساعدك على استعمال البخّاخ وحجرة الاستنشاق.",
+   "helpers": "إذا بقي التنفس صعبًا، سيتصل الشخص البالغ بالرقم ثلاثة أصفار (000)، وسيأتي مسعفون لطفاء بسيارة الإسعاف. إنهم يعرفون تمامًا كيف يساعدون الأطفال على التنفس براحة من جديد.",
+   "firstaid": "الإسعافات الأولية للربو: أربعة، أربعة، أربعة! أربع بخّات، واحدة في كل مرة، وأربعة أنفاس لكل بخّة. انتظر أربع دقائق. ما زال التنفّس صعبًا؟ أربع بخّات أخرى. ما زال صعبًا؟ يتصل الكبار بالرقم ثلاثة أصفار (000).",
+   "triggers": "هيا نصبح كاشفي المحفّزات! المحفّزات أشياء قد تجعل أنابيبنا تضيق، ومحفّزات كل شخص مختلفة. أكثرها شيوعًا الزكام. أتشو!",
+   "smoke": "نحن حقًا لا نحب الدخان: دخان السجائر، والسجائر الإلكترونية، ومدافئ الحطب، وحرائق الغابات. حتى الملابس التي فيها رائحة دخان تزعجنا! الهواء النقي هو المفضّل عندنا.",
+   "allergy": "بعض الأنابيب لا تحب عث الغبار، أو حبوب اللقاح، أو فرو الحيوانات، أو العفن. شمّ، شمّ! يمكن لطبيبك أن يساعد في معرفة إن كان أيٌّ منها يزعج أنابيبنا.",
+   "storm": "في الربيع وبداية الصيف، قد تنثر عاصفة رعدية كبيرة حبوب لقاح العشب في الهواء فتضيق أنابيبنا. في أيام العواصف الرعدية، ابقَ في الداخل وبخّاخك الأزرق قريب منك. أنت مستعد!",
+   "preventer": "دواؤك الوقائي مثل درع لنا! يهدّئ أنابيبنا ببطء، شيئًا فشيئًا. خذه كل يوم، حتى عندما تشعر أنك بأفضل حال. أنابيبنا ضيقة؟ حان وقت البخّاخ الإسعافي!",
+   "rinse": "بعد بخّاخ الدواء الوقائي، خذ رشفة ماء، وحرّكها في فمك، ثم ابصقها. مضمضة، مضمضة... وابصق! هذا يحافظ على فمك سعيدًا.",
+   "sport": "الركض والرياضة قد يجعلان أنابيبنا تضيق أحيانًا، لكن يمكنك أن تلعب! قم بالإحماء أولًا، وبالتهدئة بعد ذلك. صدرك ضيّق؟ توقّف وأخبر شخصًا بالغًا.",
+   "prepuff": "طلب منك طبيبك أن تستعمل بخّاخك الأزرق مع حجرة الاستنشاق قبل الرياضة. إذن، البخّاخ أولًا، ثم الإحماء... وهيا انطلق!",
+   "plan": "لدى الكبار خطة عمل للربو من طبيبك، تقول ماذا نفعل. مدرستك تحصل على نسخة، ويوضع بخّاخ وحجرة استنشاق احتياطيان في حقيبتك!",
+   "checkup": "الفحوصات المنتظمة عند طبيبك تُبقي كل شيء على ما يرام. أحضر بخّاخك وحجرة الاستنشاق، وأرِ الطبيب كيف تستعملهما ببراعة!",
+   "play": "الكثير والكثير من الأطفال لديهم ربو، وهم يركضون ويتسلقون ويسبحون ويلعبون. عندما نعتني بأنابيبنا، يمكنك أنت أيضًا! رائع!",
+   "outro": "تذكّر: أنابيبك ضيقة؟ أخبر شخصًا بالغًا فورًا. البخّاخ الأزرق وحجرة الاستنشاق يساعدان، بخّة واحدة في كل مرة. ويمكنك أن تركض وتلعب!",
+   "quiz": "وقت الأسئلة!",
+   "award": "لقد نجحت! أنت بطل التنفّس! هيييه!",
+   "teach": "والآن كن أنت المعلّم! أخبر الكبار بالأشياء الثلاثة التي تعلّمتها.",
+   "bye": "تصبح على خير! شهيق... وزفير. سنبقى هنا، نتنفس معك طوال الليل. أحلامًا سعيدة!"
+  },
+  "vi": {
+   "intro": "Một video đặc biệt dành cho {name}, từ {doctor}.",
+   "hello": "Xin chàoooo! Là chúng mình đây, hai lá phổi của bạn! Mỗi bong bóng bạn thổi đều làm từ không khí của chúng mình. Cùng thổi một cái nào... phù! Giờ mình cùng tìm hiểu về hen suyễn nhé!",
+   "home": "Chúng mình sống trong lồng ngực của bạn, sau xương sườn. Hít một hơi thật sâu... chúng mình phồng lên như bóng bay! Giờ thở ra từ từ... aaa.",
+   "tubes": "Khi bạn hít vào, không khí lao vèo xuống rất nhiều ống thở nhỏ để vào với chúng mình. Phần lớn thời gian, các ống mở rộng, giống cầu trượt ở công viên. Yeee!",
+   "flare": "Nhưng khi bị hen suyễn, các ống của chúng mình có thể nổi cáu. Chúng bóp chặt lại, sưng bên trong và trở nên dính dính. Đó là cơn hen! Giống như thở qua một chiếc ống hút nhỏ xíu.",
+   "signs": "Khi các ống của chúng mình bóp chặt, chúng sẽ báo hiệu cho bạn: ho, thở khò khè như tiếng huýt sáo, tức ngực, đau bụng, hoặc thấy hụt hơi. Hãy nói với người lớn ngay lập tức!",
+   "reliever": "Khi các ống bóp chặt, bình xịt màu xanh dương hoặc xám của bạn đến giúp đây! Nó tên là thuốc cắt cơn. Nó giúp các ống của chúng mình giãn ra và mở rộng, thật nhanh. Đi đâu cũng mang theo nhé!",
+   "spacer": "Các bước dùng buồng đệm! Người bạn trong suốt này là buồng đệm của bạn. Mở nắp bình xịt ra. Lắc, lắc, lắc! Rồi cắm bình xịt vào đầu buồng đệm, đứng thẳng như một tòa tháp nhỏ.",
+   "mouthpiece": "Đặt ống ngậm giữa hai hàm răng, rồi khép môi thật chặt quanh nó, như cá hôn vậy. Không để hở, để thuốc không lọt ra ngoài!",
+   "mask": "Buồng đệm của bạn có một chiếc mặt nạ nhỏ, mềm. Người lớn sẽ giữ nó trên mũi và miệng bạn, khít như một cái ôm, không để hở. Giữ nguyên khi bạn thở nhé!",
+   "puff": "Áp buồng đệm vào miệng thật khít, không hở nhé! Ấn bình xịt một lần: xịt! Một nhát thuốc bay vào buồng đệm. Hít vào... thở ra, thật chậm và nhẹ nhàng, bốn lần. Đếm bằng ngón tay nhé!",
+   "again": "Mỗi lần chỉ một nhát xịt thôi! Nhát tiếp theo thì lắc lại, ấn một lần, rồi thở thêm bốn hơi. Người lớn biết bạn cần bao nhiêu nhát. Xong thì đậy nắp lại!",
+   "slowbreath": "Mẹo của bạn lớn do bác sĩ chỉ, dùng khi bạn khỏe: hít một hơi thật chậm và sâu qua buồng đệm, nín thở, rồi thở ra. Khi lên cơn hen, cứ thở bốn hơi bình thường nhé.",
+   "clean": "Buồng đệm cũng thích tắm bong bóng! Nước ấm pha nước rửa chén, rồi để nó tự nhỏ giọt cho khô. Không tráng lại, không lau bằng khăn, để thuốc không dính vào thành buồng đệm.",
+   "help": "Thấy khó thở à? Hãy nói với người lớn và ngồi thẳng lưng lên. Sợ cũng không sao đâu. Người lớn sẽ ở ngay bên bạn và giúp bạn dùng bình xịt với buồng đệm.",
+   "helpers": "Nếu vẫn còn khó thở, người lớn sẽ gọi số 000 (ba số không), và các cô chú cấp cứu tốt bụng sẽ đến. Họ biết cách giúp các bạn nhỏ thở dễ dàng trở lại.",
+   "firstaid": "Sơ cứu hen suyễn là bốn, bốn, bốn! Bốn nhát xịt, mỗi lần một nhát, mỗi nhát thở bốn hơi. Chờ bốn phút. Vẫn còn khó thở? Thêm bốn nhát nữa. Vẫn còn khó thở? Người lớn sẽ gọi số 000 (ba số không).",
+   "triggers": "Cùng làm thám tử tìm tác nhân nào! Tác nhân là những thứ có thể làm các ống của chúng mình bóp chặt, và mỗi người mỗi khác. Hay gặp nhất là bị cảm. Hắt xì!",
+   "smoke": "Chúng mình thật sự không thích khói: khói thuốc lá, thuốc lá điện tử, lò sưởi đốt củi hay cháy rừng. Cả quần áo ám mùi khói cũng làm chúng mình khó chịu! Không khí trong lành là thứ chúng mình thích nhất.",
+   "allergy": "Có những ống thở rất kén chọn, không thích mạt bụi nhà, phấn hoa, lông thú cưng hay nấm mốc. Khịt, khịt! Bác sĩ có thể giúp tìm hiểu xem có thứ nào làm phiền ống thở của chúng mình không.",
+   "storm": "Vào mùa xuân và đầu mùa hè, một cơn giông lớn có thể thổi phấn hoa cỏ bay khắp nơi và làm các ống của chúng mình bóp chặt. Những ngày có giông, hãy ở trong nhà, giữ bình xịt xanh dương ở gần bên. Thế là bạn đã sẵn sàng!",
+   "preventer": "Thuốc ngừa cơn của bạn giống như một tấm khiên cho chúng mình! Nó làm dịu các ống từ từ, từng chút một. Hãy dùng mỗi ngày, kể cả khi bạn thấy rất khỏe. Ống thở bóp chặt? Đến lúc dùng thuốc cắt cơn rồi!",
+   "rinse": "Sau khi dùng bình xịt ngừa cơn, hớp một ngụm nước, súc miệng, rồi nhổ ra. Súc, súc... phì! Như vậy miệng bạn sẽ luôn dễ chịu.",
+   "sport": "Chạy nhảy và thể thao đôi khi làm các ống của chúng mình bóp chặt, nhưng bạn vẫn chơi được! Khởi động trước, thả lỏng sau. Thấy tức ngực? Dừng lại và nói với người lớn.",
+   "prepuff": "Bác sĩ dặn dùng bình xịt xanh dương với buồng đệm trước khi chơi thể thao. Vậy là, bình xịt trước, rồi khởi động... và xuất phát thôi!",
+   "plan": "Người lớn có một bản kế hoạch hành động hen suyễn do bác sĩ đưa, ghi rõ cần làm gì. Trường cũng có một bản, và một bình xịt cùng buồng đệm dự phòng nằm trong cặp của bạn!",
+   "checkup": "Đi khám bác sĩ định kỳ giúp mọi thứ luôn ổn. Mang theo bình xịt và buồng đệm, rồi khoe những động tác buồng đệm giỏi nhất của bạn nhé!",
+   "play": "Rất nhiều bạn nhỏ bị hen suyễn, và các bạn ấy vẫn chạy, leo trèo, bơi lội và vui chơi. Khi các ống của chúng mình được chăm sóc tốt, bạn cũng làm được như thế! Tuyệt vời!",
+   "outro": "Hãy nhớ: thấy ống thở bóp chặt? Nói với người lớn ngay. Bình xịt xanh dương và buồng đệm sẽ giúp, mỗi lần một nhát. Và bạn vẫn có thể chạy nhảy vui chơi!",
+   "quiz": "Đến giờ đố vui!",
+   "award": "Bạn làm được rồi! Bạn là Nhà vô địch hít thở! Hoan hô!",
+   "teach": "Giờ bạn làm thầy giáo nhé! Hãy kể cho người lớn nghe ba điều bạn đã học được.",
+   "bye": "Chúc ngủ ngon! Hít vào... thở ra. Chúng mình sẽ ở ngay đây, cùng thở với bạn suốt đêm. Mơ đẹp nhé!"
+  }
+ },
+ "summary": {
+  "en": {
+   "found": "{doctor} saw {name} about asthma, and about how {name} can use a puffer with a spacer.",
+   "means": "Asthma is a long-term condition of the airways, the breathing tubes that carry air into the lungs. In a flare-up, the muscle around the airways squeezes tight, the lining swells, and sticky mucus can block them, so breathing is like breathing through a thin straw. At other times, breathing is usually normal. Signs of a flare-up include cough, wheeze, a tight chest and shortness of breath. Young children may not say breathing is hard: they may complain of a sore tummy or seem very tired. Asthma is common: about 1 in 12 Australian children have it. There is no cure at the moment, but there are very good medicines, and when asthma is well controlled, children can run, play and do sport.",
+   "todo": "Follow {name}'s written asthma action plan. (No plan yet? Ask your GP for one.) Give a copy to {name}'s school or childcare and to anyone who often looks after {name}. When {name} has asthma symptoms, or when the plan says, use the reliever puffer (usually blue or grey) with the spacer: shake the puffer before every puff, put 1 puff at a time into the spacer, and have {name} take 4 breaths in and out for each puff, or use the way you were shown. If {name} has a preventer, use it every day, even when well, and don't stop it without talking to your doctor. A preventer works slowly and does not help during a flare-up: always use the reliever for that. After an inhaled preventer, have {name} rinse their mouth with water and spit, if possible. Keep a reliever and spacer with {name} everywhere, with a spare set in the school bag, and check the puffer isn't empty or out of date. A new puffer, or one that hasn't been used for a while, may need priming (puffs sprayed into the air first): check its leaflet or ask your pharmacist. Keep your home and car free of smoke and vapes. See your GP for regular check-ups, after any flare-up that needed first aid, and sooner if {name} needs the reliever on more than 2 days a week or wakes at night with asthma.",
+   "seek": "If {name} has trouble breathing, start asthma first aid straight away. Don't wait until it is severe. 1) Sit {name} upright. Stay with them, and be calm and reassuring. 2) Give 4 separate puffs of the blue or grey reliever through the spacer: shake the puffer, put 1 puff into the spacer, and have {name} take 4 breaths in and out. Repeat until 4 puffs are taken. (With a mask, hold it firmly over the nose and mouth. No spacer? Shake the puffer and give 1 puff as {name} takes 1 slow, deep breath, then holds it for as long as is comfortable. Repeat until 4 puffs are taken. Young children often can't do this: if it isn't working, call 000.) 3) Wait 4 minutes. If {name} still can't breathe normally, give 4 more separate puffs the same way. 4) If breathing is still not normal, call Triple Zero (000). Say \"ambulance\" and that a child is having an asthma attack. If you need an interpreter, say your language in English and stay on the line. Keep giving 4 separate puffs every 4 minutes until help arrives. After lots of puffs, {name} may feel shaky or have a fast heartbeat: this is common and passes, so keep following first aid. Call 000 straight away if {name} is not breathing, suddenly gets worse or is not improving, or shows signs of an asthma emergency: can't speak comfortably or in sentences, blue lips, drowsiness, sucking in at the throat or ribs, or little or no relief from the reliever. Also call 000 straight away if there is no reliever, or if you are not sure it is asthma (and still give the reliever: it is unlikely to cause harm). If {name} has a known allergy to a food, insect or medicine and suddenly has trouble breathing (such as wheeze, a cough that won't stop or a hoarse voice), even with no rash, give their adrenaline autoinjector first (if available), call 000, then give the reliever. Follow their ASCIA Action Plan for Anaphylaxis. If {name} gets better, see a doctor afterwards for a check-up.",
+   "qa": [
+    [
+     "How can I tell {name} is having a flare-up?",
+     "Look for cough, wheeze, a tight chest or being short of breath. Young children may not say breathing is hard: they may complain of a sore tummy or seem very tired. Needing the reliever again within 3 hours is a sign of a severe flare-up: follow the action plan and see a doctor the same day. If breathing is hard, start asthma first aid, and call 000 if breathing doesn't return to normal."
+    ],
+    [
+     "Can {name} still play sport?",
+     "Yes. When asthma is well controlled, it shouldn't stop exercise or play. Warm up before and cool down after. Give the reliever before exercise only if {doctor} or the action plan says so. If symptoms start during play, {name} should stop, tell an adult, and use the reliever as the action plan says."
+    ],
+    [
+     "What if {name} needs the reliever a lot?",
+     "Tell your GP. Needing the reliever on more than 2 days a week, or waking at night with asthma, can mean asthma is not well controlled, and {name}'s treatment may need to change (for example, adding a preventer)."
+    ],
+    [
+     "What does school or childcare need?",
+     "A copy of {name}'s written asthma action plan, and a spare reliever and spacer in the school bag. Give a copy to anyone who often cares for {name}, like grandparents or coaches. See your GP before the school year starts to check the plan, the medicines and spacer technique."
+    ],
+    [
+     "How do we look after the spacer?",
+     "Take the puffer out first (never put the puffer in water). Wash the spacer before first use and then regularly, as its instructions say, in warm water with dishwashing liquid. Unless its instructions say otherwise, don't rinse it or wipe it dry: let it drip dry, because wiping makes the medicine stick to the sides. Wash it when there's time for it to dry, as a wet spacer works less well. Replace it every 12 months."
+    ]
+   ]
+  },
+  "zh": {
+   "found": "{doctor}为{name}看了哮喘，也讲了{name}怎样配合储雾罐使用吸入器。",
+   "means": "哮喘是一种长期的气道疾病。气道就是把空气送进肺里的呼吸管道。哮喘发作时，气道周围的肌肉会收紧，内壁会肿起来，黏稠的痰液也可能把气道堵住，呼吸就像用一根细吸管呼吸。其他时候，呼吸通常是正常的。哮喘发作的表现包括咳嗽、喘鸣（呼吸时发出像吹口哨一样的声音）、胸闷和气短。年幼的孩子可能不会说呼吸困难，而是说肚子疼，或者显得特别累。哮喘很常见：澳大利亚大约每12个孩子中就有1个患有哮喘。目前还不能根治，但有很好的药物。哮喘控制得好时，孩子可以跑步、玩耍和运动。",
+   "todo": "请按照{name}的书面哮喘行动计划（asthma action plan）去做。（还没有行动计划？请向家庭医生（GP）要一份。）把一份交给{name}的学校或托儿所，以及经常照看{name}的人。当{name}出现哮喘症状，或按计划要求时，配合储雾罐（spacer，也叫储雾器）使用缓解药（reliever）吸入器（通常是蓝色或灰色）：每喷一下之前都要摇匀，每次往储雾罐里只喷一下，每喷一下让{name}吸气、呼气4次，或者按照医生教您的方法。如果{name}有预防药（preventer），即使身体好也要每天使用，没有和医生商量之前不要停药。预防药起效慢，哮喘发作时没有帮助：发作时一定要用缓解药。使用吸入式预防药后，如果可以，让{name}用清水漱口并吐掉。让缓解药和储雾罐一直跟着{name}，书包里也放一套备用的，并检查吸入器没有用完、没有过期。新的吸入器，或者很久没用的吸入器，可能需要先“预喷”（先对着空气喷几下）：请看说明书或问药剂师。家里和车里不要有香烟或电子烟的烟雾。定期看家庭医生复查；每次需要急救的哮喘发作之后也要去看医生；如果{name}每周有超过2天需要用缓解药，或者夜里因哮喘醒来，请尽早看医生。",
+   "seek": "如果{name}呼吸困难，请马上开始哮喘急救，不要等到情况严重。1）让{name}坐直。陪在孩子身边，保持冷静，安慰孩子。2）用储雾罐给{name}喷4下蓝色或灰色缓解药，一次只喷1下：摇匀吸入器，往储雾罐里喷1下，让{name}吸气、呼气4次。重复，直到喷完4下。（使用面罩时，把面罩紧紧扣在鼻子和嘴巴上。没有储雾罐？摇匀吸入器，喷1下，同时让{name}慢慢深吸一口气，并在舒服的范围内尽量屏住呼吸。重复，直到喷完4下。年幼的孩子往往做不到：如果这样不行，请拨打000。）3）等4分钟。如果{name}仍然不能正常呼吸，用同样的方法再分开喷4下。4）如果呼吸仍然不正常，拨打000。说“Ambulance”（救护车），并说明有一个孩子哮喘发作。需要口译员？接通后用英语说出您的语言，比如“Mandarin”（普通话）或“Cantonese”（粤语），不要挂断，会有免费口译员接入。在救护人员到达前，每4分钟继续分开喷4下。喷了很多下之后，{name}可能会手抖或心跳加快：这很常见，会过去的，请继续按急救步骤做。如果{name}没有呼吸、突然加重或没有好转，或者出现哮喘紧急情况的迹象：说话吃力或说不出完整的句子、嘴唇发紫、昏昏欲睡、喉咙或肋骨处向内凹陷，或者用缓解药后几乎没有效果，请立即拨打000。如果身边没有缓解药，或者您不确定是不是哮喘，也请立即拨打000（这时仍然可以给缓解药：它不太可能造成伤害）。如果{name}已知对某种食物、昆虫或药物过敏，并突然出现呼吸困难（比如喘鸣、咳个不停或声音嘶哑），即使没有皮疹，也要先使用肾上腺素自动注射笔（如果有），拨打000，然后再用缓解药。请按照孩子的ASCIA过敏性休克行动计划（ASCIA Action Plan for Anaphylaxis）去做。如果{name}好转了，之后也要去看医生复查。",
+   "qa": [
+    [
+     "怎么知道{name}哮喘发作了？",
+     "注意咳嗽、喘鸣、胸闷或气短。年幼的孩子可能不会说呼吸困难，而是说肚子疼，或者显得特别累。3小时内又需要用缓解药，是严重哮喘发作的信号：请按照行动计划去做，并在当天去看医生。如果呼吸困难，请开始哮喘急救；如果呼吸没有恢复正常，请拨打000。"
+    ],
+    [
+     "{name}还能运动吗？",
+     "能。哮喘控制得好时，不应该影响运动和玩耍。运动前热身，运动后放松。只有{doctor}或行动计划这样说时，才在运动前用缓解药。如果玩耍时出现症状，{name}应该停下来，告诉大人，并按照行动计划用缓解药。"
+    ],
+    [
+     "如果{name}经常需要用缓解药怎么办？",
+     "请告诉家庭医生。如果一周内超过2天需要用缓解药，或者夜里因哮喘醒来，可能说明哮喘没有控制好，{name}的治疗可能需要调整（例如加用预防药）。"
+    ],
+    [
+     "学校或托儿所需要什么？",
+     "一份{name}的书面哮喘行动计划，以及放在书包里的备用缓解药和储雾罐。也给经常照顾{name}的人（比如祖父母或教练）一份。开学前去看家庭医生，检查行动计划、药物和储雾罐的使用方法。"
+    ],
+    [
+     "储雾罐怎么清洁？",
+     "先把吸入器取出来（千万不要把吸入器放进水里）。新储雾罐第一次使用前要先洗，之后按照说明书的要求定期清洗：用温水加洗洁精清洗。除非说明书另有要求，不要用清水冲，也不要擦干：让它自然滴干，因为擦拭会让药物粘在罐壁上。要在有足够时间晾干的时候清洗，因为湿的储雾罐效果会变差。每12个月更换一次。"
+    ]
+   ]
+  },
+  "ar": {
+   "found": "كان لـ{name} موعد مع {doctor} بخصوص الربو، وتمّ شرح كيفية استعمال {name} للبخّاخ مع حجرة الاستنشاق (spacer).",
+   "means": "الربو حالة طويلة الأمد تصيب المجاري الهوائية، وهي أنابيب التنفس التي تحمل الهواء إلى الرئتين. في نوبة الربو، تنقبض العضلة المحيطة بالمجاري الهوائية، وتتورّم بطانتها، وقد يسدّها المخاط اللزج، فيصبح التنفس كأنه من خلال مصّاصة رفيعة. وفي أوقات أخرى يكون التنفس عادةً طبيعيًا. من علامات النوبة: السعال، والصفير، وضيق الصدر، وقِصَر النفس. قد لا يقول الأطفال الصغار إن التنفس صعب، بل قد يشتكون من ألم في البطن أو يبدون متعبين جدًا. الربو شائع: نحو طفل من كل 12 طفلًا في أستراليا مصاب به. لا يوجد علاج شافٍ حاليًا، لكن هناك أدوية جيدة جدًا، وعندما يكون الربو تحت السيطرة يستطيع الأطفال الركض واللعب وممارسة الرياضة.",
+   "todo": "اتّبعوا خطة عمل الربو المكتوبة (asthma action plan) الخاصة بـ{name}. (لا توجد خطة بعد؟ اطلبوها من طبيب العائلة (GP).) أعطوا نسخة منها لمدرسة {name} أو الحضانة (childcare)، ولكل من يعتني بـ{name} بانتظام. عندما تظهر على {name} أعراض الربو، أو عندما تقول الخطة ذلك، استعملوا البخّاخ الإسعافي (reliever، عادةً أزرق أو رمادي) مع حجرة الاستنشاق (spacer): رُجّوا البخّاخ قبل كل بخّة، وضعوا بخّة واحدة في الحجرة في كل مرة، ودعوا {name} يأخذ 4 أنفاس شهيقًا وزفيرًا لكل بخّة، أو بالطريقة التي تعلّمتموها. إذا كان لدى {name} دواء وقائي (preventer)، فاستعملوه كل يوم حتى عندما يكون بخير، ولا توقفوه دون التحدث مع الطبيب. الدواء الوقائي يعمل ببطء ولا يساعد أثناء النوبة: استعملوا دائمًا البخّاخ الإسعافي لذلك. بعد الدواء الوقائي المستنشق، دعوا {name} يمضمض فمه بالماء ويبصقه إن أمكن. أبقوا البخّاخ الإسعافي وحجرة الاستنشاق مع {name} في كل مكان، مع مجموعة احتياطية في الحقيبة المدرسية، وتأكّدوا أن البخّاخ غير فارغ وغير منتهي الصلاحية. قد يحتاج البخّاخ الجديد، أو الذي لم يُستعمل منذ مدة، إلى تجهيز (رشّ بخّات في الهواء أولًا): راجعوا النشرة المرفقة أو اسألوا الصيدلي. اجعلوا البيت والسيارة خاليَين من دخان السجائر والسجائر الإلكترونية. راجعوا طبيب العائلة بانتظام، وبعد أي نوبة احتاجت إلى إسعافات أولية، وبشكل أبكر إذا احتاج {name} إلى البخّاخ الإسعافي في أكثر من يومين في الأسبوع أو استيقظ ليلًا بسبب الربو.",
+   "seek": "إذا واجه {name} صعوبة في التنفس، ابدؤوا الإسعافات الأولية للربو فورًا، ولا تنتظروا حتى تشتدّ الحالة. 1) أجلِسوا {name} معتدلًا. ابقوا معه، وحافظوا على هدوئكم وطمئِنوه. 2) أعطوا 4 بخّات منفصلة من البخّاخ الإسعافي الأزرق أو الرمادي عبر حجرة الاستنشاق: رُجّوا البخّاخ، وضعوا بخّة واحدة في الحجرة، ودعوا {name} يأخذ 4 أنفاس شهيقًا وزفيرًا. كرّروا ذلك حتى تُعطى 4 بخّات. (مع القناع، ثبّتوه جيدًا على الأنف والفم. لا توجد حجرة استنشاق؟ رُجّوا البخّاخ وأعطوا بخّة واحدة بينما يأخذ {name} نفَسًا واحدًا بطيئًا وعميقًا، ثم يحبسه أطول مدة مريحة. كرّروا ذلك حتى تُعطى 4 بخّات. كثيرًا ما لا يستطيع الأطفال الصغار فعل ذلك: إذا لم ينجح، اتصلوا بالرقم 000.) 3) انتظروا 4 دقائق. إذا بقي {name} غير قادر على التنفس بشكل طبيعي، أعطوا 4 بخّات منفصلة أخرى بالطريقة نفسها. 4) إذا بقي التنفس غير طبيعي، اتصلوا بالرقم 000. قولوا \"Ambulance\" (إسعاف) وإن طفلًا يعاني من نوبة ربو. إذا احتجتم إلى مترجم، قولوا بعدها بالإنجليزية \"Arabic\" وابقوا على الخط، فسيُوصَل مترجم مجانًا. استمرّوا في إعطاء 4 بخّات منفصلة كل 4 دقائق حتى تصل المساعدة. بعد بخّات كثيرة، قد يشعر {name} بارتجاف أو بتسارع في دقات القلب: هذا شائع ويزول، فاستمرّوا في الإسعافات الأولية. اتصلوا بالرقم 000 فورًا إذا توقف {name} عن التنفس، أو ساءت حالته فجأة، أو لم يتحسّن، أو ظهرت عليه علامات حالة ربو طارئة: صعوبة في الكلام أو عدم القدرة على إكمال الجمل، ازرقاق الشفتين، النعاس، انسحاب الجلد إلى الداخل عند الحلق أو بين الضلوع، أو تحسّن قليل أو معدوم مع البخّاخ الإسعافي. واتصلوا بالرقم 000 فورًا أيضًا إذا لم يتوفّر بخّاخ إسعافي، أو إذا لم تكونوا متأكدين أنه ربو (وأعطوه البخّاخ الإسعافي مع ذلك: من غير المرجّح أن يسبّب ضررًا). إذا كان لدى {name} حساسية معروفة من طعام أو حشرات أو دواء، وصعب عليه التنفس فجأة (مثل الصفير، أو سعال لا يتوقف، أو بحّة في الصوت)، حتى من دون طفح جلدي، فأعطوه الأدرينالين بالحاقن الذاتي (adrenaline autoinjector) أولًا (إن وُجد)، واتصلوا بالرقم 000، ثم أعطوه البخّاخ الإسعافي. اتّبعوا خطة ASCIA للحساسية المفرطة (ASCIA Action Plan for Anaphylaxis) الخاصة به. وإذا تحسّن {name}، فراجعوا الطبيب بعد ذلك للفحص.",
+   "qa": [
+    [
+     "كيف أعرف أن {name} يعاني نوبة ربو؟",
+     "انتبهوا للسعال، أو الصفير، أو ضيق الصدر، أو قِصَر النفس. قد لا يقول الأطفال الصغار إن التنفس صعب، بل قد يشتكون من ألم في البطن أو يبدون متعبين جدًا. الحاجة إلى البخّاخ الإسعافي مرة أخرى خلال 3 ساعات علامة على نوبة ربو شديدة: اتّبعوا خطة العمل وراجعوا الطبيب في اليوم نفسه. إذا كان التنفس صعبًا، ابدؤوا الإسعافات الأولية للربو، واتصلوا بالرقم 000 إذا لم يعد التنفس إلى طبيعته."
+    ],
+    [
+     "هل يستطيع {name} ممارسة الرياضة؟",
+     "نعم. عندما يكون الربو تحت السيطرة، لا ينبغي أن يمنع الرياضة أو اللعب. قوموا بالإحماء قبلها والتهدئة بعدها. لا تعطوا البخّاخ الإسعافي قبل الرياضة إلا بتوجيه من {doctor} أو من خطة العمل. إذا ظهرت أعراض أثناء اللعب، يجب أن يتوقف {name} ويخبر شخصًا بالغًا، ويستعمل البخّاخ الإسعافي كما تقول خطة العمل."
+    ],
+    [
+     "ماذا لو احتاج {name} إلى البخّاخ الإسعافي كثيرًا؟",
+     "أخبروا طبيب العائلة. الحاجة إلى البخّاخ الإسعافي في أكثر من يومين في الأسبوع، أو الاستيقاظ ليلًا بسبب الربو، قد تعني أن الربو غير مسيطر عليه جيدًا، وقد يحتاج علاج {name} إلى تغيير (مثل إضافة دواء وقائي)."
+    ],
+    [
+     "ماذا تحتاج المدرسة أو الحضانة؟",
+     "نسخة من خطة عمل الربو المكتوبة الخاصة بـ{name}، وبخّاخ إسعافي وحجرة استنشاق احتياطيان في الحقيبة المدرسية. أعطوا نسخة لكل من يعتني بـ{name} بانتظام، مثل الأجداد أو المدربين. راجعوا طبيب العائلة قبل بداية العام الدراسي لمراجعة الخطة والأدوية وطريقة استعمال حجرة الاستنشاق."
+    ],
+    [
+     "كيف نعتني بحجرة الاستنشاق؟",
+     "أخرجوا البخّاخ أولًا (لا تضعوا البخّاخ في الماء أبدًا). اغسلوا حجرة الاستنشاق قبل أول استعمال، ثم بانتظام كما تقول تعليماتها، بماء دافئ مع سائل غسل الصحون. ما لم تقل تعليماتها غير ذلك، لا تشطفوها ولا تمسحوها لتجفيفها: اتركوها تجفّ وحدها، لأن المسح يجعل الدواء يلتصق بجدرانها. اغسلوها عندما يتوفّر وقت لتجفّ، لأن الحجرة المبلّلة تعمل بشكل أقل جودة. استبدلوها كل 12 شهرًا."
+    ]
+   ]
+  },
+  "vi": {
+   "found": "{doctor} đã khám cho {name} về bệnh hen suyễn, và trao đổi về cách {name} dùng bình xịt với buồng đệm.",
+   "means": "Hen suyễn là một bệnh lâu dài của đường thở, tức là các ống dẫn không khí vào phổi. Khi lên cơn hen, cơ quanh đường thở co thắt lại, lớp niêm mạc bên trong sưng lên, và đờm dính có thể làm tắc đường thở, nên thở giống như thở qua một chiếc ống hút nhỏ. Những lúc khác, trẻ thường thở bình thường. Dấu hiệu của cơn hen gồm ho, thở khò khè, tức ngực và hụt hơi. Trẻ nhỏ có thể không nói là khó thở, mà than đau bụng hoặc trông rất mệt. Hen suyễn rất phổ biến: khoảng 1 trong 12 trẻ em ở Úc bị hen suyễn. Hiện chưa có cách chữa khỏi hẳn, nhưng có những loại thuốc rất tốt, và khi hen suyễn được kiểm soát tốt, trẻ có thể chạy nhảy, vui chơi và chơi thể thao.",
+   "todo": "Hãy làm theo kế hoạch hành động hen suyễn (asthma action plan) bằng văn bản của {name}. (Chưa có kế hoạch? Hãy xin bác sĩ gia đình (GP) một bản.) Đưa một bản cho trường học hoặc nhà trẻ của {name}, và cho những người thường chăm sóc {name}. Khi {name} có triệu chứng hen, hoặc khi kế hoạch dặn, hãy dùng bình xịt cắt cơn (reliever, thường màu xanh dương hoặc xám) với buồng đệm (spacer, còn gọi là bình đệm): lắc bình trước mỗi nhát xịt, mỗi lần chỉ xịt 1 nhát vào buồng đệm, và cho {name} hít vào thở ra 4 lần cho mỗi nhát xịt, hoặc theo cách đã được hướng dẫn. Nếu {name} có thuốc ngừa cơn (preventer), hãy dùng mỗi ngày, kể cả khi khỏe, và đừng ngừng thuốc khi chưa hỏi bác sĩ. Thuốc ngừa cơn tác dụng từ từ và không giúp được khi đang lên cơn: lúc đó luôn dùng thuốc cắt cơn. Sau khi dùng thuốc ngừa cơn dạng hít, nếu được, cho {name} súc miệng bằng nước rồi nhổ ra. Luôn để thuốc cắt cơn và buồng đệm đi cùng {name}, kèm một bộ dự phòng trong cặp đi học, và kiểm tra để bình không hết thuốc hay quá hạn. Bình xịt mới, hoặc bình lâu ngày không dùng, có thể cần xịt mồi (xịt vài nhát ra ngoài không khí trước): xem tờ hướng dẫn hoặc hỏi dược sĩ. Giữ nhà và xe không có khói thuốc lá và thuốc lá điện tử. Hãy đi khám bác sĩ gia đình định kỳ, sau mỗi cơn hen phải sơ cứu, và đi sớm hơn nếu {name} cần dùng thuốc cắt cơn hơn 2 ngày mỗi tuần hoặc thức giấc ban đêm vì hen.",
+   "seek": "Hãy bắt đầu sơ cứu hen suyễn ngay khi {name} khó thở. Đừng đợi đến khi nặng. 1) Cho {name} ngồi thẳng. Ở bên cạnh trẻ, bình tĩnh và trấn an trẻ. 2) Xịt 4 nhát riêng biệt thuốc cắt cơn màu xanh dương hoặc xám qua buồng đệm: lắc bình, xịt 1 nhát vào buồng đệm, và cho {name} hít vào thở ra 4 lần. Lặp lại cho đến khi đủ 4 nhát. (Nếu dùng mặt nạ, giữ chặt mặt nạ trên mũi và miệng. Không có buồng đệm? Lắc bình, xịt 1 nhát trong khi {name} hít vào 1 hơi chậm và sâu, rồi nín thở lâu nhất có thể mà vẫn thoải mái. Lặp lại cho đến khi đủ 4 nhát. Trẻ nhỏ thường không làm được cách này: nếu không hiệu quả, hãy gọi 000.) 3) Chờ 4 phút. Nếu {name} vẫn chưa thở bình thường, xịt thêm 4 nhát riêng biệt theo cách tương tự. 4) Nếu vẫn chưa thở bình thường, gọi 000. Nói \"Ambulance\" (xe cứu thương) và cho biết có một trẻ đang lên cơn hen. Nếu cần thông dịch, nói tiếp bằng tiếng Anh \"Vietnamese\" và giữ máy, sẽ có thông dịch viên miễn phí. Tiếp tục xịt 4 nhát riêng biệt mỗi 4 phút cho đến khi xe cứu thương đến. Sau nhiều nhát xịt, {name} có thể bị run tay hoặc tim đập nhanh: điều này thường gặp và sẽ hết, hãy tiếp tục sơ cứu. Gọi 000 ngay nếu {name} ngừng thở, đột ngột nặng hơn hoặc không đỡ, hoặc có dấu hiệu cấp cứu hen suyễn: khó nói hoặc không nói được thành câu, môi tím tái, lơ mơ buồn ngủ, da ở hõm cổ hoặc giữa các xương sườn bị lõm vào khi thở, hoặc dùng thuốc cắt cơn mà ít hay không đỡ. Cũng gọi 000 ngay nếu không có thuốc cắt cơn, hoặc nếu bạn không chắc đó là hen suyễn (và vẫn cho dùng thuốc cắt cơn: thuốc khó gây hại). Nếu {name} đã biết bị dị ứng với thức ăn, côn trùng hoặc thuốc và đột ngột khó thở (như thở khò khè, ho không dứt hoặc khàn giọng), kể cả khi không nổi mẩn, hãy dùng bút tiêm adrenaline tự động trước (nếu có), gọi 000, rồi mới dùng thuốc cắt cơn. Làm theo Kế hoạch hành động ASCIA cho phản vệ (ASCIA Action Plan for Anaphylaxis) của trẻ. Nếu {name} đỡ hơn, sau đó vẫn nên đưa trẻ đi khám bác sĩ.",
+   "qa": [
+    [
+     "Làm sao biết {name} đang lên cơn hen?",
+     "Để ý ho, thở khò khè, tức ngực hoặc hụt hơi. Trẻ nhỏ có thể không nói là khó thở, mà than đau bụng hoặc trông rất mệt. Phải dùng lại thuốc cắt cơn trong vòng 3 giờ là dấu hiệu của cơn hen nặng: hãy làm theo kế hoạch hành động và đưa trẻ đi khám bác sĩ ngay trong ngày. Nếu khó thở, hãy bắt đầu sơ cứu hen suyễn, và gọi 000 nếu hơi thở không trở lại bình thường."
+    ],
+    [
+     "{name} có chơi thể thao được không?",
+     "Được. Khi hen suyễn được kiểm soát tốt, bệnh sẽ không cản trở việc vận động hay vui chơi. Hãy khởi động trước và thả lỏng sau. Chỉ dùng thuốc cắt cơn trước khi vận động nếu {doctor} hoặc kế hoạch hành động dặn như vậy. Nếu có triệu chứng khi đang chơi, {name} nên dừng lại, báo cho người lớn, và dùng thuốc cắt cơn theo kế hoạch hành động."
+    ],
+    [
+     "Nếu {name} cần dùng thuốc cắt cơn nhiều thì sao?",
+     "Hãy báo bác sĩ gia đình. Cần dùng thuốc cắt cơn hơn 2 ngày mỗi tuần, hoặc thức giấc ban đêm vì hen, có thể có nghĩa là hen suyễn chưa được kiểm soát tốt, và việc điều trị cho {name} có thể cần thay đổi (ví dụ thêm thuốc ngừa cơn)."
+    ],
+    [
+     "Trường học hoặc nhà trẻ cần những gì?",
+     "Một bản kế hoạch hành động hen suyễn bằng văn bản của {name}, cùng một bình xịt cắt cơn và buồng đệm dự phòng trong cặp. Hãy đưa một bản cho những người thường chăm sóc {name}, như ông bà hoặc huấn luyện viên. Hãy đi khám bác sĩ gia đình trước năm học để xem lại kế hoạch, thuốc và cách dùng buồng đệm."
+    ],
+    [
+     "Vệ sinh buồng đệm thế nào?",
+     "Tháo bình xịt ra trước (không bao giờ ngâm bình xịt vào nước). Rửa buồng đệm trước lần dùng đầu tiên, sau đó rửa thường xuyên theo hướng dẫn đi kèm, bằng nước ấm pha nước rửa chén. Trừ khi hướng dẫn nói khác, đừng tráng lại và đừng lau khô: hãy để nó tự nhỏ giọt cho khô, vì lau sẽ làm thuốc bám vào thành buồng đệm. Hãy rửa khi có đủ thời gian để buồng đệm khô, vì buồng đệm còn ướt sẽ kém hiệu quả hơn. Thay buồng đệm mới sau mỗi 12 tháng."
+    ]
+   ]
+  }
+ },
+ "builtin": {
+  "id": "builtin-asthma-standard",
+  "name": "Asthma · standard",
+  "topic": "lungs-asthma",
+  "scenes": [
+   "triggers",
+   "plan",
+   "checkup",
+   "teach"
+  ],
+  "questions": [
+   0,
+   1,
+   2
+  ],
+  "builtin": true
+ },
+ "sources": [
+  {
+   "claim": "Asthma first aid for a child: sit upright, stay with them, be calm and reassuring; 4 separate puffs of blue/grey reliever, one at a time, through a spacer, shaking before each puff, 4 breaths per puff; wait 4 minutes; 4 more puffs; then call 000, say 'ambulance' and that a child is having an asthma attack; keep giving 4 puffs every 4 minutes until help arrives (scenes help, helpers, firstaid; summary seek)",
+   "source": "https://files.nationalasthma.org.au/resources/FAFA-Under12_Web.pdf (NAC, First aid for asthma: children under 12, newest copy found dated ©2022; check for a 2026 revision); https://asthma.org.au/wp-content/uploads/2025/07/AA25-Simplified-Asthma-First-Aid_WEB.pdf (Asthma Australia, Simplified Asthma First Aid, Jul 2025); https://asthma.org.au/wp-content/uploads/2022/12/AA2025_Asthma-Action-Plan-First-Aid-Colour-A4_v20.pdf (Asthma Australia action plan and first aid, 2025, v20); https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN, Asthma)"
+  },
+  {
+   "claim": "Mask with spacer: hold the mask firmly over nose and mouth, 4 breaths in and out per puff (scene mask; summary seek). No spacer: shake, 1 puff with 1 slow, deep breath, held as long as comfortable, repeated to 4 puffs; young children often can't do this, so call 000 if it isn't working (summary seek)",
+   "source": "https://files.nationalasthma.org.au/resources/FAFA-Under12_Web.pdf (NAC, First aid for asthma: children under 12, newest copy found dated ©2022; check for a 2026 revision); the no-spacer method is Asthma Australia's all-ages first aid (https://asthma.org.au/wp-content/uploads/2025/07/AA25-Simplified-Asthma-First-Aid_WEB.pdf, Jul 2025). The clinical reviewer found that the ©2022 under-12 chart copy shows only spacer and mask, so this needs checking"
+  },
+  {
+   "claim": "Call 000 straight away if not breathing, suddenly worse or not improving, no reliever, or not sure it is asthma (and still give the reliever); for a known food, insect or medicine allergy with sudden breathing trouble, even with no rash: adrenaline autoinjector first, call 000, then the reliever, and follow the ASCIA Action Plan for Anaphylaxis; see a doctor after recovering (summary seek)",
+   "source": "https://files.nationalasthma.org.au/resources/FAFA-Under12_Web.pdf (NAC, First aid for asthma: children under 12, newest copy found dated ©2022; check for a 2026 revision); https://asthma.org.au/wp-content/uploads/2022/12/AA2025_Asthma-Action-Plan-First-Aid-Colour-A4_v20.pdf (Asthma Australia action plan and first aid, 2025, v20); https://www.allergy.org.au/hp/anaphylaxis/ascia-action-plan-for-anaphylaxis (ASCIA Action Plan for Anaphylaxis; call 000 and adrenaline first even without skin signs, per the clinical reviewer, also Asthma Australia and Better Health; not opened in this session)"
+  },
+  {
+   "claim": "Emergency signs in children: can't speak comfortably or in sentences, blue lips, drowsy, sucking in at the throat or ribs, little or no relief from the reliever (summary seek, listed under 'call 000 straight away')",
+   "source": "https://www.nationalasthma.org.au/living-with-asthma/what-to-do-in-an-asthma-emergency (NAC, What to do in an asthma emergency); https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN, Asthma)"
+  },
+  {
+   "claim": "Don't wait until asthma is severe to start first aid; a blue/grey reliever is unlikely to harm someone without asthma (scenes signs, help: 'tell a grown-up straight away'; summary seek)",
+   "source": "https://asthma.org.au/wp-content/uploads/2025/07/AA25-Simplified-Asthma-First-Aid_WEB.pdf (Asthma Australia, Simplified Asthma First Aid, Jul 2025)"
+  },
+  {
+   "claim": "Needing the reliever again within 3 hours is a sign of a severe flare-up: follow the action plan and see a doctor the same day; start first aid if breathing is hard (parent question 1)",
+   "source": "NAC first-aid material (the 3-hour sign, per the research fact sheet); NAC written asthma action plan template (severe flare-up: contact the doctor the same day, per the clinical reviewer; not opened in this session)"
+  },
+  {
+   "claim": "What asthma is: long-term inflammatory condition of the airways, 'the breathing tubes that carry air into our lungs'; muscle tightens, lining swollen and inflamed, mucus can block; 'like trying to breathe through a thin straw'; at other times breathing is normal (scenes tubes, flare; quiz Q1; summary means)",
+   "source": "https://www.nationalasthma.org.au/understanding-asthma/what-is-asthma (NAC, What is asthma?)"
+  },
+  {
+   "claim": "Symptoms: wheeze, shortness of breath, chest tightness, cough (not all needed); young children may complain of a sore tummy or seem very tired, rather than say breathing is hard (scene signs; summary means, parent question 1)",
+   "source": "NAC, What is asthma?; https://asthma.org.au/kids/asthma-info-kids/what-is-asthma/asthma-attacks/ (Asthma Australia kids, asthma attacks); https://www.healthdirect.gov.au/asthma-in-children (healthdirect)"
+  },
+  {
+   "claim": "Child language: 'breathing tubes', 'squeeze tight', 'tight and swollen', 'flare-up' preferred to 'asthma attack' with children, 'puffed out', a flare-up 'can feel scary and that's okay' (scenes flare, signs, help)",
+   "source": "https://asthma.org.au/kids/asthma-info-kids/what-is-asthma/how-to-explain-asthma-to-kids/ and https://asthma.org.au/kids/for-kids/basic-asthma-info-for-kids-grade-3-7/ (Asthma Australia kids pages); NAC 'Learn the lingo' Part 2 (2019)"
+  },
+  {
+   "claim": "Asthma in Australian children: about 10.1% of boys and 6.2% of girls aged 0-14, about 8.2% of children under 15 (about 1 in 12), narrated for ages 8-10 as 'about two in every classroom' (scene play, big band; summary means)",
+   "source": "https://www.abs.gov.au/statistics/health/health-conditions-and-risks/asthma/2022 (ABS National Health Survey 2022, as summarised by AIHW and an Asthma Australia infographic; figures from the clinical reviewer, not checked against the ABS tables in this session). The older 11% (2017-18 NHS) is at https://www.aihw.gov.au/reports/children-youth/australias-children/contents/health/asthma-prevalence-children"
+  },
+  {
+   "claim": "No cure at the moment, but lots of very good medicines (summary means; not said to the child)",
+   "source": "https://asthma.org.au/kids/asthma-info-kids/what-is-asthma/how-to-explain-asthma-to-kids/ and https://asthma.org.au/kids/for-kids/basic-asthma-info-for-kids-grade-3-7/ (Asthma Australia kids pages)"
+  },
+  {
+   "claim": "Reliever: relaxes the airway muscle, works quickly, opens the airways for a few hours; usually blue or grey; keep one at school, childcare and sport (scenes reliever, storm, plan; summary todo)",
+   "source": "https://www.nationalasthma.org.au/living-with-asthma/medications-and-treatment (NAC medicines page; NAC medications chart last reviewed 20 Oct 2025); https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN, Asthma)"
+  },
+  {
+   "claim": "Every child under 12 uses the reliever by puffer plus spacer; anti-inflammatory relievers are not for under 12; many children under 6 use only a reliever (why reliever and spacer scenes are core and preventer scenes optional)",
+   "source": "Australian Asthma Handbook v3.0 (16 Sep 2025), https://www.asthmahandbook.org.au/: https://www.asthmahandbook.org.au/management/children-6-11-years/medication-management/initial-asthma-treatment-for-children-6-11-years-after-diagnosis and https://www.asthmahandbook.org.au/management/children-1-5-years/medication-management/initial-asthma-treatment-for-children-1-5-years-after-diagnosis"
+  },
+  {
+   "claim": "Spacer steps: cap off, shake, puffer upright into spacer, check counter and expiry, mouthpiece between the teeth with lips sealed or mask with no gaps, press once, breathe in and out normally 4 times keeping the spacer in place, shake again and repeat for each puff, one puff at a time (scenes spacer, mouthpiece, mask, puff, again)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/Asthma_Use_of_spacers/ (RCH Kids Health Info, Asthma: use of spacers); https://files.nationalasthma.org.au/resources/Spacer-use-and-care_190618_022025.pdf (NAC, Spacer use and care, Feb 2025 revision); https://www.nationalasthma.org.au/how-to-videos/how-to-use-a-metered-dose-inhaler-puffer-with-a-spacer-for-children (NAC children's spacer video)"
+  },
+  {
+   "claim": "Mask for children under about 4 or anyone who can't seal their lips or coordinate; 'most children aged 4 years or older can use a spacer with a mouthpiece' (scenes mouthpiece, mask; open question on mask vs mouthpiece)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/Asthma_Use_of_spacers/ (RCH Kids Health Info, Asthma: use of spacers); https://www.schn.health.nsw.gov.au/factsheets/asthma-devices (SCHN, asthma devices); https://www.asthmahandbook.org.au/delivery-of-inhaled-medicines-with-pmdis-and-spacers (AAH)"
+  },
+  {
+   "claim": "Older children who can manage it may breathe in slowly and deeply (3-5 s) and hold 5-10 s; normal breathing when they can't or are breathless (scene slowbreath)",
+   "source": "https://files.nationalasthma.org.au/resources/Spacer-use-and-care_190618_022025.pdf (NAC, Spacer use and care, Feb 2025 revision); AAH, delivery of inhaled medicines with pMDIs and spacers"
+  },
+  {
+   "claim": "Spacer care: puffer out first; wash before first use, then regularly in warm water with dishwashing liquid; unless its instructions say otherwise, air dry without rinsing and don't wipe (static makes medicine stick); a wet spacer works less well; frequency differs between sources, so 'as its instructions say' / 'regularly'; replace after 12 months (scene clean; parent question 5)",
+   "source": "https://files.nationalasthma.org.au/resources/Spacer-use-and-care_190618_022025.pdf (NAC, Spacer use and care, Feb 2025 revision); https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN, Asthma); https://www.rch.org.au/kidsinfo/fact_sheets/Asthma_Use_of_spacers/ (RCH Kids Health Info, Asthma: use of spacers)"
+  },
+  {
+   "claim": "Triggers: colds and other viruses are the commonest; flare-ups spike when school goes back in February; everyone's triggers differ (scene triggers)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); https://asthma.org.au/kids/asthma-info-kids/kids-asthma-triggers/ (Asthma Australia kids, triggers); https://www.nationalasthma.org.au/news/2026/beat-the-back-to-school-asthma-spike (NAC 2026)"
+  },
+  {
+   "claim": "Smoke: cigarette smoke, vape mist, wood heaters, campfires, bushfire smoke; even the smell of smoke on clothes can trigger; avoid smoking or vaping in the home or car (scene smoke; summary todo)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); Asthma Australia kids, triggers"
+  },
+  {
+   "claim": "Allergen triggers: dust mites, pollen, animal fur, mould; exercise and cold dry air can be triggers (scenes allergy, sport)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); Asthma Australia kids, triggers"
+  },
+  {
+   "claim": "Thunderstorm asthma: grass (ryegrass) pollen plus a storm in spring and early summer; affects children with asthma or hay fever most; stay indoors with windows and doors shut before and during the storm, reliever close (scene storm)",
+   "source": "https://www.rch.org.au/kidsinfo/fact_sheets/Thunderstorm_asthma/ (RCH); https://files.nationalasthma.org.au/images/Thunderstorm-Asthma-Fact-Sheet-2024-FINAL_2026-05-15-070135_dfcl.pdf (NAC Thunderstorm asthma fact sheet, 2024) (the 'stay indoors, windows shut' advice is from these two sources as cited by the clinical reviewer; the research fact sheet did not extract it)"
+  },
+  {
+   "claim": "Preventer: reduces airway inflammation over time, taken every day even when well, can take days to weeks, don't stop without the doctor; 'like a shield for your lungs', 'calm[s] down the airways' ; it does not relieve a flare-up, the reliever does (scene preventer; summary todo)",
+   "source": "https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN, Asthma); NAC; https://asthma.org.au/kids/treatment/asthma-medicines-for-kids/ (Asthma Australia, asthma medicines for kids)"
+  },
+  {
+   "claim": "After an inhaled-steroid preventer: rinse the mouth with water and spit after each dose, if possible; or brush teeth and tongue (scene rinse; summary todo)",
+   "source": "https://www.nationalasthma.org.au/understanding-asthma/using-your-medicines-correctly (NAC); https://files.nationalasthma.org.au/resources/Inhaler-technique-people-with-asthma-COPD_2026.pdf (NAC inhaler technique, 2026); https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma)"
+  },
+  {
+   "claim": "Written action plan (any valid plan): medicines, extra-dose instructions, name, date of birth, doctor, review date; copies to school, childcare and regular carers (grandparents, coaches); spare reliever and spacer in the school bag; GP visit before the school year; with no plan, use asthma first aid (scene plan; summary todo, parent question 4)",
+   "source": "https://nationalasthma.org.au/living-with-asthma/resources/patients-carers/factsheets/back-to-school-checklist-for-kids-with-asthma-1 (NAC back-to-school checklist, last reviewed 1 Feb 2026)"
+  },
+  {
+   "claim": "Regular GP review; update the plan after any change in treatment ('regular check-ups', because no fixed yearly wording was found) (scene checkup; summary todo)",
+   "source": "Australian Asthma Handbook v3.0 (16 Sep 2025), https://www.asthmahandbook.org.au/"
+  },
+  {
+   "claim": "Well-controlled asthma: not interfering with exercise or play, reliever needed on no more than 2 days a week; with asthma under control, a child can play sport and be active; frequent reliever use, or night waking with asthma, means poor control and a preventer may be needed (scenes play, sport; quiz Q3; summary todo, parent questions 2 and 3)",
+   "source": "NAC (well-controlled asthma definition, per the research fact sheet); https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma); Australian Asthma Handbook v3.0 (16 Sep 2025), https://www.asthmahandbook.org.au/ (children 6-11, initial treatment)"
+  },
+  {
+   "claim": "A puff before exercise only if the doctor or plan says so; warm up and cool down (scenes sport, prepuff; parent question 2)",
+   "source": "https://asthma.org.au/blog/can-you-do-sports-with-asthma/ (Asthma Australia); https://www.healthdirect.gov.au/asthma-in-children (healthdirect)"
+  },
+  {
+   "claim": "NOT FROM THE FACT SHEET (general anatomy, flagged for review): the lungs sit in the chest behind the ribs, one on each side of the heart, fill with air like balloons; the windpipe branches into smaller and smaller airways like an upside-down tree (scenes home, tubes)",
+   "source": "General anatomy; no source in the research fact sheet"
+  },
+  {
+   "claim": "NOT FROM THE FACT SHEET (metaphor, flagged for review): tubes that 'get grumpy' (scene flare); characters for triggers are original (a 'Sniffles' cold cloud, a grumpy smoke puff), not Asthma Australia's 'Sneaky Smoky'",
+   "source": "Script choice; Asthma Australia draws triggers as characters (kids pages above)"
+  },
+  {
+   "claim": "Triple Zero: ask for 'Ambulance' in English; a caller who needs an interpreter then says their language in English and stays on the line, and a free interpreter is connected (summary seek, all four languages)",
+   "source": "https://www.triplezero.gov.au/ (Triple Zero, calling with little English); Ambulance Victoria and Queensland Ambulance Service guidance, as cited by the clinical and translation reviewers; not opened in this session"
+  },
+  {
+   "claim": "A new puffer, or one not used for a while, may need priming (puffs sprayed into the air first): check its leaflet or ask a pharmacist (summary todo)",
+   "source": "Clinical reviewer; device leaflets; NAC inhaler technique paper 2026 (https://files.nationalasthma.org.au/resources/Inhaler-technique-people-with-asthma-COPD_2026.pdf); not in the research fact sheet"
+  },
+  {
+   "claim": "After many reliever puffs a child may feel shaky or have a fast heartbeat; this is common and passes, so keep following first aid (summary seek)",
+   "source": "Clinical reviewer; https://www.rch.org.au/kidsinfo/fact_sheets/asthma/ (RCH Kids Health Info, Asthma) and https://www.schn.health.nsw.gov.au/factsheets/asthma (SCHN); not in the research fact sheet"
+  }
+ ],
+ "openQuestions": [
+  "First-aid wording: the research could only read search extracts; the newest under-12 NAC chart found is the ©2022 copy, and the 12+ chart was re-issued on 19 May 2026. Please check the scenes help, firstaid and helpers and the summary 'seek' against the current PDF (https://files.nationalasthma.org.au/resources/FAFA-Under12_Web.pdf) before sign-off.",
+  "No-spacer method: the ©2022 under-12 chart copy appears to show only spacer and mask. The 'seek' bracket (shake, 1 puff with 1 slow deep breath held, repeat to 4 puffs; 'Young children often can't do this: if it isn't working, call 000') comes from Asthma Australia's all-ages first aid. Please confirm whether the current under-12 chart gives a no-spacer method for children, and keep, change or remove the bracket.",
+  "Anaphylaxis sentence in 'seek': now 'even with no rash, give their adrenaline autoinjector first (if available), call 000, then give the reliever. Follow their ASCIA Action Plan for Anaphylaxis.' Please confirm against ASCIA and the NAC chart.",
+  "Emergency signs (can't talk in sentences, blue lips, drowsy, sucking in at throat or ribs, little or no relief) are listed in 'seek' under 'call 000 straight away'. The extract listed the signs but not the action. Please confirm that matches NAC 'What to do in an asthma emergency'.",
+  "Parent question 1 now says needing the reliever again within 3 hours 'is a sign of a severe flare-up: follow the action plan and see a doctor the same day'. The same-day advice is from the NAC action plan template as cited by the clinical reviewer; it was not opened in this session. Please confirm.",
+  "Mask or mouthpiece: the standard recipe now ticks neither, and the core 'puff' scene opens 'Spacer on your mouth, snug, no gaps!', which fits both. Suggest the app ticks 'mask' by default for age 3 and under and 'mouthpiece' for 4 and up, and warns before approval when neither is ticked. QR-card families pick the age on their phone, so the card film has neither seal scene. Agree?",
+  "Breathing technique: 'puff', 'again' and the summary teach 4 normal breaths per puff (the first-aid method, right for every age and for mask users), counted on the fingers in the task pause. The single slow breath and hold is the optional 'slowbreath' scene (ages 5-10), which now says 'In a flare-up, stick to four normal breaths' for ages 5-7 as well as 8-10. Is that split right?",
+  "Reliever colour: the mid 'reliever' scene now says 'your blue or grey puffer'; other little and mid scenes say 'blue puffer'; the big band and summary say 'blue or grey'. Acceptable for a child whose reliever is grey?",
+  "000 in the child's narration: ages 3-4 hear only 'your grown-up will call an ambulance, and kind helpers will come'; ages 5-10 hear 'Triple Zero', always said by or about a grown-up. 'helpers' is core for every age; its picture is now a sunny afternoon with Leo calm and smiling and the puffer ready on Mum's lap. Comfortable for ages 3-4, or leave it out for them?",
+  "'firstaid' (the 4 x 4 x 4 rhyme) is optional, hidden for ages 3-4, NOT in the standard recipe, and now plays between 'help' and 'helpers' so the ambulance scene is the calm ending. Ages 8-10 already hear 'four separate puffs, four breaths for each' in the core 'help' scene. Should 'firstaid' be ticked by default for ages 5-10?",
+  "Preventer: 'preventer' is device-neutral (its picture shows a shield, no inhaler or tablet) and now says a preventer doesn't help in a flare-up ('Tight tubes? Reliever time!'; 8-10: 'In a flare-up, use your reliever instead'). 'rinse' applies only to an inhaled-steroid preventer and needs 'preventer'. Neither is in the standard recipe. The summary's preventer sentences are conditional ('If {name} has a preventer…'); should they instead follow the 'preventer' tick?",
+  "Sport is split in two: 'sport' (you can run and play; warm up, cool down; stop and tell a grown-up if the chest gets tight: true for every child) and 'prepuff' (tick only when you have advised a reliever before exercise). Agree?",
+  "Spacer cleaning: sources disagree on frequency (NAC fact sheet weekly and after a cold; NAC video and older sheet about monthly), so the child hears no frequency and the parent answer says 'regularly, as its instructions say', plus puffer out first, wash before first use, and 'unless its instructions say otherwise' before 'don't rinse'. Want a specific frequency?",
+  "Thunderstorm asthma ('storm', hidden for ages 3-4): now says 'stay inside with your blue puffer close' (5-7) and 'stay indoors with windows shut and your reliever close' (8-10), per NAC and RCH as cited by the clinical reviewer. Please confirm.",
+  "Prevalence: now 'about 1 in 12 Australian children' (summary) and 'about two in every classroom' (ages 8-10), from the ABS 2022 National Health Survey as the clinical reviewer summarised it (boys 10.1%, girls 6.2%, about 8.2% under 15). Not checked against the ABS tables in this session: please confirm the under-15 figure.",
+  "New parent lines from the reviewers that are not in the research fact sheet: priming a new or unused puffer; shaky hands or a fast heartbeat after many puffs; 'and still give the reliever: it is unlikely to cause harm' when unsure it is asthma; the Triple Zero interpreter line; the spacer-care details. Please confirm each.",
+  "Family page heading: 'Get help if' is renamed 'Asthma first aid' for this topic, because the section holds the first-aid steps. The studio's own summary label and its 'Get help if is empty' warning are hard-coded to 'Get help if'. Keep the new heading (and make those labels follow the topic)?",
+  "Print-at-home sheet: with the safety additions the take-home sheet runs to two pages. The app change that puts 'Asthma first aid' on page 1 is planned; is a two-page sheet acceptable, or should anything in 'todo' or 'means' be cut?",
+  "Standard recipe: 'triggers', 'plan', 'checkup' and the teach-back card. 'plan' tells the child 'Your grown-ups have an asthma action plan from your doctor', which is untrue for a family without one yet (QR-card families all get the standard recipe). Keep 'plan' ticked by default?",
+  "Children under 6: many have preschool wheeze or 'possible asthma' rather than a confirmed diagnosis. The narration says 'with asthma' throughout. Is the video suitable for those children?",
+  "Smoke: the 5-7 wording is softened to 'We really don't like smoke… Fresh air is our favourite' so it doesn't put a child on the spot; only the 8-10 wording says 'smoke-free homes and cars are best', and the parent 'todo' says 'keep your home and car free of smoke and vapes'. OK?",
+  "Not in the fact sheet: basic anatomy (lungs behind the ribs either side of the heart, balloons, windpipe branching like an upside-down tree) and the 'grumpy tubes' metaphor. Please confirm.",
+  "Quiz pictures: Q1's right answer is 🥤 (thin straw) against 🦖 and 🌈; Q2's right answer is 🗣️ (tell a grown-up). Better still: film stills as 'img:…' (the pinched tube from 'flare'; Leo tugging Mum's sleeve from 'signs') once the stills exist. Choose.",
+  "New felt characters for the film: Leo's mum (brown skin, curly black hair in a high bun, sage-green cardigan, mustard corduroy trousers; the same description is pasted into every frame she is in), a teacher, a GP, a paramedic and a lettering-free ambulance, the Sniffles cold cloud, a grumpy smoke puff, a teddy, a goldfish and a ginger cat.",
+  "Translations (zh, ar, vi) are drafts and need certified medical translation, especially the first-aid text. Terms: puffer 吸入器 / بخّاخ / bình xịt; spacer 储雾罐 (also 储雾器) / حجرة الاستنشاق / buồng đệm (also bình đệm); reliever 缓解药 / البخّاخ الإسعافي / thuốc cắt cơn; preventer 预防药 / الدواء الوقائي / thuốc ngừa cơn; puff 喷一下 / بخّة / nhát xịt. The English terms (asthma action plan, GP, reliever, preventer, spacer) are given at the first mention in 'todo'. Families are told to say 'Ambulance' in English and how to get a free interpreter. Child narration says 000 as 'three zeros (000)' because device voices may read '000' as 'zero'. Arabic uses masculine forms for the child, as the murmur does, and neutral wording for the doctor."
+ ]
+}

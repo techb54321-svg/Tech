@@ -7,7 +7,12 @@ book, plus a plain-English summary for the parent. Made for children aged 3 to 1
 speaks to the child, the summary speaks to the parent.
 
 Hey Body does not record, listen to or read the consult, and no AI chooses the scenes. It only
-adds the child's name, the doctor's name, the age version and the language.
+adds the child's name, the doctor's name, the age version and the language. The wording is the
+signed-off wording: the clinician chooses scenes and questions, but can't change a line by hand.
+
+Two videos can be chosen: **Heart · Innocent murmur** (Heart narrates) and **Lungs · Asthma and
+using a spacer** (Lungs narrates, with Leo, a boy, as the child in the film). The asthma video is a
+**draft for clinical review**, marked so wherever it shows (see "The asthma video" below).
 
 **Everything runs in the browser.** No patient data is stored or sent. The only things kept, in
 the browser's `localStorage`, are the clinician's name (`heybody.clinician`), saved recipes
@@ -46,7 +51,7 @@ a device the clinician taps the video once and types their own name once.
      section), the questions answered for the grown-ups, and saving or deleting a recipe.
      **Done changing scenes** closes it and moves to whatever is still missing. If the ticks
      differ from the tile's recipe, the tile says "· changed".
-   - **"8 more topics on the way · About the scenes"**: one line, so the topics that can't be
+   - **"7 more topics on the way · About the scenes · Print QR cards"**: one line, so the topics that can't be
      chosen yet don't sit in the clinician's way. Their names and sign-off state are under **About
      the scenes**.
    - **The sign-off pill** next to the step's heading ("✓ Approved script v1.0 · sample
@@ -83,21 +88,23 @@ a device the clinician taps the video once and types their own name once.
    - **You're approving** (the read-back next to the approve button) says, in words, exactly what
      the tap will send: "Mia's heart video · about 2½ min · plus a summary for the grown-ups",
      the library content and its version ("Heart · Innocent murmur v1.0", marked "Sample
-     sign-off" while the sign-off details are samples), the age version, the language and the voice ("Heart's own voice", or for example "computer
-     voice for 4 of 13 lines (the line you reworded, 3 say other names)": each reason is
-     counted), and
-     what differs from the recipe (for example "+ Keep playing", "1 line reworded by you"), or
+     sign-off" while the sign-off details are samples, and "Draft script: needs clinical review"
+     for the asthma video), the age version, the language and the voice ("Heart's own voice",
+     "Lungs' own voice", or for example "computer voice for 3 of 13 lines (3 say other names)":
+     each reason is counted), and
+     what differs from the recipe (for example "+ Keep playing"), or
      "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
      **Read the whole summary** (shows the summary exactly as the family will read it, and hides
      the "What to do" quote above it meanwhile, so a short screen has room for the summary; for a
      translation it shows the English version to check, with a switch to the translated text, and
      says when the translation also has the fever sentence that the English has only with the
-     fever scene), **▶ Watch the video** and **Change the wording** (both shown once the
-     clinician's name is in). Before a video is chosen it says "Choose a video from the library to
+     fever scene), **▶ Watch the video** and **See every line** (both shown once the
+     clinician's name is in). A long "What to do" (the asthma one) is quoted up to its first
+     sentences, with "…"; **Read the whole summary** shows all of it. Before a video is chosen it says "Choose a video from the library to
      see exactly what the family gets."
    - **Approve** (Enter on the button) says whose name goes on the page ("Approve as Dr Sarah ·
      show QR code"). It stays greyed until a video is chosen, the name, age and clinician name are
-     in, the topic is approved, at least one scene is chosen and "Get help if" is filled in.
+     in, the topic is approved and at least one scene is chosen.
      Tapping it while greyed says what is missing and moves to it ("Choose a video from the
      library first." moves to the tiles). Pressing Enter in a box moves to the next missing
      thing; it never approves. On a phone the pinned approve row also names the video
@@ -134,7 +141,7 @@ a device the clinician taps the video once and types their own name once.
    A short browser window on a desktop or laptop (one with a mouse) keeps it, unless the window
    is also narrower than 640 pixels, where four buttons don't fit in one row.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
-   to English), buddy, hand edits and approval. The chosen video stays ticked (it is not about a
+   to English), buddy and approval. The chosen video stays ticked (it is not about a
    child); its scenes and questions go back to its recipe, the scene list folds away, and the card
    goes back to the top with the cursor in the name box. The hidden storyboard,
    summary, preview and hand-over are emptied too. For 15 seconds a message offers **Show Mia's code again**, in case the parent
@@ -150,30 +157,30 @@ a device the clinician taps the video once and types their own name once.
    clinician sees why the card is blank. It never clears while the video is playing on the
    clinic's screen, or on a family's own page. A quiz question waiting for a tap doesn't count as
    playing: if nobody answers for 5 minutes, the screen clears. Only the time of the last touch is kept, in memory.
-4. **Change the wording** (`#review`, optional, from the read-back's **Change the wording**
-   link): the storyboard. It opens once a video is chosen and the child's name, age and the
-   clinician's name are in, so it never shows stand-in names; before that its address goes back
-   to what is missing. The clinician can switch optional scenes, edit a line (an edited scene is tagged
-   "Edited · not the signed-off wording") or the parent summary (a line holds up to 600
-   characters and a summary part up to 1200, which is what the family's link keeps, so the
-   clinician approves exactly what the family reads), change the language or buddy,
-   watch the video and approve from there. The age is shown, not changed, here (it is set on the
-   card). Any change is listed on the card's read-back before approving. Changing the child's or
-   doctor's name, or the age, resets hand edits (they carry the old name or age wording) and
-   clears approval.
+4. **See every line** (`#review`, optional, from the read-back's **See every line** link): the
+   storyboard. It opens once a video is chosen and the child's name, age and the clinician's name
+   are in, so it never shows stand-in names; before that its address goes back to what is missing.
+   Every line is shown with its picture, as the child will hear it, and the parent summary as the
+   family will read it. **The wording can't be changed here**: it is the signed-off wording, so no
+   free text is typed and nothing unreviewed reaches a family. The clinician can switch optional
+   scenes, change the language or buddy, watch the video and approve from there. The age is shown,
+   not changed, here (it is set on the card). Any change is listed on the card's read-back before
+   approving. Family links made before this change that carry hand-edited wording open with the
+   signed-off wording, marked "not yet approved".
 5. **Watch the video** (`#family` in the clinician's browser): the family page as the parent will
    see it, with a bar on top to go back to the card or approve. Like the storyboard, it needs the
    names and the age first. With the teach-back scene in, the
    page starts with "Did Mia teach you?": the three things from the film as tick boxes for the
    parent. The ticks stay in that page; nothing is sent anywhere.
 6. **About the scenes** (`#library`): every topic, approved or on the way, with its sign-off
-   details. The approved topic has a **Use this video** button, which ticks it in the library
-   and goes back to the card with the cursor in the name box, and **Copy a link to this video**.
+   details. Each topic that can be chosen has a **Use this video** button, which ticks it in the
+   library and goes back to the card with the cursor in the name box, **Copy a link to this
+   video** and **Print QR cards** (below).
    Topics on the way are shown muted, with no buttons. If the browser won't copy, the link
    appears in a box under the button, selected, to copy by hand (one box, however many times the
    button is pressed).
 
-   **A link for each video.** `#choose:heart-murmur` opens Hey Body with that video already
+   **A link for each video.** `#choose:heart-murmur` (or `#choose:lungs-asthma`) opens Hey Body with that video already
    ticked and the cursor in the name box, even on a device that has never used it. It's for a
    bookmark, an iPad's home screen (the page has a home-screen icon: Heart, from the celebration
    scene) or the intranet page next to the paper leaflet. It doesn't replace a saved recipe of the
@@ -204,6 +211,73 @@ the same recorded voices, plus the teach-back scene before goodnight (13 scenes)
 (recorded) voice is used for English, for unedited lines and for the names it was recorded with (Mia, Dr
 Sarah); anything else uses the computer voice, and the read-back says so.
 
+7. **Print a take-home sheet** (on the family page, for the family and for the clinician's
+   preview): a printed page in the family's language with the child's facts, the parent summary,
+   the chosen questions and a code to watch the video again (on the clinician's preview, the code
+   appears once the video is approved). The browser's own Print gives the same sheet. It is built
+   from what is on the page when printing, and lives only there. The murmur's sheet is one A4
+   page; the asthma sheet is two, with **Asthma first aid** first.
+
+## QR cards
+
+For a busy clinic, a clinician can approve a topic's standard video once and print a sheet of 8
+cards to hand out like a leaflet (**Print QR cards** on the library, and under step 1). The dialog
+says what the card opens, takes the clinician's name, and **Approve and print 8 cards** (or
+**Approve and copy the link**). The card's code (`#card:<code>`) holds only the doctor's name, the
+topic, the day and a fingerprint of the words: nothing about any child. The family scans it, types
+the child's first name and age, and picks a buddy, on their own phone; that stays in the open page
+only (never in the link, never stored), so scanning again asks again (**Change name or age** on
+the page). If the approved wording changes later, old cards open marked "not yet approved". Cards
+for the asthma video carry a warning in the dialog that the script is a draft for clinical review.
+
+## The asthma video (draft for clinical review)
+
+**Lungs · Asthma and using a spacer v0.1 draft** (its library tile says "Asthma"). Lungs, a felt pair of lungs in a blue beanie,
+explains asthma to Leo (brown skin, curly black hair, striped T-shirt, red sneakers): the
+breathing tubes, a flare-up (tight, swollen, sticky tubes, "like breathing through a thin
+straw"), the signs, telling a grown-up straight away, the blue or grey reliever puffer, the
+spacer step by step (cap off, shake, puffer in, mouthpiece or mask, one puff, 4 breaths, shake
+again before each puff, cap back on), sitting up tall, kind ambulance helpers, and that children
+with asthma can run and play. Optional scenes: mouthpiece, mask, slow-breath technique (ages 5 and
+up), spacer cleaning, asthma first aid 4x4x4 (5 and up), triggers, smoke, allergies,
+thunderstorm asthma (5 and up), preventer and rinsing, sport, reliever before sport, action plan
+and check-ups. 33 scenes; the standard video is the 13 core scenes, the quiz and badge, plus
+triggers, action plan, check-ups and the teach-back card (19 scenes, about 4 minutes).
+
+- **Australian guidance**: National Asthma Council asthma first aid (4 separate puffs, 4
+  breaths each, wait 4 minutes, 4 more, then Triple Zero), Asthma Australia, the Royal Children's
+  Hospital and the Sydney Children's Hospitals Network. "Puffer", "spacer", "Triple Zero (000)".
+  Ages 3–4 hear "your grown-up will call an ambulance" instead.
+- **Parent summary**: what asthma is, what to do (action plan, reliever with spacer, preventer,
+  priming, smoke-free home, check-ups) and **Asthma first aid** (the heading this topic uses for
+  "Get help if"), which comes first on the family page and the take-home sheet. Five questions
+  for the grown-ups can be ticked (three are in the standard recipe).
+- **Film**: 16 animated felt clips (the spacer and the second-puff scenes each cut to a second
+  clip at the word "Then") and 12 still scenes with a slow zoom, for the optional scenes. Clip
+  files are `scenes/a-*.mp4/.webm` with `.jpg` posters; `scenes/a-lungs.jpg` is Lungs on the
+  title and quiz cards, and `scenes/a-tile.jpg` the library picture. One small flaw: in the
+  second-puff scene's last clip the cap lands on the spacer's mouthpiece rather than the puffer.
+- **Voice**: the ages 5–7 English wording is recorded (`voice/a-*.mp3`, ElevenLabs voice
+  "Milly", Australian), including the quiz. Other ages, the title card and the translations use
+  the device's voice, as for the murmur.
+- **Quiz**: "What happens to your tubes in a flare-up?", "If breathing feels hard, what do you
+  do?", "Can you still run and play?", with film stills as the right answers. Badge: "Breathing
+  Champion".
+- **Draft marking**: in the library ("Draft for clinical review", "Draft script: needs clinical
+  review before use with families"), on the sign-off pill in step 1 ("Draft script v0.1 draft ·
+  needs clinical review", in red) and its details, in the read-back, in the QR card dialog, and to
+  the family ("Demo: draft script, not yet clinically reviewed" under the approval badge and in the
+  take-home sheet's footer). Its sign-off values are samples, like the murmur's.
+- **Review pack**: `stories/asthma-spacer-review.md` has every line in each age version, the
+  "your turn" prompts, the quiz, the recap facts, the parent summary and questions, the sources,
+  and 25 open questions for the reviewer. Translations (Mandarin, Arabic, Vietnamese) are drafts
+  and need certified medical translation, the first-aid text above all.
+- **Built from**: `stories/asthma-script.json` (every line in each age version and language, the
+  quiz, summaries, sources and open questions, as data; the scene list in `index.html` was
+  generated from it with the recorded voices' word timings). Clips were transcoded with
+  `tools/asthma_transcode.sh`. (`stories/asthma-leo.md` is an earlier outline, "The Wheezy
+  Whistle", kept for reference.)
+
 ## Rules that keep a mix safe
 
 - **Core scenes** cannot be unticked.
@@ -222,12 +296,15 @@ Sarah); anything else uses the computer voice, and the read-back says so.
   translations the lots-of-children, keep-playing or recap scene (the translated growing-up
   scene doesn't say it). The last such scene is locked. If a language change or a recipe still
   leaves a gap, the first screen and Review both warn.
-- **"Get help if"** in the parent summary is always sent and cannot be emptied.
+- **"Get help if"** ("Asthma first aid" for asthma) in the parent summary is always sent.
+- The asthma video's links: the rinse scene needs the preventer scene. Its "Can you still run
+  and play?" is always covered, because the keep-playing scene is a core scene.
 - **The fever sentence** in the English parent summary follows the fever scene's tick. The
   standard film doesn't include the fever scene, so the standard parent summary no longer has
   "It may sound louder with a fever or after exercise." (it did before this change). The
   translated summaries have it built into one paragraph, so it is always there in other languages.
-- Scenes hidden for an age band (the toy-train scene for ages 3–4) stay hidden.
+- Scenes hidden for an age band (the murmur's toy-train scene for ages 3–4; asthma's slow-breath,
+  first-aid 4x4x4 and thunderstorm scenes for ages 3–4) stay hidden.
 - The stethoscope scene (`listen`) now sits between the whoosh and the jumping scenes, so for
   ages 8–10 "Doctors call it an innocent murmur" never follows the stethoscope line. It is not
   in the standard film, so the standard film is unchanged.
@@ -275,11 +352,9 @@ code may only open for people who can see the artifact.
 - **Older phones.** Phones whose browser can't unpack the code itself (iPhone Safari before
   iOS 16.4) unpack it with a small bundled library (`vendor/tiny-inflate.js`). A link cut short
   stops with the damaged-link message instead of guessing.
-- **Language on the family page.** For a link without hand edits, the parent can switch
-  language as before. If the clinician changed the wording of a scene in the video, or the
-  summary, those edits are in one language only, so the other languages are greyed out in the menu
-  and the page stays exactly as approved. (Before, switching language dropped the clinician's
-  edits.) An edit to a scene that was later taken out of the video doesn't count.
+- **Language on the family page.** The parent can switch language. (Links made before the
+  wording became read-only, and carrying hand edits, open with the signed-off wording, marked
+  "not yet approved".)
 - **Screen readers.** The page says it is in English, and the translated parts of the family
   page say their own language: the title, the video's cards and play button, the captions and the
   grown-ups' panels. The player's own buttons stay English, as they are, and so do the English
@@ -380,14 +455,14 @@ when the page closes. Nothing needs deleting by hand, and Approve is never held 
 
 Saving under an existing name replaces that recipe; the built-in name is reserved. If the browser blocks storage (or a save fails), recipes are kept
 until the page is reloaded or closed, and the page says so. Unreadable stored data is ignored.
-One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe ("Delete
+Two recipes are built in: "Innocent murmur · standard" and "Asthma · standard". Deleting a saved recipe ("Delete
 “Murmur · with play”") ticks the built-in one and remembers it. A saved recipe for a topic that is
 not approved gets no tile.
 
 **Adding a topic to the library.** Everything a child or family sees for a topic is kept together
-in `CONTENT` in `index.html`, under the topic's id. The innocent murmur (`'heart-murmur'`) is the
-only topic with content so far; the rest of the app reads it through `C()` (the current topic's
-entry), so a second topic needs no changes to the app's logic. To add one:
+in `CONTENT` in `index.html`, under the topic's id: the innocent murmur (`'heart-murmur'`) and the
+asthma draft (`'lungs-asthma'`). The rest of the app reads it through `C()` (the current topic's
+entry), so a new topic needs no changes to the app's logic. To add one:
 
 1. Add its entry to `CONTENT` with the same parts as the murmur's, all written and clinically
    signed off like the murmur's, and certified translations: `scenes` (clips, lines and recorded
@@ -395,21 +470,24 @@ entry), so a second topic needs no changes to the app's logic. To add one:
    `age` (age versions), `tr` (translations), `ui` (the family page's words, the recap and
    teach-back facts), `qz` (quiz), `sum` (translated summaries and questions), `enSummary` and
    `enQA` (the English summary and questions, as `murmurSummary` and `murmurQA`), `noun` ("Leo's
-   tummy video"), `narrator` (whose recorded voice the read-back mentions) and `book` (or `null`
-   for no book panel).
-2. In `TOPICS`, give it `approved: true` and its real version, reviewer, date and review date.
+   tummy video"), `narrator` (whose recorded voice the read-back mentions), `book` (or `null`
+   for no book panel), `notFor` (scenes left out for an age band), `qpic` (each quiz answer's
+   picture: an emoji or `'img:<scene still>'`, right answer first), `qvoice`, `yvoice`,
+   `quizVoice` and `nearlyVoice` (recorded quiz lines), `taskIcon` (the "your turn" icons),
+   `bandHint` (the storyboard's note on each age version) and, optionally, `seekFirst` (put
+   "Get help if" first on the family page and the take-home sheet). The narrator's small
+   picture on the title and quiz cards is set per topic in the CSS (`#stage[data-topic=…]`).
+2. In `TOPICS`, give it `approved: true` and its real version, reviewer, date and review date
+   (`draft: true` marks a script still waiting for clinical review, as the asthma one is).
 3. Add its standard recipe to `BUILTIN`. Its tile picture needs an `img` and `r` crop in `TOPICS`
    (as the murmur's has).
 
 A topic can be chosen, and its `#choose:` link works, only when it is approved in `TOPICS` and
-has an entry in `CONTENT`. Two things are still the murmur's own and need moving into the entry
-when a second topic arrives: the quiz's pictures and recorded voices (`QPIC`, `QVOICE`, `YVOICE`,
-read by the player, which was left unchanged), and a few scene ids the app knows by name
-(`teach`, `quiz`, `fever`, `play`, `outro`, `common`, `grow`), which a new topic can reuse or
-replace. This change was checked to give exactly the same pages as before: the studio, hand-over,
-links, notes line, library and family pages compared word for word in six cases (four languages,
-all age bands), and the family page compared pixel by pixel at five screen sizes in light and
-dark.
+has an entry in `CONTENT`. A few scene ids are known by name (`intro`, `quiz`, `award`, `teach`,
+`bye` for the lullaby, `whoosh` for the murmur's sound tracker, `fever` for the murmur's fever
+sentence); the asthma video reuses `intro`, `quiz`, `award`, `teach`, `play`, `outro` and `bye`.
+The player now reads the quiz pictures, quiz voices and "your turn" icons from the topic's entry
+(the murmur's own values, `QPIC`, `QVOICE`, `YVOICE`, `TASK_ICON`, are unchanged).
 
 ## Sign-off details
 
@@ -419,7 +497,8 @@ the sign-off pill in step 1 of the first screen, in the read-back next to the ap
 storyboard's audit line. **The current values are samples**
 ("Sample reviewer", "Sample date") and are marked as such on screen. Replace them in `TOPICS`
 in `index.html` with the real ones. Topics not yet approved show "Draft · not yet approved ·
-review date set at approval".
+review date set at approval". The asthma video can be chosen for the demo but is marked as a
+draft script needing clinical review wherever its sign-off shows, and to the family.
 
 ## Running it
 
@@ -435,17 +514,18 @@ wrapper; browsers still render it fine opened directly.
 ## Files
 
 - `index.html`: the whole app (HTML, CSS, JS).
-- `scenes/`: animated clips, stills and posters for each scene.
-- `voice/`: the narrator's recorded lines. `music/`, `sfx/`, `avatars/`: music, sound effects
+- `scenes/`: animated clips, stills and posters for each scene (`a-*` for asthma).
+- `voice/`: the narrators' recorded lines (`a-*` for Lungs). `music/`, `sfx/`, `avatars/`: music, sound effects
   (switched off) and video buddies.
-- `tools/`: scripts used to make and edit the clips.
+- `tools/`: scripts used to make and edit the clips (`asthma_transcode.sh` for the asthma video).
 - `vendor/qrcode.min.js`: QR Code Generator for JavaScript 1.4.4 by Kazuhiko Arase (MIT
   licence, header kept), bundled so the code works offline.
 - `vendor/tiny-inflate.js`: tiny-inflate 1.0.3 by Devon Govett (MIT licence, header added with
   the licence text), unchanged apart from a wrapper that sets `window.tinyInflate`. It unpacks
   family links on phones that can't do it themselves.
 - `icons/apple-touch-icon.png`: the home-screen icon (Heart, cropped from `scenes/see-you.jpg`).
-- `stories/`: scripts and recording lists.
+- `stories/`: scripts and recording lists; `asthma-spacer-review.md` is the asthma video's
+  clinical review pack and `asthma-script.json` its script as data.
 
 ## Medical content
 
@@ -453,4 +533,7 @@ The scene scripts, age versions, translations, quiz and parent summary in `index
 (`SCENES`, `AGE`, `TR`, `QZ`, `UI`, `SUM`, `murmurSummary`, `murmurQA`, gathered for the murmur
 in `CONTENT`) are draft wording for the demo and need clinical review before any real use. The
 scene descriptions in `DESC` are labels for the clinician only and are never narrated. None of
-this wording was changed in this round.
+the murmur's wording was changed in this round.
+
+The asthma video's wording (`A_SCENES` and `CONTENT['lungs-asthma']`) is new, written for the demo
+from Australian guidance, and is a draft for clinical review: see `stories/asthma-spacer-review.md`.

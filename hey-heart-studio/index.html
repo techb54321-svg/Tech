@@ -210,6 +210,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .vid .art img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
 .vid b{align-self:end;font-size:16px;line-height:1.2}
 .vid small{grid-column:2;align-self:start;font-size:13px;font-weight:600;color:var(--muted)}
+@media (max-width:420px){.vid{padding-top:5px;padding-bottom:5px}.vid small{line-height:1.25}}      /* two tiles and the name box fit above the pinned approve row on an iPhone SE */
 .vid .tick{grid-column:3;grid-row:1/3;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:var(--surface);font-size:13px;font-weight:900}
 .vid[aria-checked="true"]{border-color:var(--ink);background:var(--surface)}
 .vid[aria-checked="true"] .tick{background:var(--ink);border-color:var(--ink);color:var(--surface)}
@@ -1374,6 +1375,7 @@ CONTENT['lungs-asthma'] = {
   quizVoice: {"voice": "a-quiz", "vdur": 1.49}, nearlyVoice: {"voice": "a-nearly", "vdur": 2.9},
   taskIcon: {"breathe": "🎈", "tube": "🔭", "shake": "🧴", "seal": "🐟", "breaths": "🌬️", "tall": "🪑", "swish": "💦", "tell": "💬"},
   bandHint: {"little": "Shorter, simpler words. Leaves out the slow-breath, 4-4-4 first-aid and thunderstorm scenes, and says 'ambulance' instead of Triple Zero.", "mid": "The standard script.", "big": "More detail: airways, bronchial tubes, inflammation and mucus, and the first-aid puff counts."},
+  notesSeek: 'asthma first aid',      // Copy for notes: "The summary includes asthma first aid."
   seekFirst: true,      // on the family page and the take-home sheet, asthma first aid comes before the other parts of the summary
 };
 
@@ -1389,7 +1391,7 @@ const TOPICS = [
   {id:'heart-fever', t:'Heart · Fast heartbeat with fever', d:'Why hearts speed up when you\'re sick or running.', st:'teal', s:'Script written', img:'faster', r:[8,20,86]},
   {id:'tummy-constipation', t:'Tummy · Constipation', d:'Hey Tummy explains poos, water and fibre, and how to sit on the toilet.', st:'warn', s:'In production', img:'hey-tummy', r:[14,30,72]},
   {id:'tummy-gastro', t:'Tummy · Gastro and staying hydrated', d:'Small sips, rest, and when to come back.', st:'warn', s:'In production', img:'hey-tummy', r:[30,40,46]},
-  {id:'lungs-asthma', t:'Lungs · Asthma and using a spacer', d:'Lungs and Leo explore squeezy tubes, the blue puffer and the spacer step by step, and what to do if breathing gets hard.', st:'warn', s:'Draft for clinical review', img:'a-tile', r:[0,6,94],
+  {id:'lungs-asthma', t:'Lungs · Asthma and using a spacer', d:'Lungs and Leo explore squeezy tubes, the blue puffer and the spacer step by step, and what to do if breathing gets hard.', st:'warn', s:'Draft for clinical review', img:'a-tile', r:[0,6,94], short:'Asthma',
    approved:true, draft:true, version:'v0.1 draft', by:'Sample reviewer', on:'Sample date', due:'Sample date', sample:true},
   {id:'ears-otitis', t:'Ears · Middle ear infection', d:'Why ears hurt after a cold, and how they get better.', st:'mute', s:'Planned'},
   {id:'skin-eczema', t:'Skin · Eczema and moisturising', d:'Itchy skin, gentle washes and lots of cream.', st:'mute', s:'Planned'},
@@ -1823,7 +1825,7 @@ function voiceLine(){
 }
 const recipeName = () => { const r = allRecipes().find(x => x.id === curRecipe) || BUILTIN[0]; return r.builtin ? null : r.name; };
 // the ticked library tile's own title: the topic's short name for the standard recipe, the saved recipe's name otherwise
-const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().t.split(' · ').pop();
+const videoLabel = () => recipeName() ? `“${recipeName()}”` : topic().short || topic().t.split(' · ').pop();
 // is this name (the child's or the grown-up's) in this text as whole words? Every kind of apostrophe counts as the same one, and the
 // words are also compared with apostrophes and accents left out: so "Yusuf's mix" holds Yusuf, D’Arcy, D'Arcy and DArcy all match, and Zoë matches Zoe.
 // plural: a grown-up's surname may be written in the plural ("For the Patels", "The Smiths' version", "The Joneses"). Not for the child's name:
@@ -2197,6 +2199,7 @@ function focusStart(){
   if (reloadNote) { const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 0) + 8, nt = $('#reload-note').getBoundingClientRect().top; if (nt < top) scrollBy(0, nt - top); }
 }
 // the scenes a recipe would play, worked out on a copy of the ticks (put back even if something throws)
+const withTopic = (t, fn) => { const o = S.topic; S.topic = t; try { return fn(); } finally { S.topic = o; } };
 const withPicked = (ids, fn) => { const o = S.picked; try { S.picked = new Set(ids.filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds(); return fn(); } finally { S.picked = o; } };
 function stdDiff(r){
   const std = BUILTIN.find(b => b.topic === r.topic) || BUILTIN[0];
@@ -2209,8 +2212,8 @@ function renderTileSubs(){
   $$('#recipe-chips [data-recipe]').forEach(b => {
     const r = allRecipes().find(x => x.id === b.dataset.recipe); if (!r) return;
     const on = videoChosen && r.id === curRecipe, st = () => [activeScenes().length, fmtHalf(estTotal())];
-    const [n, len] = on ? st() : withPicked(r.scenes, st);
-    const c = changeList(), diff = r.builtin ? '' : stdDiff(r);
+    const [n, len] = on ? st() : withTopic(r.topic, () => withPicked(r.scenes, st));      // another topic's tile counts its own scenes
+    const c = changeList(), diff = r.builtin ? '' : withTopic(r.topic, () => stdDiff(r));
     $('small', b).textContent = `${r.builtin ? 'Standard recipe' : 'Your recipe'} · ${n} scenes · ${len}${diff ? ' · ' + diff : ''}${on && (c.add.length || c.rem.length || c.q) ? ' · changed' : ''}`;
   });
 }
@@ -2233,7 +2236,7 @@ function renderRecipes(keep){
   syncRecipe();
   // every recipe whose topic is approved is a tile; the one in use is ticked once a video has been chosen
   box.innerHTML = allRecipes().filter(r => TOPICS.find(x => x.id === r.topic)?.approved).map(r => { const tp = TOPICS.find(x => x.id === r.topic);
-    return `<button type="button" class="vid" role="radio" data-recipe="${esc(r.id)}" aria-checked="${videoChosen && r.id === curRecipe}" tabindex="-1"><span class="art" aria-hidden="true">${topicArt(tp)}</span><b>${esc(r.builtin ? tp.t.split(' · ').pop() : r.name)}</b><small></small><span class="tick" aria-hidden="true"></span></button>`; }).join('');
+    return `<button type="button" class="vid" role="radio" data-recipe="${esc(r.id)}" aria-checked="${videoChosen && r.id === curRecipe}" tabindex="-1"><span class="art" aria-hidden="true">${topicArt(tp)}</span><b>${esc(r.builtin ? tp.short || tp.t.split(' · ').pop() : r.name)}</b><small></small><span class="tick" aria-hidden="true"></span></button>`; }).join('');
   roving(box); renderTileSubs();
   $('#more').hidden = !videoChosen; if (!videoChosen) $('#more').open = false;
   const cur = saved.find(r => r.id === curRecipe);
@@ -2381,9 +2384,9 @@ function notesLine(){
   const chg = [...c.add.map(id => '+ ' + desc(id)), ...c.rem.map(id => '− ' + desc(id)), c.q ? 'questions changed' : '',
     c.ed ? (c.ed === 1 ? '1 line reworded' : c.ed + ' lines reworded') : '', c.sm ? 'summary edited' : ''].filter(Boolean);
   const lang = S.lang === 'en' ? `ages ${BANDLABEL()} version, English` : `${STUDIO_LANG[S.lang].n}, draft translation (not yet certified)`;
-  return `${fmtDay(S.when || todayNum())}: Hey Body personalised video and written summary for the family. ${x.t} ${x.version}${x.sample ? ' (SAMPLE sign-off, not for real use)' : ''}, ${lang}, `
+  return `${fmtDay(S.when || todayNum())}: Hey Body personalised video and written summary for the family. ${x.t} ${x.version}${x.sample ? ' (SAMPLE sign-off, not for real use)' : ''}${x.draft ? ' (DRAFT script, not yet clinically reviewed)' : ''}, ${lang}, `
     + `${recipeName() ? `recipe “${recipeName()}”` : 'standard recipe'}${chg.length ? '; changes: ' + chg.join(', ') : ', no changes'}. `
-    + `The summary includes when to get help. Approved by ${S.doc}.${S.sample ? ' (Demo with the sample child.)' : ''}`;
+    + `The summary includes ${C().notesSeek || 'when to get help'}. Approved by ${S.doc}.${S.sample ? ' (Demo with the sample child.)' : ''}`;
 }
 let handoverNotes = '';
 function fillHandover(){

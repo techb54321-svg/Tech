@@ -94,7 +94,7 @@ a device the clinician taps the video once and types their own name once.
      each reason is counted), and
      what differs from the recipe (for example "+ Keep playing"), or
      "✓ Standard recipe, no changes". It quotes the parent summary's "What to do" line, has
-     **Read the whole summary** (shows the summary exactly as the family will read it, and hides
+     **Read the whole summary** (shows the summary exactly as the family will read it, in the same order, and hides
      the "What to do" quote above it meanwhile, so a short screen has room for the summary; for a
      translation it shows the English version to check, with a switch to the translated text, and
      says when the translation also has the fever sentence that the English has only with the
@@ -228,7 +228,9 @@ topic, the day and a fingerprint of the words: nothing about any child. The fami
 the child's first name and age, and picks a buddy, on their own phone; that stays in the open page
 only (never in the link, never stored), so scanning again asks again (**Change name or age** on
 the page). If the approved wording changes later, old cards open marked "not yet approved". Cards
-for the asthma video carry a warning in the dialog that the script is a draft for clinical review.
+for the asthma video carry the draft marking everywhere: a warning in the dialog, "Demo only: draft
+script, not yet clinically reviewed" on each printed card and in the sheet's footer, and "Demo:
+draft script, not yet clinically reviewed" under the approval line on the family's phone.
 
 ## The asthma video (draft for clinical review)
 
@@ -252,8 +254,10 @@ triggers, action plan, check-ups and the teach-back card (19 scenes, about 4 min
   priming, smoke-free home, check-ups) and **Asthma first aid** (the heading this topic uses for
   "Get help if"), which comes first on the family page and the take-home sheet. Five questions
   for the grown-ups can be ticked (three are in the standard recipe).
-- **Film**: 16 animated felt clips (the spacer and the second-puff scenes each cut to a second
-  clip at the word "Then") and 12 still scenes with a slow zoom, for the optional scenes. Clip
+- **Film**: 16 animated felt clips (the spacer scene cuts to a second clip as the puffer goes into
+  the spacer, and the second-puff scene as the cap goes back on: each age's and language's wording
+  has its own cue words for this, in the scene's `cuts`, so the cut lands on that step whichever
+  version plays) and 12 still scenes with a slow zoom, for the optional scenes. Clip
   files are `scenes/a-*.mp4/.webm` with `.jpg` posters; `scenes/a-lungs.jpg` is Lungs on the
   title and quiz cards, and `scenes/a-tile.jpg` the library picture. One small flaw: in the
   second-puff scene's last clip the cap lands on the spacer's mouthpiece rather than the puffer.
@@ -265,9 +269,10 @@ triggers, action plan, check-ups and the teach-back card (19 scenes, about 4 min
   Champion".
 - **Draft marking**: in the library ("Draft for clinical review", "Draft script: needs clinical
   review before use with families"), on the sign-off pill in step 1 ("Draft script v0.1 draft ·
-  needs clinical review", in red) and its details, in the read-back, in the QR card dialog, and to
-  the family ("Demo: draft script, not yet clinically reviewed" under the approval badge and in the
-  take-home sheet's footer). Its sign-off values are samples, like the murmur's.
+  needs clinical review", in red) and its details, in the read-back, on the hand-over screen, in
+  Copy for notes, on QR cards (see above), and to the family ("Demo: draft script, not yet
+  clinically reviewed" under the approval badge and in the take-home sheet's footer). Its sign-off
+  values are samples, like the murmur's.
 - **Review pack**: `stories/asthma-spacer-review.md` has every line in each age version, the
   "your turn" prompts, the quiz, the recap facts, the parent summary and questions, the sources,
   and 25 open questions for the reviewer. Translations (Mandarin, Arabic, Vietnamese) are drafts
@@ -370,11 +375,16 @@ code may only open for people who can see the artifact.
 
 "Save as a recipe" (under "Change scenes or questions") stores a name, the topic, the ticked
 scenes and the ticked questions, in `localStorage` (`heybody.recipes.v1`). Recipes are tiles in
-step 1's library, after the built-in "Innocent murmur" tile, and each saved tile names (up to two)
+step 1's library, after the built-in "Innocent murmur" and "Asthma" tiles, and each saved tile names (up to two)
 ways it differs from the standard one. The last one used is ticked again next time
 (`heybody.lastRecipe`, which holds only the recipe's id). It never stores anything about a child, and refuses a
 recipe name containing the child's or the grown-up's name (the refused name is cleared from the
 box, and **Done** and **Start again** clear the box too, so it can't be saved later).
+
+A recipe belongs to one video. Saving under the name of a recipe for the same video replaces it;
+a name already used by a recipe for the other video is refused, so one video's recipe never
+overwrites the other's. Deleting a recipe (or the app removing one) goes back to that video's own
+standard recipe.
 
 Because the library comes before the name, a recipe can be saved before the child's name is
 typed. So a saved recipe whose name holds this family's name is removed by the app itself: as
@@ -488,6 +498,17 @@ has an entry in `CONTENT`. A few scene ids are known by name (`intro`, `quiz`, `
 sentence); the asthma video reuses `intro`, `quiz`, `award`, `teach`, `play`, `outro` and `bye`.
 The player now reads the quiz pictures, quiz voices and "your turn" icons from the topic's entry
 (the murmur's own values, `QPIC`, `QVOICE`, `YVOICE`, `TASK_ICON`, are unchanged).
+
+Four small player fixes came out of the review of this round (no wording, clips or voices changed):
+- A newly loaded video (a new child, a renamed QR card, or a new age or language) starts its quiz
+  at "Quiz time!" and question 1. Before, it could open on the question the last child reached.
+- The time allowed for a line spoken by the device's voice counts Chinese characters (Chinese has
+  no spaces between words), so Mandarin lines are no longer cut off before they finish. This
+  affected the murmur's Mandarin version too.
+- A recorded line without word timings (the murmur's optional fever scene) lights its caption
+  words evenly as it plays, instead of all at the end with a page error.
+- A clip cut can carry cue words for each age and language (asthma's spacer and second-puff
+  scenes do), so the cut follows the device's voice to that step.
 
 ## Sign-off details
 

@@ -46,9 +46,9 @@ a device the clinician taps the video once and types their own name once.
      section), the questions answered for the grown-ups, and saving or deleting a recipe.
      **Done changing scenes** closes it and moves to whatever is still missing. If the ticks
      differ from the tile's recipe, the tile says "· changed".
-   - **Not yet approved:** the eight topics on the way, listed by name so the clinician can see
-     what is coming. They cannot be chosen (they are plain text, not buttons), with a link to
-     **About the scenes**.
+   - **"8 more topics on the way · About the scenes"**: one line, so the topics that can't be
+     chosen yet don't sit in the clinician's way. Their names and sign-off state are under **About
+     the scenes**.
    - **The sign-off pill** next to the step's heading ("✓ Approved script v1.0 · sample
      sign-off") opens the topic's sign-off details.
 
@@ -57,6 +57,12 @@ a device the clinician taps the video once and types their own name once.
    - **Child's first name**, **Grown-up's name (optional)** (blank means the page says "the
      family"), **Age** (one tap on 3 to 10; digits on the keyboard work too) and **Language**
      (English, Mandarin, Arabic, Vietnamese; the translations are marked as drafts).
+   - Typing an age: 3 to 9 pick that age, and "1" waits a moment for a second digit, so "10" picks
+     10. Anything else (0, 1, 2, 11 and up) leaves the age as it was and says "Hey Body videos are
+     for ages 3 to 10." (Before, "11" quietly picked 10 and "2" did nothing.)
+   - On a phone, while the name is typed, the page scrolls just enough that the age row sits above
+     the on-screen keyboard (under the name box, never past its label), so the age can be tapped
+     without closing the keyboard first. Tested with a simulated keyboard, not yet on a real phone.
    - **Try a sample child** (or the link `#choose:sample`) fills in the demo sample: Mia, age 5,
      English, and "Dr Sarah" only if no clinician name is set yet. Sample values are marked
      "Sample" on screen and are never stored. Typing a different name leaves the sample, and
@@ -65,7 +71,8 @@ a device the clinician taps the video once and types their own name once.
    - **Your name, as families will see it** appears only when no clinician name is set. It is
      remembered in this browser (`heybody.clinician`) so it is asked for once; if the browser
      blocks storage, the note under the box says so. **Not Dr Sarah?** under the approve button
-     opens the name box on a shared computer, and **Forget my name in this browser** removes it.
+     opens the name box on a shared computer with the old name selected, so typing replaces it,
+     and **Forget my name in this browser** removes it.
      Until a clinician name is in, summary text shows the gap as "[your name]".
 
    **You're approving, and Approve:**
@@ -95,14 +102,30 @@ a device the clinician taps the video once and types their own name once.
      show), then the language and grown-up, then the child's name. The age always shows.
 2. **The hand-over** (a full-screen card, "↻ Turn the screen to the family"): the child's buddy
    and "Mia's heart video" on one side, the QR code on the other ("Grown-ups: point your phone
-   camera here"), with a one-line recap of what was approved. The child can pick a different
+   camera here", with a wordless picture of a phone camera pointing at a code, for families who
+   don't read English), with a one-line recap of what was approved. The child can pick a different
    video buddy there: it changes the buddy only, keeps the approval and redraws the code.
    **No phone camera? Play it on this screen** opens the family page on this screen. Along the
    bottom: **← Change something** (back to the card, with the details kept; approval is cleared
-   only if something is changed), **Copy link** (if the browser won't copy, the link appears in a
-   box with "Select the link and copy it") and **Done · next family**. Escape, or the browser's Back (an iPad edge-swipe), also goes back to
+   only if something is changed; with a mouse or keyboard the cursor goes into the name box with
+   the name selected, because a typo is the usual reason; on a touch screen it doesn't, so the
+   keyboard doesn't pop up), **Copy for notes** (below), **Copy link** (if the browser won't copy,
+   the link appears in a box with "Select the link and copy it") and **Done · next family**.
+   Escape, or the browser's Back (an iPad edge-swipe), also goes back to
    the card, which then says "Mia's code has been shown" with **Show it again** and
-   **Done · next family**.
+   **Done · next family**. On an iPhone SE the six buddies fit in one row and **Play it on this
+   screen** shows without scrolling; held sideways, the buddies are two rows of three and the
+   buttons fit in one row.
+
+   **Copy for notes** copies one line to paste into the clinic notes or letter, for example:
+   "6 Dec 2026: Hey Body personalised video and written summary for the family. Heart · Innocent
+   murmur v1.0 (SAMPLE sign-off, not for real use), ages 5–7 version, English, standard recipe, no
+   changes. The summary includes when to get help. Approved by Dr Sarah." It never has the
+   child's name, the grown-up's name, the age or the link (the notes already say who the patient
+   is), and says "(Demo with the sample child.)" for the demo. A translation is named with "draft
+   translation (not yet certified)", a saved recipe by its name, and changes are listed as on the
+   read-back. If the browser won't copy, the line appears in a box to copy by hand. The button is
+   hidden on phones, where nobody writes notes.
 3. **Done · next family** clears everything about the child: name, grown-up, age, language (back
    to English), buddy, hand edits and approval. The chosen video stays ticked (it is not about a
    child); its scenes and questions go back to its recipe, the scene list folds away, and the card
@@ -111,6 +134,14 @@ a device the clinician taps the video once and types their own name once.
    hadn't scanned it; only the link is held in memory for those 15 seconds, and the offer goes as
    soon as the next child's details are typed or tapped, so it can never be shown to the next
    family. **Start again** (the link next to the name) clears the card without showing a code.
+
+   **On a shared iPad or computer, it clears itself.** If nobody touches the screen for 3 minutes
+   while the QR code is up, or for 5 minutes while a child's details are on the card (or on the
+   storyboard or preview), or the tab or app is in the background for 5 minutes, Hey Body clears
+   everything about the child, as **Done** does, and says "Cleared after 5 minutes without use.
+   Nothing about the child was kept." That message stays until the next touch, so the next
+   clinician sees why the card is blank. It never clears while the video is playing on the
+   clinic's screen, or on a family's own page. Only the time of the last touch is kept, in memory.
 4. **Change the wording** (`#review`, optional, from the read-back's **Change the wording**
    link): the storyboard. It opens once a video is chosen and the child's name, age and the
    clinician's name are in, so it never shows stand-in names; before that its address goes back
@@ -127,8 +158,15 @@ a device the clinician taps the video once and types their own name once.
    parent. The ticks stay in that page; nothing is sent anywhere.
 6. **About the scenes** (`#library`): every topic, approved or on the way, with its sign-off
    details. The approved topic has a **Use this video** button, which ticks it in the library
-   and goes back to the card with the cursor in the name box. Topics on the way are shown muted,
-   with no button.
+   and goes back to the card with the cursor in the name box, and **Copy a link to this video**.
+   Topics on the way are shown muted, with no buttons.
+
+   **A link for each video.** `#choose:heart-murmur` opens Hey Body with that video already
+   ticked and the cursor in the name box, even on a device that has never used it. It's for a
+   bookmark, an iPad's home screen (the page has a home-screen icon: Heart, from the celebration
+   scene) or the intranet page next to the paper leaflet. It doesn't replace a saved recipe of the
+   same topic that is already ticked, and does nothing while a child's name is on the card. A
+   topic that isn't approved, or doesn't exist, is ignored.
 
 Reloading the page, or coming back to it, starts blank (and says why): details about a
 child are never kept. (The family's own page keeps its place on reload, as it always has.) If a
@@ -197,12 +235,37 @@ like the rest.** The line is voiced by the narrator (`voice/n-teach.mp3`).
 The QR code opens `index.html#family:<code>`. The code packs the names, age, language, buddy,
 chosen scenes and questions, hand edits and approval into the link itself, after the `#`, which
 browsers never send to a server. Opening it shows only the family page (no clinician steps).
-A damaged code falls back to the sample video (Mia, from Dr Sarah, "for Mia and family"; the
-sample grown-up name "Priya" is no longer used). The approval travels in the link, so the
-parent's page says "Approved by" the clinician. The link uses the page's own address, so a
-parent can open it when the app is hosted at an ordinary web address. Inside the claude.ai
-artifact preview, the page's address belongs to the preview, so the code may only open for
-people who can see the artifact.
+The approval travels in the link, so the parent's page says "Approved by" the clinician. The link
+uses the page's own address, so a parent can open it when the app is hosted at an ordinary web
+address. Inside the claude.ai artifact preview, the page's address belongs to the preview, so the
+code may only open for people who can see the artifact.
+
+- **The approval date.** The link carries the day it was approved, and the family page says
+  "✓ Approved by Dr Sarah · 6 Dec 2026". The date comes from the clinic device's clock.
+- **What was approved.** The link also carries a short fingerprint of the words the family will
+  see and hear (the topic and its version, the language, each scene's line, the quiz, the
+  teach-back facts, the summary and the questions). If the page has since been updated so the
+  same link would show different words, the family page says "This video has been updated since
+  Dr Sarah approved it, so it is marked “not yet approved”. Ask the clinic if you're unsure." and
+  the badge says "Preview: not yet approved". Links made before this change have no fingerprint
+  and open as before. The fingerprint is a check against honest changes, not a lock: without a
+  server, someone who knows how can still make a link that says "Approved".
+- **A damaged link** (cut short when pasted, or a phone that can't read it) shows "This link
+  didn't open fully. Part of the link may be missing, or this phone couldn't read it. Please scan
+  the code again, or ask the clinic for a new one." and nothing else: no video, no names. (It used
+  to show the sample child's video, which a parent could take for another child's.)
+- **Older phones.** Phones whose browser can't unpack the code itself (iPhone Safari before
+  iOS 16.4) unpack it with a small bundled library (`vendor/tiny-inflate.js`). A link cut short
+  stops with the damaged-link message instead of guessing.
+- **Language on the family page.** For a link without hand edits, the parent can switch
+  language as before. If the clinician changed the wording or the summary, those edits are in one
+  language only, so the other languages are greyed out in the menu and the page stays exactly as
+  approved. (Before, switching language dropped the clinician's edits.)
+- **Screen readers.** The page says it is in English, and the translated parts of the family
+  page say their own language. The two English-only panels on a translated page ("Keep the
+  conversation going", "Rewatch any time") stay left to right on an Arabic page, so their full
+  stops no longer jump to the wrong end. Captions in the player don't carry a language yet (the
+  player was left unchanged).
 
 ## Saved recipes
 
@@ -297,9 +360,32 @@ One recipe is built in: "Innocent murmur · standard". Deleting a saved recipe (
 “Murmur · with play”") ticks the built-in one and remembers it. A saved recipe for a topic that is
 not approved gets no tile.
 
-**Adding a topic to the library.** When a second topic is approved, it appears as a tile only if
-`BUILTIN` in `index.html` has a recipe for it, and its tile picture needs an `img` and `r` crop in
-`TOPICS` (as the murmur topic has).
+**Adding a topic to the library.** Everything a child or family sees for a topic is kept together
+in `CONTENT` in `index.html`, under the topic's id. The innocent murmur (`'heart-murmur'`) is the
+only topic with content so far; the rest of the app reads it through `C()` (the current topic's
+entry), so a second topic needs no changes to the app's logic. To add one:
+
+1. Add its entry to `CONTENT` with the same parts as the murmur's, all written and clinically
+   signed off like the murmur's, and certified translations: `scenes` (clips, lines and recorded
+   voices), `desc` and `descAge` (labels for the clinician), `needs` (linked scenes), `playMsg`,
+   `age` (age versions), `tr` (translations), `ui` (the family page's words, the recap and
+   teach-back facts), `qz` (quiz), `sum` (translated summaries and questions), `enSummary` and
+   `enQA` (the English summary and questions, as `murmurSummary` and `murmurQA`), `noun` ("Leo's
+   tummy video"), `narrator` (whose recorded voice the read-back mentions) and `book` (or `null`
+   for no book panel).
+2. In `TOPICS`, give it `approved: true` and its real version, reviewer, date and review date.
+3. Add its standard recipe to `BUILTIN`. Its tile picture needs an `img` and `r` crop in `TOPICS`
+   (as the murmur's has).
+
+A topic can be chosen, and its `#choose:` link works, only when it is approved in `TOPICS` and
+has an entry in `CONTENT`. Two things are still the murmur's own and need moving into the entry
+when a second topic arrives: the quiz's pictures and recorded voices (`QPIC`, `QVOICE`, `YVOICE`,
+read by the player, which was left unchanged), and a few scene ids the app knows by name
+(`teach`, `quiz`, `fever`, `play`, `outro`, `common`, `grow`), which a new topic can reuse or
+replace. This change was checked to give exactly the same pages as before: the studio, hand-over,
+links, notes line, library and family pages compared word for word in six cases (four languages,
+all age bands), and the family page compared pixel by pixel at five screen sizes in light and
+dark.
 
 ## Sign-off details
 
@@ -331,11 +417,16 @@ wrapper; browsers still render it fine opened directly.
 - `tools/`: scripts used to make and edit the clips.
 - `vendor/qrcode.min.js`: QR Code Generator for JavaScript 1.4.4 by Kazuhiko Arase (MIT
   licence, header kept), bundled so the code works offline.
+- `vendor/tiny-inflate.js`: tiny-inflate 1.0.3 by Devon Govett (MIT licence, header added with
+  the licence text), unchanged apart from a wrapper that sets `window.tinyInflate`. It unpacks
+  family links on phones that can't do it themselves.
+- `icons/apple-touch-icon.png`: the home-screen icon (Heart, cropped from `scenes/see-you.jpg`).
 - `stories/`: scripts and recording lists.
 
 ## Medical content
 
 The scene scripts, age versions, translations, quiz and parent summary in `index.html`
-(`SCENES`, `AGE`, `TR`, `QZ`, `UI`, `SUM`, `defaultSummary`, `QA`) are draft wording for the
-demo and need clinical review before any real use. The scene descriptions in `DESC` are
-labels for the clinician only and are never narrated.
+(`SCENES`, `AGE`, `TR`, `QZ`, `UI`, `SUM`, `murmurSummary`, `murmurQA`, gathered for the murmur
+in `CONTENT`) are draft wording for the demo and need clinical review before any real use. The
+scene descriptions in `DESC` are labels for the clinician only and are never narrated. None of
+this wording was changed in this round.

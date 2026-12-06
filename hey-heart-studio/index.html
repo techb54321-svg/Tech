@@ -2,6 +2,8 @@
 <title>Hey Body Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Hey Body">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
@@ -50,6 +52,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;padding-block:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.use-row{display:flex;flex-wrap:wrap;gap:8px}
 .brand .dot{width:38px;height:38px;border-radius:50%;background:url(scenes/see-you.jpg) 50% 52%/300% no-repeat,var(--yellow);border:2px solid var(--yellow)}
 .brand b{font-family:var(--display);font-size:21px;font-weight:700;color:var(--red);letter-spacing:.2px}
 .brand span{font-family:var(--display);font-size:13px;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:1px 8px;border-radius:99px}
@@ -215,10 +218,7 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .shelf details.more{max-width:none;margin:0;border:1px solid var(--line);border-radius:12px;background:none;box-shadow:none}
 .shelf details.more>summary{padding:10px 12px;font-size:14.5px}
 .shelf .more-b{padding:0 12px 12px}
-.soon{margin:0;font-size:12px;line-height:20px;color:var(--muted)}
-.soon-lab{font-weight:800;margin-right:4px}
-.soon ul{display:inline;margin:0;padding:0;list-style:none}
-.soon li{display:inline-block;margin:0 4px 4px 0;padding:0 8px;border:1px dashed var(--line);border-radius:99px;font-weight:700;white-space:nowrap}
+.soon{margin:0;font-size:12.5px;line-height:20px;color:var(--muted)}
 .soon a{white-space:nowrap}
 /* the header's height when it stays on screen, so the sticky approve column sits below it */
 :root{--hdr:0px}
@@ -261,6 +261,8 @@ details.more[open]>summary::before{content:"▾"}
 #fam-gets{font-weight:700;color:var(--muted);font-size:14px}
 body.family-only .clin-only{display:none!important}
 body:not(.family-only) #fam-lang-wrap{display:none}
+body:not(.fam-broken) #fam-broken,body.fam-broken .fam-head,body.fam-broken .family-grid{display:none}
+#fam-broken{max-width:560px;margin:8px auto 0}
 @media (max-width:560px){
   .quick{padding:16px 16px 18px}
   .sh-head .signoff-btn{display:inline-block;white-space:normal;text-align:left;max-width:100%}
@@ -290,6 +292,8 @@ body:not(.family-only) #fam-lang-wrap{display:none}
 .hoav[aria-pressed="true"] .face{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
 .ho-scan{font-size:clamp(20px,2.6vw,30px)}
 .ho-scan .s{display:none}
+.ho-scan{display:flex;align-items:center;justify-content:center;gap:.4em}
+.ho-scan .ho-cam{flex:none;width:2.1em;height:1.3em;color:var(--ink)}
 .qr{background:#fff;padding:12px;border-radius:14px;width:min(270px,24vw,40vh);box-shadow:var(--shadow)}
 .qr svg{width:100%;height:auto;display:block}
 #ho-note{margin:0;max-width:34ch}
@@ -312,8 +316,21 @@ body:not(.family-only) #fam-lang-wrap{display:none}
   .qr{width:min(320px,62vw,38vh)}
   #ho-note{order:1}      /* "Play it on this screen" sits right under the code; the note below it is what scrolls */
 }
+@media (max-width:380px){      /* iPhone SE: six buddies in one row, the code a little smaller, so "Play it on this screen" shows */
+  .ho-av-row{gap:4px}
+  .hoav .face{width:40px;height:40px}
+  .ho-mid{gap:6px}
+  .ho-kid{gap:4px}
+  .qr{width:min(320px,56vw,34vh);padding:8px}
+}
 @media (max-width:820px) and (max-height:500px) and (orientation:landscape){
   .ho-mid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px}
+  .ho-top{padding-top:6px;padding-bottom:4px}
+  .ho-kid{gap:4px}
+  .ho-av-row{grid-template-columns:repeat(3,auto);gap:4px 10px}
+  .hoav .face{width:38px;height:38px}
+  #ho-notes{display:none}
+  .ho-btns .btn{padding:7px 14px;font-size:14px}
   .ho-qrside{gap:4px}
   .ho-scan{font-size:17px}
   .qr{width:min(200px,42vh);padding:8px}
@@ -323,8 +340,9 @@ body:not(.family-only) #fam-lang-wrap{display:none}
 }
 @media (max-width:560px){
   #ho-recap{display:none}
-  .ho-btns{width:100%;display:grid;grid-template-columns:1fr 1fr}
-  .ho-btns .btn{padding:10px 8px;font-size:14px}
+  #ho-notes{display:none}
+  .ho-btns{width:100%;display:grid;grid-template-columns:auto auto}
+  .ho-btns .btn{padding:10px 8px;font-size:14px;white-space:nowrap}
   #ho-done{grid-column:1/-1}
 }
 /* teach-back (family page) */
@@ -513,7 +531,7 @@ body:not(.family-only) #fam-lang-wrap{display:none}
 .topic .meta .pill{white-space:normal}
 .topic h3{font-size:17px}
 .topic p{margin:0;font-size:13.5px;color:var(--muted)}
-.topic .use{justify-self:start;margin-top:4px}
+.topic .use-row{justify-self:start;margin-top:4px}
 .topic.off{background:var(--sunk);box-shadow:none}
 .topic.off .art{opacity:.7;filter:grayscale(.85)}
 .principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 26px}
@@ -694,6 +712,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
       <span class="pill ok" id="fam-badge">✓ Approved by Dr Sarah</span>
     </div>
   </div>
+  <div class="panel" id="fam-broken" role="alert"><div class="panel-b"><h3>This link didn't open fully</h3><p>Part of the link may be missing, or this phone couldn't read it. Please scan the code again, or ask the clinic for a new one.</p></div></div>
   <div class="family-grid">
     <div class="player" id="player">
       <div class="stage" id="stage">
@@ -750,7 +769,7 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
       <div class="ho-buddies"><h3 id="ho-pick"></h3><div class="ho-av-row" id="ho-avs"></div><p class="notice">Pick one before your grown-up scans.</p></div>
     </div>
     <div class="ho-qrside">
-      <h2 class="ho-scan"><span class="l">Grown-ups: point your phone camera here</span><span class="s">Grown-ups: scan with your phone camera</span></h2>
+      <h2 class="ho-scan"><svg class="ho-cam" viewBox="0 0 52 32" aria-hidden="true" focusable="false"><rect x="3" y="2" width="17" height="28" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="11.5" cy="8.5" r="2.6" fill="currentColor"/><path d="M23 11l7-3M23 21l7 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><rect x="33" y="6" width="17" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M36.5 9.5h4v4h-4zM42.5 9.5h4v4h-4zM36.5 18.5h4v4h-4zM43.5 19.5h2v2h-2z" fill="currentColor"/></svg><span class="l">Grown-ups: point your phone camera here</span><span class="s">Grown-ups: scan with your phone camera</span></h2>
       <div class="qr" id="ho-qr"></div>
       <p class="notice" id="ho-note"></p>
       <button type="button" class="linkish" id="ho-open">No phone camera? Play it on this screen</button>
@@ -760,18 +779,22 @@ body:not(.family-only) .toast{left:16px;right:16px;margin-inline:auto;width:fit-
     <p id="ho-recap"></p>
     <div class="ho-btns">
       <button class="btn btn-ghost" id="ho-back" type="button">← Change something</button>
+      <button class="btn btn-ghost" id="ho-notes" type="button">Copy for notes</button>
       <button class="btn btn-ghost" id="ho-copy" type="button">Copy link</button>
       <button class="btn btn-dark" id="ho-done" type="button">Done · next family</button>
     </div>
     <label class="ho-linkwrap" id="ho-linkwrap" hidden>Couldn't copy automatically. Select the link and copy it:<input class="ho-link" id="ho-link" readonly></label>
+    <label class="ho-linkwrap" id="ho-notewrap" hidden>Couldn't copy automatically. Select the line and copy it into your notes:<input class="ho-link" id="ho-noteline" readonly></label>
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="vendor/qrcode.min.js"></script>
+<script src="vendor/tiny-inflate.js"></script>
 <script>
 (() => {
 'use strict';
+document.documentElement.lang = 'en';      // the studio and the family page's own words are English; translated parts say their language
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -785,7 +808,9 @@ const S = {
   questions: new Set([0, 1, 2]),        // family questions ticked (index into QA)
   edits: {}, summary: null, sumEdited: new Set(), approved: false,
   lang: 'en', avatar: 'hazel',
+  when: 0, stale: false,      // the day the clinician approved (yyyymmdd, from this device's clock); a family link whose wording has changed since
 };
+let famLink = null;      // a family's own page: the opened link, so its own language can be put back exactly as approved
 const fill = t => t.replace(/\{name\}/g, S.name).replace(/\{parent\}/g, S.parent).replace(/\{doctor\}/g, S.doc || '[your name]');     // a marked gap until the clinician's name is in
 
 /* ---------- scene library: Heart · Innocent murmur v1.0 ---------- */
@@ -835,7 +860,7 @@ const DESC = {
 const DESC_AGE = {
   little: {common:"Lots of children have a whoosh, and it's a happy, healthy one", outro:"Recap card: the whoosh is okay, the heart is strong, can play"},
 };
-const desc = id => (S.lang === 'en' && DESC_AGE[band()]?.[id]) || DESC[id];
+const desc = id => (S.lang === 'en' && C().descAge[band()]?.[id]) || C().desc[id];
 // a scene that uses something another scene introduces lists it here: ticking it ticks those too,
 // and a needed scene can't be left out while a scene that needs it is in. "why" can differ by age band.
 const NEEDS = {
@@ -1006,14 +1031,14 @@ const QZ = {
        yes:['Đúng rồi! Mình to bằng nắm tay của bạn!','Đúng rồi! Đó chỉ là máu chảy vù vù qua trái tim khỏe mạnh của bạn. Không có gì phải lo cả!','Đúng rồi! Cứ chạy nhảy vui chơi thoải mái nhé. Mình thích lắm!'], nearly:'Ôi, gần đúng rồi! Thử lại nhé.', badge:'Thám tử trái tim',
        hand:'Đến lượt bạn! Đặt tay lên ngực. Bạn có cảm thấy không?', wave:'Đến lượt bạn! Vẫy tay chào đoàn tàu: tu tu!', fist:'Đến lượt bạn! Nắm tay lại và bóp.', say:'Đến lượt bạn! Nói to lên: thịch-thịch!', jump:'Đến lượt bạn! Nhảy năm lần, rồi cảm nhận trái tim nhé.', tell:'Đến lượt bạn! Kể cho người lớn nghe ba điều nhé.', did:'Mình làm được rồi!'},
 };
-const qz = () => QZ[S.lang] || QZ.en;
+const qz = () => C().qz[S.lang] || C().qz.en;
 // picture for each answer: emoji, or a scene still; the first answer in each question is the right one (shuffled on screen)
 const QPIC = [['✊','🏠','🐜'], ['img:v2-whoosh','🚀','🚂'], ['⚽','🛋️']];
 const QVOICE = [{voice:'eq-q1', vdur:2.35}, {voice:'eq-q2', vdur:2.57}, {voice:'eq-q3', vdur:2.16}];
 const YVOICE = [{voice:'eq-yes1', vdur:3.3}, {voice:'eq-yes2', vdur:6.17}, {voice:'eq-yes3', vdur:5.21}];
 const TASK_ICON = {hand:'🫶', fist:'✊', say:'🗣️', jump:'🤸', wave:'👋', tell:'💬'};
-const t = k => fill(((UI[S.lang] || UI.en)[k]) ?? UI.en[k]);
-const bullets = () => { const b = (UI[S.lang] || UI.en).bullets; return (b[band()] || b.mid).map(fill); };
+const t = k => { const ui = C().ui; return fill(((ui[S.lang] || ui.en)[k]) ?? ui.en[k]); };
+const bullets = () => { const ui = C().ui, b = (ui[S.lang] || ui.en).bullets; return (b[band()] || b.mid).map(fill); };
 const SUM = {
   zh: {found:"{doctor}听了{name}的心脏，听到了无害性杂音：这是血液流过健康心脏时发出的轻柔“呼呼”声。",
        means:"无害的意思是没有危险。{name}的心脏健康，功能正常。无害性杂音在儿童中非常常见，随着成长通常会变轻或消失。发烧或运动后，声音可能会更明显。",
@@ -1040,6 +1065,8 @@ function renderPickers(){
     box.innerHTML = AVATARS.map(a => `<button type="button" class="av" data-av="${a.id}" aria-pressed="${S.avatar === a.id}" title="${a.n}"><img src="avatars/${a.id}.jpg" alt="${a.n}"></button>`).join('');
   });
   $$('[data-lang]').forEach(sel => { if (!sel.options.length) sel.innerHTML = LANGS.map(l => `<option value="${l.id}">${esc(l.label)}</option>`).join(''); sel.value = S.lang; });
+  const keepLang = famLink?.edited && document.body.classList.contains('family-only');
+  $$('#fam-lang option').forEach(op => op.disabled = !!keepLang && op.value !== famLink.lang);
   // the first screen's chips are built once, so keyboard focus stays put; only their state changes
   const ages = $('#age-chips'), langs = $('#lang-chips'), avs = $('#ho-avs');
   if (!ages.children.length) ages.innerHTML = [3, 4, 5, 6, 7, 8, 9, 10].map(a => `<button type="button" class="chip" role="radio" data-age="${a}" aria-checked="false" tabindex="-1">${a}</button>`).join('');
@@ -1086,7 +1113,7 @@ document.addEventListener('click', e => {
     if (r.id !== curRecipe) applyRecipe(r); else { try { localStorage.setItem(LKEY, r.id); } catch {} }
     markGhost(null); focusNext = true; go('choose'); return;      // a double tap's second tap must not land on the card (an age chip); the card then moves to what's missing
   }
-  if (e.target.closest('#not-you')) { docRowOpen = true; renderGo(); $('#f-doc').focus(); $('#f-doc').select(); return; }
+  if (e.target.closest('#not-you')) { docRowOpen = true; renderGo(); $('#f-doc').focus(); $('#f-doc').select(); $('#f-doc').setSelectionRange(0, 999); return; }
   if (e.target.closest('#peek-btn')) {
     peekOpen = !peekOpen; renderFilm(); $('#peek-btn')?.focus({preventScroll: true});
     if (peekOpen) requestAnimationFrame(() => { const r = $('#go-row').getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy(0, r.bottom - innerHeight + 4); });     // the button stays on screen
@@ -1094,7 +1121,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('#peek-lang')) { peekEnglish = !peekEnglish; renderPeek(); $('#peek-lang')?.focus({preventScroll: true}); return; }
 });
-document.addEventListener('change', e => { if (e.target.matches('[data-lang]')) setLang(e.target.value); });
+document.addEventListener('change', e => { if (!e.target.matches('[data-lang]')) return; if (famLink && document.body.classList.contains('family-only')) famLang(e.target.value); else setLang(e.target.value); });
 function setAge(a){
   const had = Object.keys(S.edits).length;
   S.age = a; $('#f-age').value = String(a); S.edits = {}; S.approved = false;
@@ -1114,7 +1141,12 @@ function refresh(){
 
 /* ---------- summary ---------- */
 function defaultSummary(){
-  if (SUM[S.lang]) { const x = SUM[S.lang]; return {found: fill(x.found), means: fill(x.means), todo: fill(x.todo), seek: fill(x.seek)}; }
+  const c = C();
+  if (c.sum[S.lang]) { const x = c.sum[S.lang]; return {found: fill(x.found), means: fill(x.means), todo: fill(x.todo), seek: fill(x.seek)}; }
+  return c.enSummary();
+}
+// the murmur's English summary (its translations are in SUM)
+function murmurSummary(){
   // the fever sentence follows the fever scene's tick
   const f = S.picked.has('fever') ? ' It may sound louder with a fever or after exercise.' : '';
   return {
@@ -1130,12 +1162,33 @@ function refreshSummary(){
   const d = defaultSummary();
   Object.keys(d).forEach(k => { if (!S.sumEdited.has(k)) S.summary[k] = d[k]; });
 }
-const QA = (lang = S.lang) => SUM[lang] ? SUM[lang].qa.map(([q, a]) => [fill(q), fill(a)]) : [
+const QA = (lang = S.lang) => C().sum[lang] ? C().sum[lang].qa.map(([q, a]) => [fill(q), fill(a)]) : C().enQA();
+// the murmur's English questions (their translations are in SUM)
+function murmurQA(){ return [
   [fill('Is my heart broken?'), fill("No. {name}'s heart is healthy and strong. (This is answered in the video too.)")],
   [fill('Does {name} need to stop sport?'), 'No. There are no restrictions at all.'],
   [fill('Will {name} need an echo?'), "Not based on today's examination."],
-];
+]; }
 const chosenQA = () => QA().filter((_, i) => S.questions.has(i));
+
+/* ---------- content for each topic ----------
+   Everything a child or family sees for a topic, kept together under the topic's id. The innocent murmur is the only
+   topic with content so far. A new topic adds its own entry with the same parts, each written and clinically signed
+   off like the murmur's, then gets approved:true with its real sign-off in TOPICS and a standard recipe in BUILTIN
+   (README, "Adding a topic"). The quiz's pictures and recorded voices (QPIC, QVOICE, YVOICE) are still read by the
+   player directly, so they move in here when a second topic has a quiz. */
+const CONTENT = {
+  'heart-murmur': {
+    noun: 'heart',          // "Leo's heart video" and "Leo's heart facts" in the studio and on the hand-over
+    narrator: 'Heart',      // whose recorded voice the read-back talks about
+    scenes: SCENES, desc: DESC, descAge: DESC_AGE, needs: NEEDS, playMsg: PLAY_MSG,
+    age: AGE, tr: TR, ui: UI, qz: QZ, sum: SUM, enSummary: murmurSummary, enQA: murmurQA,
+    book: {img: 'book-cover', title: 'Hey Heart, Why Do You Beat?', by: 'Dr Sarah Hanieh', friend: 'heart friend'},
+  },
+};
+const C = () => CONTENT[S.topic] || CONTENT['heart-murmur'];
+// a topic can be chosen once it is approved and its content is here
+const hasContent = id => !!CONTENT[id] && TOPICS.some(x => x.id === id && x.approved);
 
 /* ---------- topics and sign-off ---------- */
 // Sign-off details below are SAMPLE values, clearly marked on screen. Replace them with the real version, reviewer and dates.
@@ -1167,29 +1220,58 @@ async function packFamily(){
   const o = {v:1, n:S.name, d:S.doc, p:S.parent, a:S.age, l:S.lang, b:S.avatar, t:S.topic, s:[...S.picked], q:[...S.questions], ok:S.approved ? 1 : 0};
   if (Object.keys(S.edits).length) o.e = S.edits;
   if (S.summary && S.sumEdited.size) o.m = Object.fromEntries([...S.sumEdited].map(k => [k, S.summary[k]]));
+  if (S.approved) { o.w = S.when || todayNum(); o.f = printOf(o); }      // the day, and a fingerprint of the exact words approved
   const raw = new TextEncoder().encode(JSON.stringify(o));
   if ('CompressionStream' in window) { try { return 'z' + b64u(await through(raw, new CompressionStream('deflate-raw'))); } catch {} }
   return 'j' + b64u(raw);
 }
 async function unpackFamily(code){
   let bytes = unb64u(code.slice(1));
-  if (code[0] === 'z') bytes = await through(bytes, new DecompressionStream('deflate-raw'));
-  return JSON.parse(new TextDecoder().decode(bytes));
+  if (code[0] === 'z') {
+    let ds = null; try { ds = new DecompressionStream('deflate-raw'); } catch {}
+    if (ds) bytes = await through(bytes, ds);      // (a link that was cut short fails here)
+    else {      // older phones (iOS before 16.4) can't unpack it themselves; reading on past the end of a cut-short link is a failure, never a hang
+      const src = new Proxy(bytes, {get: (u, k) => { if (typeof k === 'string' && /^\d+$/.test(k) && +k >= u.length + 4) throw new Error('link cut short'); return u[k]; }});
+      bytes = tinyInflate(src, new Uint8Array(1 << 16));
+    }
+  } else if (code[0] !== 'j') throw new Error('not a family link');
+  const o = JSON.parse(new TextDecoder().decode(bytes));
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('not a family link');
+  return o;
 }
+const todayNum = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const fmtDay = n => new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+// a short fingerprint of every word the family will hear or read (the scenes, quiz, teach-back, summary and questions)
+const famPrint = () => {
+  const sm = {...(S.summary || defaultSummary())}; sm.seek = (sm.seek || '').trim() || defaultSummary().seek;
+  const txt = JSON.stringify([topic().id, topic().version, S.lang, activeScenes().map(s => [s.id, sceneText(s)]),
+    isOn(sceneById('quiz')) ? qz() : 0, isOn(sceneById('teach')) ? bullets() : 0, [sm.found, sm.means, sm.todo, sm.seek], chosenQA()]);
+  let h = 0x811c9dc5; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36);
+};
 const str = (x, max, dflt) => typeof x === 'string' && x.trim() ? x.trim().slice(0, max) : dflt;
-function applyFamily(o){
+// what a link means, exactly as the family's phone reads it (the studio uses the same, so the fingerprint matches)
+const FAMKEYS = ['name', 'doc', 'parent', 'age', 'lang', 'avatar', 'topic', 'picked', 'questions', 'edits', 'summary', 'sumEdited', 'approved'];
+function familyState(o){
   S.name = str(o.n, 20, 'Mia').replace(/[^\p{L}\p{M}' -]/gu, '') || 'Mia';
   S.doc = str(o.d, 24, 'Dr Sarah'); S.parent = str(o.p, 20, '');
   S.age = Number.isInteger(o.a) && o.a >= 3 && o.a <= 10 ? o.a : 5;
   S.lang = LANGS.some(l => l.id === o.l) ? o.l : 'en';
   S.avatar = AVATARS.some(a => a.id === o.b) ? o.b : 'hazel';
-  S.topic = TOPICS.some(x => x.id === o.t && x.approved) ? o.t : 'heart-murmur';
+  S.topic = hasContent(o.t) ? o.t : 'heart-murmur';
   S.picked = new Set((Array.isArray(o.s) ? o.s : []).filter(id => sceneById(id) && !sceneById(id).core)); closeNeeds();
   S.questions = new Set((Array.isArray(o.q) ? o.q : []).filter(i => Number.isInteger(i) && i >= 0 && i < QA('en').length));
   S.edits = {}; if (o.e && typeof o.e === 'object') Object.entries(o.e).forEach(([k, v]) => { if (sceneById(k) && typeof v === 'string') S.edits[k] = v.slice(0, 600); });
   S.summary = defaultSummary(); S.sumEdited = new Set();
   if (o.m && typeof o.m === 'object') Object.entries(o.m).forEach(([k, v]) => { if (k in S.summary && typeof v === 'string' && (k !== 'seek' || v.trim())) { S.summary[k] = v.slice(0, 1200); S.sumEdited.add(k); } });
   S.approved = o.ok === 1;
+}
+const printOf = o => { const keep = Object.fromEntries(FAMKEYS.map(k => [k, S[k]])); try { familyState(o); return famPrint(); } finally { Object.assign(S, keep); } };
+function applyFamily(o){
+  familyState(o);
+  S.when = Number.isInteger(o.w) && o.w > 20200000 && o.w < 21000000 ? o.w : 0;
+  // approved words only: a link made before the wording changed opens as "not yet approved" (links from before fingerprints open as they always did)
+  S.stale = S.approved && typeof o.f === 'string' && o.f !== famPrint(); if (S.stale) S.approved = false;
   $('#f-name').value = S.name; $('#f-doc').value = S.doc; $('#f-parent').value = S.parent; $('#f-age').value = String(S.age);
   renderPickers();
 }
@@ -1197,8 +1279,20 @@ let familyCode = '';
 function openFamilyLink(code){
   document.body.classList.add('family-only');          // a family sees only their own video
   if (code === familyCode) return Promise.resolve();
-  return unpackFamily(code).then(o => { applyFamily(o); familyCode = code; })
-    .catch(() => toast('This link looks damaged, so the sample video is shown instead.'));
+  return unpackFamily(code).then(o => {
+    document.body.classList.remove('fam-broken');
+    applyFamily(o); familyCode = code;
+    famLink = {o, lang: S.lang, edited: Object.keys(S.edits).length > 0 || S.sumEdited.size > 0};
+    renderPickers();
+    if (S.stale) toast(`This video has been updated since ${S.doc} approved it, so it is marked “not yet approved”. Ask the clinic if you're unsure.`);
+  }).catch(() => { familyCode = ''; famLink = null; player.stop(); document.body.classList.add('fam-broken'); });      // never someone else's video
+}
+// the family changes language: their own language is put back exactly as approved; when the doctor changed any wording,
+// other languages aren't offered (they would show the standard wording, which may say something different)
+function famLang(l){
+  if (l === famLink.lang) { applyFamily(famLink.o); renderFamily(); return; }
+  if (famLink.edited) { renderPickers(); return; }
+  setLang(l);
 }
 
 /* ---------- routing ---------- */
@@ -1226,16 +1320,16 @@ function route(){
   if (hv === 'family' && code) {      // (a family's own page keeps its place on reload, as it always has: set at start-up)
     $$('.view').forEach(el => el.hidden = el.dataset.view !== 'family');
     player.stop();
-    openFamilyLink(code).then(() => {
-      // a damaged link shows the sample video, with the sample's doctor, exactly as before
-      if (familyCode !== code && !S.doc) { S.doc = 'Dr Sarah'; $('#f-doc').value = S.doc; }
-      if (curView() === 'family') renderFamily();
-    });
+    openFamilyLink(code).then(() => { if (curView() === 'family' && familyCode === code) renderFamily(); });      // a damaged link shows only its message
     return;
   }
   if (document.body.classList.contains('family-only')) { try { history.replaceState({...(history.state || {}), leftFamily: 1}, ''); } catch {} location.reload(); return; }      // left a family's link opened in this tab: the studio starts blank, as after a reload
   setRestore('manual');      // the studio always starts at the top: nothing about a child is kept
   if (hv === 'choose' && code === 'sample') { fillSample(); try { history.replaceState(null, '', '#choose'); } catch {} }
+  else if (hv === 'choose' && code && hasContent(code)) {      // a topic's own link (#choose:heart-murmur): that video, chosen
+    const cur = allRecipes().find(x => x.id === curRecipe), r = videoChosen && cur?.topic === code ? cur : BUILTIN.find(x => x.topic === code);
+    if (r && !nameOK()) { videoChosen = true; if (r.id !== curRecipe) applyRecipe(r, true); try { localStorage.setItem(LKEY, r.id); } catch {} }
+  }
   let v = curView();
   if ((v === 'review' || v === 'family') && !(ready() && S.doc && videoChosen)) {
     try { history.replaceState(null, '', '#choose'); } catch {}
@@ -1303,7 +1397,7 @@ function toast(msg, action){
   toast.n++;
   const tt = $('#toast'); tt.textContent = msg; tt.hidden = false;
   if (toast.expire) { toast.expire(); toast.expire = null; }
-  if (action) {
+  if (action?.label) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm toast-act'; b.textContent = action.label;
     // the button goes when tapped, so a double tap's second tap would land on whatever is under the message: it does nothing
     b.addEventListener('click', () => { tt.hidden = true; tt.textContent = ''; clearTimeout(toast.h); toast.expire = null; markGhost(null); action.run(); });
@@ -1404,13 +1498,13 @@ function frame(img, r, aspect = 9/16){
 }
 
 /* ---------- which scenes are in: one state shared by step 1 and Review ---------- */
-const sceneById = id => SCENES.find(s => s.id === id);
+const sceneById = id => C().scenes.find(s => s.id === id);
 const hiddenForBand = s => (NOTFOR[s.id] || []).includes(band());     // e.g. the blood-vessel scene for ages 3–4
 const ticked = s => !!s.core || S.picked.has(s.id);
 const isOn = s => !hiddenForBand(s) && ticked(s);
-const needsOf = id => NEEDS[id]?.ids || [];
-const neededBy = id => SCENES.filter(s => !s.core && S.picked.has(s.id) && needsOf(s.id).includes(id)).map(s => s.id);
-const playCover = () => PLAY_MSG[S.lang] || PLAY_MSG.en;
+const needsOf = id => C().needs[id]?.ids || [];
+const neededBy = id => C().scenes.filter(s => !s.core && S.picked.has(s.id) && needsOf(s.id).includes(id)).map(s => s.id);
+const playCover = () => C().playMsg[S.lang] || C().playMsg.en;
 const quizGap = () => isOn(sceneById('quiz')) && !playCover().some(id => isOn(sceneById(id)));
 // the last chosen scene that tells the child they can still run and play can't be unticked while the quiz asks it
 const lastPlay = id => isOn(sceneById('quiz')) && playCover().includes(id) && isOn(sceneById(id)) && !playCover().some(x => x !== id && isOn(sceneById(x)));
@@ -1440,9 +1534,9 @@ function setPick(id, on){
   refreshSummary();
   return true;
 }
-const baseText = s => S.lang !== 'en' ? (TR[S.lang]?.[s.id] ?? s.text) : (AGE[band()]?.[s.id] ?? s.text);
+const baseText = s => S.lang !== 'en' ? (C().tr[S.lang]?.[s.id] ?? s.text) : (C().age[band()]?.[s.id] ?? s.text);
 const sceneText = s => fill(S.edits[s.id] ?? baseText(s));
-const activeScenes = () => SCENES.filter(isOn);
+const activeScenes = () => C().scenes.filter(isOn);
 // an animated, voiced clip is used only while its words still match the narrator's voiced line
 const voiceOK = s => !!s.voice && S.lang === 'en' && !(s.id in S.edits) && baseText(s) === s.text && (!s.voicedFor || ((s.voicedFor.name === undefined || S.name === s.voicedFor.name) && (s.voicedFor.doctor === undefined || S.doc === s.voicedFor.doctor)));
 const voiceWhy = s => S.lang !== 'en' ? 'Narrated in English. Other languages use the computer voice for now.'
@@ -1455,9 +1549,9 @@ const fmtSec = ms => ms >= 60000 ? fmtMin(ms) : `about ${Math.round(ms / 1000)} 
 function thumbHTML(s){
   if (s.kind === 'title') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#B3163A;font-size:clamp(12px,2vw,22px)">Hey ${esc(kid() || 'there')}!</div>`;
   if (s.kind === 'quiz') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(11px,1.8vw,20px);text-align:center">Quiz · 3 questions</div>`;
-  if (s.kind === 'award') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#FFD45C;font-size:clamp(11px,1.8vw,20px);text-align:center">Heart Detective award</div>`;
+  if (s.kind === 'award') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#FFD45C;font-size:clamp(11px,1.8vw,20px);text-align:center">${esc(C().qz.en.badge)} award</div>`;
   if (s.kind === 'teach') return `<div class="thumb" style="background:#F4B82E;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#7E0F29;font-size:clamp(11px,1.8vw,20px);text-align:center">Teach-back · 3 things</div>`;
-  if (s.kind === 'end') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#FFD45C;font-size:clamp(10px,1.6vw,17px);text-align:center">${kid() ? esc(kid()) + "'s heart facts" : 'Heart facts'}</div>`;
+  if (s.kind === 'end') return `<div class="thumb" style="background:#1C6E74;display:grid;place-items:center;font-family:var(--display);font-weight:600;color:#FFD45C;font-size:clamp(10px,1.6vw,17px);text-align:center">${kid() ? esc(kid()) + `'s ${C().noun} facts` : `${C().noun[0].toUpperCase() + C().noun.slice(1)} facts`}</div>`;
   if (s.clip) return `<div class="thumb"><img src="scenes/${s.clip}.jpg" alt="" loading="lazy"></div>`;
   return `<div class="thumb"><img src="scenes/${s.img}.jpg" alt="" style="transform:${frame(null, s.a)}" loading="lazy"></div>`;
 }
@@ -1501,10 +1595,11 @@ const fmtHalf = ms => { const h = Math.max(1, Math.round(ms / 30000)) / 2; retur
 const withLang = (l, fn) => { const o = S.lang; S.lang = l; try { return fn(); } finally { S.lang = o; } };
 function voiceLine(){
   const v = activeScenes().filter(s => s.voice), cv = v.filter(s => !voiceOK(s));
-  if (!cv.length) return "Heart's own voice";
+  const who = C().narrator;
+  if (!cv.length) return `${who}'s own voice`;
   const ed = cv.filter(s => s.id in S.edits).length, age = cv.filter(s => !(s.id in S.edits) && baseText(s) !== s.text).length, nm = cv.length - ed - age;
-  if (!ed && !age) return `Heart's own voice, except ${nm} line${nm > 1 ? 's that say' : ' that says'} names`;
-  const ageWhy = `Heart's own voice is recorded for ages ${BANDS.find(b => b[0] === 'mid')[1]} only`;
+  if (!ed && !age) return `${who}'s own voice, except ${nm} line${nm > 1 ? 's that say' : ' that says'} names`;
+  const ageWhy = `${who}'s own voice is recorded for ages ${BANDS.find(b => b[0] === 'mid')[1]} only`;
   if (age === cv.length) return `computer voice for ${cv.length} of ${v.length} lines (${ageWhy})`;
   const parts = [ed === 1 ? 'the line you reworded' : ed ? `${ed} lines you reworded` : '',
     age ? `${age} worded for ages ${BANDLABEL()}` : '', nm ? `${nm} ${nm === 1 ? 'says' : 'say'} other names` : ''].filter(Boolean);
@@ -1717,7 +1812,7 @@ function renderReadback(){
   if (S.lang === 'en') todo = S.sumEdited.has('todo') ? `, from the parent summary (edited by you): “${esc(sm.todo)}”` : `, from the parent summary: “${esc(sm.todo)}”`;
   else todo = S.sumEdited.has('todo') ? `, edited by you, exactly as they get it: “${esc(sm.todo)}”` : `, English version for you to check: “${esc(withLang('en', () => defaultSummary().todo))}”`;
   rb.innerHTML = `<div class="rb-h">You're approving</div>
-    <div class="rb-main">${esc(S.name)}'s heart video · ${fmtHalf(estTotal())} · plus a summary for ${S.parent ? esc(S.parent) : 'the grown-ups'}${S.sample ? ' <span class="pill warn">Sample child</span>' : ''}</div>
+    <div class="rb-main">${esc(S.name)}'s ${C().noun} video · ${fmtHalf(estTotal())} · plus a summary for ${S.parent ? esc(S.parent) : 'the grown-ups'}${S.sample ? ' <span class="pill warn">Sample child</span>' : ''}</div>
     <div class="rb-sub rb-src">${esc(topic().t)} ${esc(topic().version || '')}${topic().sample ? ' <span class="pill warn">Sample sign-off</span>' : ''}</div>
     ${langLine()}
     <div class="rb-chg">${changePills()}</div>
@@ -1798,7 +1893,7 @@ function renderGo(){
 // a code belongs to one approval: once something changes, the old link is not kept
 function dropStaleLink(){
   if (S.approved || !handoverLink || !$('#handover').hidden) return;
-  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
+  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = ''; handoverNotes = ''; $('#ho-noteline').value = ''; $('#ho-notewrap').hidden = true;
 }
 function renderNotices(){
   dropStaleLink();
@@ -1812,7 +1907,7 @@ $('#more-next').addEventListener('click', () => { $('#more').open = false; focus
 $('#shown-done').addEventListener('click', () => nextFamily());
 function pickRow(s){
   const gone = hiddenForBand(s), lock = lockWhy(s);
-  const note = lock || (NEEDS[s.id] ? `Also brings in: ${needsOf(s.id).map(desc).join('; ')}` : '');
+  const note = lock || (C().needs[s.id] ? `Also brings in: ${needsOf(s.id).map(desc).join('; ')}` : '');
   return `<label class="pick${lock ? ' locked' : ''}${gone ? ' gone' : ''}" title="${esc(note)}">
       <input type="checkbox" data-pick="${s.id}" ${isOn(s) ? 'checked' : ''} ${lock ? 'disabled' : ''} aria-label="${esc(desc(s.id))}">
       ${thumbHTML(s)}
@@ -1820,7 +1915,7 @@ function pickRow(s){
       <span class="len">${gone ? '–' : fmtSec(estimate(s))}</span></label>`;
 }
 function renderPicks(){
-  const core = SCENES.filter(s => s.core), opt = SCENES.filter(s => !s.core);
+  const core = C().scenes.filter(s => s.core), opt = C().scenes.filter(s => !s.core);
   $('#picks').innerHTML = `${opt.map(pickRow).join('')}
     <details class="core-d"${coreOpen ? ' open' : ''}><summary>Always in the video (${core.length} core scenes)</summary>${core.map(pickRow).join('')}</details>
     ${quizGap() ? QUIZ_GAP_NOTE() : ''}`;
@@ -1953,7 +2048,7 @@ $('#recipe-save').addEventListener('click', () => {
   if (parentWordIn(parentWords(S.parent), name)) { $('#recipe-name').value = ''; toast('Recipes never hold anything about a family, so leave the grown-up\'s name out of the recipe name.'); return; }
   if (BUILTIN.some(b => b.name.toLowerCase() === name.toLowerCase())) { toast('That name belongs to a built-in recipe. Choose another name.'); return; }
   const old = loadRecipes(), prev = old.find(r => r.name.toLowerCase() === name.toLowerCase());
-  const r = {id: prev?.id || 'r' + Date.now().toString(36), name, topic: S.topic, scenes: SCENES.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
+  const r = {id: prev?.id || 'r' + Date.now().toString(36), name, topic: S.topic, scenes: C().scenes.filter(ticked).map(s => s.id), questions: [...S.questions].sort((a, b) => a - b)};
   const list = old.filter(x => x !== prev); list.push(r);
   const kept = saveRecipes(list); recipeChoices++;
   $('#recipe-name').value = '';
@@ -1984,11 +2079,11 @@ function renderReview(){
   $('#rv-title').textContent = kid() ? `Change the wording for ${kid()}'s video` : 'Change the wording for the video';
   const v = activeScenes().filter(s => s.voice), cvn = v.filter(s => !voiceOK(s)).length;
   const banner = S.lang !== 'en' ? 'Draft translation for the demo. Needs certified medical translation before real use. Age versions are English-only for now. Read by the phone\'s computer voice.'
-    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from what Heart's own voice says (another name, age version or your edits).` : '';
+    : cvn ? `${cvn} of ${v.length} lines use a computer voice, because their words differ from what ${C().narrator}'s own voice says (another name, age version or your edits).` : '';
   $('#rv-banner').textContent = banner; $('#rv-banner').hidden = !banner;
   const story = $('#story'); story.innerHTML = quizGap() ? QUIZ_GAP_NOTE() : '';
   let n = 0;
-  SCENES.forEach(s => {
+  C().scenes.forEach(s => {
     const on = isOn(s);
     if (on) n++;
     const el = document.createElement('div');
@@ -2043,7 +2138,7 @@ async function handOver(){
     return;
   }
   dropShowAgain();
-  S.approved = true; docRowOpen = false; shownFor = S.name; peekOpen = false; approvedAt = performance.now();      // (the hand-over opens a moment later)
+  S.approved = true; S.when = todayNum(); docRowOpen = false; shownFor = S.name; peekOpen = false; approvedAt = performance.now();      // (the hand-over opens a moment later)
   if (toast.n === dropToastN && !$('#toast').hidden) { const tt = $('#toast'); clearTimeout(toast.h); toast.expire = null; tt.hidden = true; tt.textContent = ''; }      // a recipe message isn't left over the family's hand-over
   const code = await packFamily();
   handoverLink = location.href.split('#')[0] + '#family:' + code;
@@ -2068,8 +2163,21 @@ function drawQR(link, child = S.name){
     ? `The video and summary open on your phone. No app, no sign-in. Nothing about ${child} is stored or sent.`
     : 'This link is too long for a code (usually from long hand edits). Use Copy link instead.';
 }
+// one line for the clinic letter or the record: the day, the content and its version, the age version, the language, the
+// changes and who approved it. It never holds the child's name, age or the link (it goes into that child's own record).
+function notesLine(){
+  const c = changeList(), x = topic();
+  const chg = [...c.add.map(id => '+ ' + desc(id)), ...c.rem.map(id => '− ' + desc(id)), c.q ? 'questions changed' : '',
+    c.ed ? (c.ed === 1 ? '1 line reworded' : c.ed + ' lines reworded') : '', c.sm ? 'summary edited' : ''].filter(Boolean);
+  const lang = S.lang === 'en' ? `ages ${BANDLABEL()} version, English` : `${STUDIO_LANG[S.lang].n}, draft translation (not yet certified)`;
+  return `${fmtDay(S.when || todayNum())}: Hey Body personalised video and written summary for the family. ${x.t} ${x.version}${x.sample ? ' (SAMPLE sign-off, not for real use)' : ''}, ${lang}, `
+    + `${recipeName() ? `recipe “${recipeName()}”` : 'standard recipe'}${chg.length ? '; changes: ' + chg.join(', ') : ', no changes'}. `
+    + `The summary includes when to get help. Approved by ${S.doc}.${S.sample ? ' (Demo with the sample child.)' : ''}`;
+}
+let handoverNotes = '';
 function fillHandover(){
-  $('#ho-title').textContent = `${S.name}'s heart video`;
+  handoverNotes = notesLine(); $('#ho-noteline').value = handoverNotes; $('#ho-notewrap').hidden = true;
+  $('#ho-title').textContent = `${S.name}'s ${C().noun} video`;
   $('#ho-who').textContent = `For ${S.name} and ${S.parent || 'family'} · from ${S.doc}`;
   $('#ho-pick').textContent = `${S.name}, pick your buddy!`;
   $('#ho-av').src = `avatars/${S.avatar}.jpg`;
@@ -2101,7 +2209,7 @@ window.addEventListener('popstate', () => {
   const f = hoPop; hoPop = null; f?.();
 });
 // returns true when it stepped back out of the hand-over's history entry (anything that navigates next waits for that)
-function closeHandover(fromBack, toName){
+function closeHandover(fromBack, toName, edit){
   if ($('#handover').hidden) return false;
   const wasReshow = $('#handover').classList.contains('reshow');
   $('#handover').hidden = true; $('#handover').classList.remove('reshow'); hoClosedAt = performance.now();
@@ -2109,6 +2217,7 @@ function closeHandover(fromBack, toName){
   if (wasReshow) {      // the re-shown code is not kept, and neither is anything about that child
     lastShown = null;
     $('#ho-link').value = handoverLink; if (!handoverLink) $('#ho-qr').innerHTML = '';
+    handoverNotes = handoverLink ? notesLine() : ''; $('#ho-noteline').value = handoverNotes; $('#ho-notewrap').hidden = true;
     ['#ho-title', '#ho-who', '#ho-pick', '#ho-recap', '#ho-note'].forEach(x => $(x).textContent = ''); $('#ho-av').src = `avatars/${S.avatar}.jpg`;
   }
   const v = curView();
@@ -2118,11 +2227,13 @@ function closeHandover(fromBack, toName){
   if (!$('#toast').hidden) placeToast();
   // focus goes back where it came from, or to the empty name box after a re-show, or to the approve button
   const o = hoOpener; hoOpener = null;
-  const back = toName ? (v === 'choose' ? $('#f-name') : null)
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const back = toName || (edit && fine) ? (v === 'choose' ? $('#f-name') : null)
     : v === 'choose' && !nameOK() ? $('#f-name')
     : o && o.isConnected && o.offsetParent && !o.closest('#handover, #toast') && o !== document.body ? o
     : ({choose: $('#go-qr'), review: $('#approve'), family: $('#fam-approve')})[v];
   if (back) back.focus({preventScroll: true}); else document.activeElement?.blur?.();      // never scroll the page under the clinician
+  if (edit && fine && back === $('#f-name')) back.select();      // a typo in the name is the usual reason: typing replaces it
   markGhost(back);      // the second tap of a double tap on "Change something" or Done lands on the card's approve button
   if (!fromBack && history.state?.ho) { try { history.back(); return true; } catch {} }
   return false;
@@ -2136,8 +2247,8 @@ function clearFamily(){
   dropFamilyRecipes(); keptIds.clear();      // before the names are cleared
   $('#f-name').value = ''; $('#f-parent').value = ''; $('#f-age').value = ''; $('#recipe-name').value = '';
   const pending = closeHandover(false, true);
-  S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false; S.age = 5;     // 5 is the fresh-page default, so nothing of the last child's age version stays on screen
-  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = '';
+  S.avatar = 'hazel'; S.edits = {}; S.summary = null; S.sumEdited = new Set(); S.approved = false; S.when = 0; S.stale = false; S.age = 5;     // 5 is the fresh-page default, so nothing of the last child's age version stays on screen
+  handoverLink = ''; $('#ho-link').value = ''; $('#ho-qr').innerHTML = ''; handoverNotes = ''; $('#ho-noteline').value = ''; $('#ho-notewrap').hidden = true;
   if (S.lang !== 'en') S.lang = 'en';
   S.sample = false; tried = false; shownFor = ''; peekOpen = false; peekEnglish = true; reloadNote = false;
   if (S.sampleDoc) { $('#f-doc').value = ''; S.sampleDoc = false; }
@@ -2162,7 +2273,7 @@ function nextFamily(){
   if ($('#handover').classList.contains('reshow')) { closeHandover(); return; }
   const child = S.name, wasLang = S.lang !== 'en';
   // only the link string itself is kept, in memory, for 15 seconds, and only until the next family is started
-  lastShown = S.approved && handoverLink ? {link: handoverLink, child, av: S.avatar, title: $('#ho-title').textContent, who: $('#ho-who').textContent, recap: $('#ho-recap').innerHTML} : null;
+  lastShown = S.approved && handoverLink ? {link: handoverLink, child, av: S.avatar, title: $('#ho-title').textContent, who: $('#ho-who').textContent, recap: $('#ho-recap').innerHTML, notes: handoverNotes} : null;
   clearFamily();
   toast(`Ready for the next family. ${child}'s details are cleared.${wasLang ? ' Language is back to English.' : ''}`,
     lastShown ? {label: `Show ${child}'s code again`, run: reshowLast, ms: 15000, expire: () => { lastShown = null; }} : null);
@@ -2171,13 +2282,56 @@ function reshowLast(){
   if (!lastShown) return;
   $('#ho-title').textContent = lastShown.title; $('#ho-who').textContent = lastShown.who; $('#ho-recap').innerHTML = lastShown.recap; $('#ho-av').src = `avatars/${lastShown.av}.jpg`;
   $('#ho-link').value = lastShown.link; $('#ho-linkwrap').hidden = true; drawQR(lastShown.link, lastShown.child);
+  handoverNotes = lastShown.notes || ''; $('#ho-noteline').value = handoverNotes; $('#ho-notewrap').hidden = true;
   openHandover(true);
 }
+// a shared ward iPad or clinic computer: when nobody has touched it for a while, or it was put away, nothing about the child
+// stays on screen. Fixed times, kept nowhere: the code after 3 minutes, a filled-in card after 5, or 5 minutes away (a family's
+// own page is never cleared, and nothing is cleared while the video plays on this screen)
+const IDLE_CODE = 3 * 60000, IDLE_CARD = 5 * 60000;
+let touchedAt = Date.now(), hiddenAt = 0;
+['pointerdown', 'pointermove', 'keydown', 'input', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { touchedAt = Date.now(); }, {capture: true, passive: true}));
+const childOnScreen = () => !document.body.classList.contains('family-only')
+  && (!$('#handover').hidden || S.approved || !!($('#f-name').value.trim() || $('#f-parent').value.trim() || $('#f-age').value));
+function idleCheck(){
+  if (!childOnScreen()) return;
+  if ($('#c-play').getAttribute('aria-label') === 'Pause' && !document.hidden) { touchedAt = Date.now(); return; }      // the family is watching here
+  const now = Date.now(), idle = now - touchedAt, away = hiddenAt ? now - hiddenAt : 0, code = !$('#handover').hidden;
+  if (away >= IDLE_CARD || idle >= (code ? IDLE_CODE : IDLE_CARD)) {
+    lastShown = null; clearFamily(); touchedAt = Date.now();
+    clearedMsg = `Cleared after ${Math.floor(Math.max(idle, away) / 60000)} minutes without use. Nothing about the child was kept.`;
+    toast(clearedMsg, {ms: 3600000});      // it stays until someone is back, then goes a few seconds after their first touch
+  }
+}
+let clearedMsg = '';
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (!clearedMsg) return; const m = clearedMsg; clearedMsg = ''; if (!$('#toast').hidden && $('#toast').textContent === m) toast(m); }, true));
+setInterval(idleCheck, 15000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  idleCheck(); hiddenAt = 0; touchedAt = Date.now();      // coming back counts as a touch
+});
 $('#ho-done').addEventListener('click', nextFamily);
 $('#fam-done').addEventListener('click', nextFamily);
-$('#ho-back').addEventListener('click', () => closeHandover());
+$('#ho-back').addEventListener('click', () => closeHandover(false, false, true));
+// phones: while the name is typed, the keyboard covers the lower half; scroll just enough that the age row sits above it
+function ageAboveKeyboard(){
+  const vv = window.visualViewport, nm = $('#f-name');
+  if (!vv || document.activeElement !== nm || vv.scale > 1.01 || innerHeight - vv.height < 120) return;      // no keyboard, or pinch-zoomed
+  const top = nm.closest('.fld').getBoundingClientRect().top - vv.offsetTop, bot = $('#age-chips').getBoundingClientRect().bottom - vv.offsetTop;
+  const dy = Math.min(bot - (vv.height - 8), top - 8);      // never past the name's label
+  if (dy > 4) scrollBy(0, dy);
+}
+$('#f-name').addEventListener('focus', () => [0, 350, 700].forEach(ms => setTimeout(ageAboveKeyboard, ms)));
+window.visualViewport?.addEventListener('resize', ageAboveKeyboard);
 $('#ho-open').addEventListener('click', () => afterHandover(closeHandover(), () => { go('family'); setTimeout(() => $('#start')?.focus({preventScroll: true}), 60); }));
+$('#ho-notes').addEventListener('click', async () => {
+  if (!handoverNotes) return;
+  $('#ho-linkwrap').hidden = true;
+  try { await navigator.clipboard.writeText(handoverNotes); $('#ho-notewrap').hidden = true; toast('Copied for your notes. It has no child\'s name in it.'); }
+  catch { $('#ho-notewrap').hidden = false; $('#ho-noteline').select(); }
+});
 $('#ho-copy').addEventListener('click', async () => {
+  $('#ho-notewrap').hidden = true;
   const link = $('#ho-link').value;
   try { await navigator.clipboard.writeText(link); toast('Link copied.'); }
   catch { $('#ho-linkwrap').hidden = false; $('#ho-link').select(); }      // the box's own label says what to do, so no message covers the child's title
@@ -2207,13 +2361,22 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + items.length) % items.length;
   if (e.key === 'Home') j = 0;
   if (e.key === 'End') j = items.length - 1;
-  if (grp.id === 'age-chips' && /^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const a = e.key === '1' || e.key === '0' ? 10 : +e.key; j = a >= 3 ? items.findIndex(x => +x.dataset.age === a) : -1; }
+  if (grp.id === 'age-chips' && /^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // 3 to 9 pick that age; "1" waits a moment for a second digit, so "10" picks 10 and 1, 11, 12… say the range
+    const one = ageKey && performance.now() - ageKey < 1200; clearTimeout(ageKeyT); ageKey = 0;
+    const a = one ? 10 + +e.key : +e.key;
+    if (!one && a === 1) { ageKey = performance.now(); ageKeyT = setTimeout(() => { ageKey = 0; agesNote(); }, 1200); e.preventDefault(); return; }
+    j = a >= 3 && a <= 10 ? items.findIndex(x => +x.dataset.age === a) : -1;
+    if (j < 0) { e.preventDefault(); agesNote(); return; }
+  }
   if (j < 0) return;
   e.preventDefault();
   const id = items[j].dataset.age || items[j].dataset.langchip || items[j].dataset.recipe, key = Object.keys(items[j].dataset)[0];
   items[j].click();
   $(`#${grp.id} [data-${key === 'langchip' ? 'langchip' : key}="${id}"]`)?.focus();
 });
+let ageKey = 0, ageKeyT = 0;
+const agesNote = () => toast('Hey Body videos are for ages 3 to 10.');
 $('#preview').addEventListener('click', () => go('family'));
 function estimate(s){ if (s.kind === 'quiz') return 30000; if (voiceOK(s)) return Math.max(4500, (s.lead || 450) + s.vdur * 1000 + 950); const w = sceneText(s).split(/\s+/).length; return Math.max(3800, w * 390 + 1400) + (s.lead || 0); }
 const estTotal = () => activeScenes().reduce((a, s) => a + estimate(s), 0);
@@ -2221,6 +2384,7 @@ const estTotal = () => activeScenes().reduce((a, s) => a + estimate(s), 0);
 /* ---------- family ---------- */
 function renderFamily(){
   if (!S.summary) S.summary = defaultSummary();
+  $('#grown').lang = $('#fam-title').lang = S.lang;
   renderPickers();
   $('#fam-av').src = `avatars/${S.avatar}.jpg`;
   $('#fam-title').textContent = t('title');
@@ -2229,12 +2393,12 @@ function renderFamily(){
   $('#fam-approve').textContent = S.approved && handoverLink ? 'Show the QR code again' : approveText();
   $('#fam-done').hidden = !S.approved;
   $('#fam-gets').textContent = `${kid() ? kid() + "'s family" : 'The family'} gets ${STUDIO_LANG[S.lang].n}${S.lang !== 'en' ? ' (draft translation)' : ''}.`;
-  $('#fam-badge').textContent = S.approved ? `✓ Approved by ${S.doc}` : 'Preview: not yet approved';
+  $('#fam-badge').textContent = S.approved ? `✓ Approved by ${S.doc}${S.when ? ' · ' + fmtDay(S.when) : ''}` : 'Preview: not yet approved';
   $('#fam-badge').className = 'pill ' + (S.approved ? 'ok' : 'warn');
   $('#start-label').textContent = t('play');
   const sm = {...S.summary, seek: (S.summary.seek || '').trim() || defaultSummary().seek};   // "Get help if" is always sent
   const qa = chosenQA();
-  const tb = isOn(sceneById('teach'));
+  const tb = isOn(sceneById('teach')), bk = C().book;
   $('#grown').innerHTML = (tb ? `<div class="panel full tb"><div class="panel-b"><h3>${esc(t('tbTitle'))}</h3><p>${esc(t('tbHint'))}</p>
       <div class="tb-list">${bullets().map((b, i) => `<label><input type="checkbox" data-tb="${i}">${esc(b)}</label>`).join('')}</div>
       <p class="tb-done" hidden>${esc(t('tbAll'))}</p></div></div>` : '') + `
@@ -2243,8 +2407,8 @@ function renderFamily(){
     <div class="panel"><div class="panel-b"><h3>${esc(t('todo'))}</h3><p>${esc(sm.todo)}</p></div></div>
     <div class="panel seek-card"><div class="panel-b"><h3>${esc(t('seek'))}</h3><p>${esc(sm.seek)}</p></div></div>
     ${qa.length ? `<div class="panel span2"><div class="panel-b"><h3>${esc(t('questions'))}</h3><div class="qa">${qa.map(([q,a]) => `<div><b>${esc(q)}</b>${esc(a)}</div>`).join('')}</div></div></div>` : ''}
-    <div class="panel span2"><div class="panel-b book"><img src="scenes/book-cover.jpg" alt="Cover of Hey Heart, Why Do You Beat?"><div><h3>Keep the conversation going</h3><p>Read <b>Hey Heart, Why Do You Beat?</b> together at bedtime. It's by Dr Sarah Hanieh and features the same heart friend from ${esc(S.name)}'s video.</p></div></div></div>
-    <div class="panel"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
+    ${bk ? `<div class="panel span2" lang="en" dir="ltr"><div class="panel-b book"><img src="scenes/${bk.img}.jpg" alt="Cover of ${esc(bk.title)}"><div><h3>Keep the conversation going</h3><p>Read <b>${esc(bk.title)}</b> together at bedtime. It's by ${esc(bk.by)} and features the same ${esc(bk.friend)} from ${esc(S.name)}'s video.</p></div></div></div>` : ''}
+    <div class="panel" lang="en" dir="ltr"><div class="panel-b"><h3>Rewatch any time</h3><p>This link stays active for 12 months. Share it with grandparents, carers or ${esc(S.name)}'s teacher.</p></div></div>`;
   player.load(activeScenes());
 }
 $('#grown').addEventListener('change', e => {
@@ -2660,9 +2824,17 @@ const player = (() => {
 /* ---------- library ---------- */
 $('#lib').innerHTML = TOPICS.map(x => `<div class="panel topic${x.approved ? '' : ' off'}">
   <div class="art">${topicArt(x)}</div>
-  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.approved ? `${x.s} · ${SCENES.length} scenes in the library` : x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><p class="meta">${signoffHTML(x)}</p>${x.approved && BUILTIN.some(r => r.topic === x.id) ? `<button type="button" class="btn btn-primary btn-sm use" data-use-topic="${x.id}">Use this video</button>` : ''}</div></div>`).join('');
-// step 1's list of topics on the way: shown, never choosable (no buttons, nothing to focus)
-$('#soon').innerHTML = `<span class="soon-lab" id="soon-lab">Not yet approved:</span><ul role="list" aria-labelledby="soon-lab">${TOPICS.filter(x => !x.approved).map(x => `<li data-soon="${x.id}">${esc(x.t.split(' · ').pop())}</li>`).join('')}</ul><a href="#library" class="linkish">About the scenes</a>`;
+  <div class="panel-b"><span class="pill ${x.st === 'mute' ? 'mute' : x.st}">${esc(x.approved ? `${x.s} · ${CONTENT[x.id]?.scenes.length || 0} scenes in the library` : x.s)}</span><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p><p class="meta">${signoffHTML(x)}</p>${hasContent(x.id) && BUILTIN.some(r => r.topic === x.id) ? `<span class="use-row"><button type="button" class="btn btn-primary btn-sm use" data-use-topic="${x.id}">Use this video</button><button type="button" class="btn btn-ghost btn-sm" data-topic-link="${x.id}">Copy a link to this video</button></span>` : ''}</div></div>`).join('');
+// a link that opens the studio with this video chosen, for a bookmark, the home screen or the intranet page next to the leaflet
+$('#lib').addEventListener('click', async e => {
+  const b = e.target.closest('[data-topic-link]'); if (!b) return;
+  const link = location.href.split('#')[0] + '#choose:' + b.dataset.topicLink;
+  try { await navigator.clipboard.writeText(link); toast('Link copied. It opens Hey Body with this video chosen, ready for a name: bookmark it, or put it next to the leaflet on your intranet.'); }
+  catch { toast(`Couldn't copy automatically. The link is ${link}`); }
+});
+// step 1 says how many topics are on the way in one line; their names are under "About the scenes", never choosable
+{ const n = TOPICS.filter(x => !x.approved).length;
+  $('#soon').innerHTML = `${n ? `<span id="soon-n">${n} more topic${n === 1 ? '' : 's'} on the way</span> · ` : ''}<a href="#library" class="linkish">About the scenes</a>`; }
 
 renderPickers();
 syncNames();

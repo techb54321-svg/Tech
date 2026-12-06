@@ -229,7 +229,8 @@ the child's first name and age, and picks a buddy, on their own phone; that stay
 only (never in the link, never stored), so scanning again asks again (**Change name or age** on
 the page). If the approved wording changes later, old cards open marked "not yet approved". Cards
 for the asthma video carry the draft marking everywhere: a warning in the dialog, "Demo only: draft
-script, not yet clinically reviewed" on each printed card and in the sheet's footer, and "Demo:
+script, not yet clinically reviewed" on each printed card (in red under the code, so the card's
+text fits for any clinician name) and in the sheet's footer, and "Demo:
 draft script, not yet clinically reviewed" under the approval line on the family's phone.
 
 ## The asthma video (draft for clinical review)
@@ -508,7 +509,8 @@ Four small player fixes came out of the review of this round (no wording, clips 
 - A recorded line without word timings (the murmur's optional fever scene) lights its caption
   words evenly as it plays, instead of all at the end with a page error.
 - A clip cut can carry cue words for each age and language (asthma's spacer and second-puff
-  scenes do), so the cut follows the device's voice to that step.
+  scenes do), so the cut follows the device's voice to that step, or comes at the end of the line
+  if the voice doesn't report where it is.
 
 ## Sign-off details
 

@@ -47,6 +47,9 @@ note, and offers two ideas for what to say next. If the server cannot be
 reached, the call falls back to the script. In live calls the text of the
 conversation is sent to that server; nothing else leaves the device.
 
+Reminders only fire while the app is open. The Hindi and Arabic scripts
+have not been checked by a native speaker.
+
 ## Routes
 
 `#/` home · `#/prep/:lang-:scene` warm-up · `#/call/:lang-:scene` incoming call · `#/recap/:lang-:scene` ·

@@ -1,5 +1,6 @@
 /* Hear Me Now — a character calls, you pick up and talk.
- * Everything is stored on this device (localStorage); there is no server. */
+ * Progress is stored on this device (localStorage). Live conversations, when a
+ * server is set in config.js, send only the call's text to that server. */
 (() => {
   'use strict';
   const KEY = 'hearmenow.v1';
@@ -9,10 +10,12 @@
   const app = document.getElementById('app');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = 'speechSynthesis' in window;
+  const CHAT_URL = ((window.HMN_CONFIG || {}).chatUrl || '').replace(/\/+$/, '');
+  const LIVE_TURNS = 6;
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8 } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8, live: true } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -320,7 +323,7 @@
     app.innerHTML = `<div class="call ringing">
       <div class="hd"><small>${scheduled ? 'Right on time' : 'Incoming call'}</small><h1>${esc(w.name)}</h1><p>${esc(w.city)} · ${esc(L.name)}</p></div>
       <div class="ringwrap">${face(L, 'xl')}</div>
-      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b></div>
+      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b>${CHAT_URL && S.settings.live && !sc.repeat ? '<em>✨ Live conversation — say anything</em>' : ''}</div>
       <div class="answer"><button class="rb" data-go="#/"><i class="no">${I.hang}</i>Decline</button>
         <button class="rb" id="accept"><i class="yes">${I.phone}</i>Answer</button></div></div>`;
     document.getElementById('accept').onclick = () => { ring(false); runCall(L, sc); };
@@ -421,8 +424,126 @@
       draw();
     });
 
+    /* ---------- live conversation: the character's lines come from the server ---------- */
+    const liveOn = CHAT_URL && S.settings.live && !sc.repeat;
+    const ask = async (history, last) => {
+      const body = JSON.stringify({ language: L.name, character: w.name, city: w.city, gender: w.g, scene: `${sc.title}. ${fill(sc.desc, L)}`,
+        learner: S.name || '', level: { full: 'beginner', meaning: 'normal', none: 'challenge' }[S.settings.help], maxTurns: LIVE_TURNS, last, history });
+      for (let go = 0; go < 2; go++) {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+        try {
+          const res = await fetch(CHAT_URL + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal });
+          if (res.ok) { const v = await res.json(); if (v && v.reply && v.reply.text) return v; }
+          else if (res.status < 500 && res.status !== 429) return null;
+        } catch (e) { /* offline or timed out: try once more */ } finally { clearTimeout(timer); }
+        if (!alive()) return null;
+        await wait(800);
+      }
+      return null;
+    };
+    const ph = x => ({ t: (x && x.text) || '', en: (x && x.translation) || '', rom: (x && x.romanization) || '' });
+
+    /* The learner says anything they like; suggestions are there if they get stuck. */
+    const free = (line, ideas) => new Promise(done => {
+      const opts = ideas.map(o => Object.assign({ seen: false }, o));
+      let mode = S.settings.help, typing = !SR, listening = false, msg = '';
+      const draw = () => {
+        tray.innerHTML = `<div class="lbl"><span>Your turn — ${SR ? 'say anything' : 'type anything'}</span>${mode === 'none' && opts.length ? '<button class="link" data-t="hint">Stuck?</button>' : ''}</div>
+          ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt idea ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this idea">${I.play}</button>`}</div>`; }).join('')}
+          <div class="heard">${listening ? 'Listening…' : msg || (mode === 'none' || !opts.length ? '' : 'Ideas, not rules — say whatever you want.')}</div>
+          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
+            ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
+            <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
+          ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" maxlength="300" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
+        if (typing && SR) document.getElementById('typed').focus();
+      };
+      tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) done({ text: v, voice: false }); };
+      tray.onclick = async e => {
+        const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]'), hb = e.target.closest('[data-h]');
+        if (hb) return speak(opts[+hb.dataset.h].t, L, { me: true });
+        if (ob) {
+          const o = opts[+ob.dataset.o];
+          if (mode === 'meaning' && !o.seen) { o.seen = true; return draw(); }
+          stopListening(); return done({ text: o.t, voice: false, idea: o });
+        }
+        if (!tb) return;
+        const t = tb.dataset.t;
+        if (t === 'hint') { mode = 'full'; draw(); }
+        else if (t === 'type') { typing = !typing; draw(); }
+        else if (t === 'show') { const on = !log.classList.contains('all'); log.classList.toggle('all', on); log.querySelectorAll('.bub').forEach(x => x.classList.toggle('show', on)); }
+        else if (t === 'again' || t === 'slow') theySay(line, t === 'slow');
+        else if (t === 'mic') {
+          if (listening) return stopListening();
+          hush(); listening = true; msg = ''; draw();
+          const text = await listen(L);
+          listening = false;
+          if (!alive()) return;
+          if (text === '!denied') { typing = true; msg = 'Microphone is blocked — type your reply instead.'; return draw(); }
+          if (!text) { msg = 'I didn’t catch that — tap the mic and try again.'; return draw(); }
+          done({ text: text.split('|')[0].trim(), voice: true });
+        }
+      };
+      draw();
+    });
+
+    /* Returns true when the call was held live, false when the scripted call should run instead. */
+    const live = async () => {
+      const steps = document.getElementById('steps'), history = [];
+      const thinking = () => { tray.innerHTML = `<div class="lbl"><span class="dots">${esc(w.name)} is thinking</span></div>`; };
+      steps.innerHTML = '<i></i>'.repeat(LIVE_TURNS);
+      thinking();
+      let r = await ask(history, false);
+      if (!alive()) return true;
+      if (!r) return false;
+      root.classList.add('is-live');
+      log.firstElementChild.textContent = `${sc.emoji} ${sc.title} · live conversation · tap a bubble to translate`;
+      for (let n = 1; ; n++) {
+        const line = ph(r.reply);
+        tray.innerHTML = `<div class="lbl"><span>${esc(w.name)} is talking…</span></div>`;
+        bubble('them', line);
+        await theySay(line);
+        if (!alive()) return true;
+        if (r.done || n > LIVE_TURNS) break;
+        history.push({ role: 'assistant', text: line.t });
+        const a = await free(line, (r.suggestions || []).map(ph).filter(o => o.t));
+        if (!alive()) return true;
+        history.push({ role: 'user', text: a.text });
+        const mine = bubble('me', a.idea || { t: a.text, en: '', rom: '' });
+        thinking();
+        if (a.idea) await speak(a.text, L, { me: true }); // model the pronunciation when the reply was tapped
+        if (!alive()) return true;
+        const over = Date.now() - t0 > (CALL_SECS + 20) * 1000;
+        r = await ask(history, n === LIVE_TURNS || (over && n >= 3));
+        if (!alive()) return true;
+        if (!r) {
+          if (!st.lines.length) { log.querySelectorAll('.bub, .fix').forEach(x => x.remove()); root.classList.remove('is-live'); return false; }
+          toast(`Lost the line to ${w.name} — saving what you practised.`);
+          return true;
+        }
+        // What the learner meant, said the native way, plus a short note when something was fixed.
+        const you = ph(r.you), fixed = !a.idea && !!r.note && !!you.t;
+        const kept = a.idea || (you.t ? you : { t: a.text, en: '', rom: '' });
+        const gain = 10 + (a.voice ? 5 : 0) + (!a.idea && !fixed ? 5 : 0);
+        st.xp += gain; if (a.voice) st.voice++;
+        spoke();
+        if (kept.en) st.lines.push({ t: kept.t, en: kept.en, rom: kept.rom, hard: fixed, note: fixed ? r.note : '' });
+        if (!a.idea && you.en) mine.querySelector('small').textContent = you.en;
+        mine.insertAdjacentHTML('beforeend', `<span class="xp">+${gain}</span>`);
+        if (fixed) {
+          const f = document.createElement('div'); f.className = 'fix';
+          f.innerHTML = `<b${dirOf(L)}>${esc(you.t)}</b>${romLine(you)}<span>${esc(r.note)}</span>`;
+          mine.after(f); log.scrollTop = log.scrollHeight;
+        }
+        steps.children[n - 1].classList.add('on');
+      }
+      return true;
+    };
+
     await wait(500);
-    for (let i = 0; i < sp.turns.length; i++) {
+    const wasLive = liveOn ? await live() : false;
+    if (!alive()) return;
+    if (liveOn && !wasLive) { toast(`Live conversation isn't reachable — ${w.name} is using the practice script.`); document.getElementById('steps').innerHTML = sp.turns.map(() => '<i></i>').join(''); }
+    for (let i = 0; !wasLive && i < sp.turns.length; i++) {
       if (!alive()) return;
       // Reviews happen inside the call: a couple of due phrases, midway through.
       if (i === 2) {
@@ -451,10 +572,9 @@
       if (!r.voice) await speak(r.o.t, L, { me: true }); else await wait(350); // model the pronunciation when the reply was tapped
     }
     if (!alive()) return;
-    bubble('them', sp.closing);
-    await theySay(sp.closing);
+    if (!wasLive) { bubble('them', sp.closing); await theySay(sp.closing); }
     if (!alive()) return;
-    await wait(500);
+    await wait(wasLive ? 1200 : 500);
 
     // Bank the call.
     clearInterval(tick);
@@ -465,8 +585,9 @@
       if (!card) S.deck[k] = { lang: L.code, t: l.t, en: l.en, rom: l.rom, box: l.hard ? 0 : 1, due: Date.now() + (l.hard ? 0 : DAY) };
       else if (l.hard) { card.box = 0; card.due = Date.now(); }
     });
+    if (wasLive && !st.lines.length) { run++; clearInterval(tick); save(); location.hash = '#/'; return; } // hung up before saying anything
     const newLevel = levelOf(S.xp);
-    S.recaps[id] = { at: Date.now(), secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
+    S.recaps[id] = { at: Date.now(), live: wasLive, secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
     touchStreak(); scheduleNext(); run++;
     location.hash = '#/recap/' + id;
   }
@@ -476,13 +597,13 @@
     if (!r) { location.hash = '#/call/' + id; return; }
     const nx = nextScene(L.code);
     app.innerHTML = `<main class="page">
-      <div class="hero">${face(L, 'md')}<h1>Nice call!</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}</p></div>
+      <div class="hero">${face(L, 'md')}<h1>Nice call!</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}${r.live ? ' · live conversation' : ''}</p></div>
       <div class="stats"><div class="stat"><b>+${r.xp}</b><span>XP earned</span></div>
         <div class="stat"><b>${Math.floor(r.secs / 60)}:${String(r.secs % 60).padStart(2, '0')}</b><span>Talk time</span></div>
         <div class="stat"><b>${r.voice}/${r.lines.length}</b><span>Spoken aloud</span></div></div>
       ${r.levelUp ? `<div class="banner">🎉 You reached level ${r.levelUp}!</div>` : ''}
       <div class="sect"><h2>What you said</h2><span>Saved to your phrases</span></div>
-      <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? '<div class="tag">Needed a hint · comes back first</div>' : ''}<div class="es"${dirOf(L)}>${esc(l.t)}</div>${romLine(l)}<div class="en">${esc(l.en)}</div></div>
+      <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? `<div class="tag">${l.note ? 'Polished · comes back first' : 'Needed a hint · comes back first'}</div>` : ''}<div class="es"${dirOf(L)}>${esc(l.t)}</div>${romLine(l)}<div class="en">${esc(l.en)}</div>${l.note ? `<div class="why">${esc(l.note)}</div>` : ''}</div>
         <button class="play" data-say="${i}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>
       <div class="card when"><div><div class="lbl">${esc(w.name)} calls again</div><b>${fmtWhen(S.next)}</b></div></div>
       <div class="two"><a class="btn ghost" href="#/">Home</a><a class="btn" href="#/call/${L.code}-${nx.id}">${nx.emoji} Next scene</a></div>
@@ -555,6 +676,8 @@
       <div class="card"><h3>English ↔ ${esc(L.name)} mix</h3><p>How much help you get when it's your turn.</p>
         ${seg('help', [['full', 'Guided', 'see replies'], ['meaning', 'Meaning', 'English only'], ['none', 'Immersion', 'no hints']], S.settings.help)}
         ${!SR ? '<p style="margin-top:10px;font-size:13px">This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.</p>' : ''}</div>
+      ${CHAT_URL ? `<div class="card"><div class="rowh"><h3>Live conversation</h3><button class="switch ${S.settings.live ? 'on' : ''}" id="live" role="switch" aria-checked="${S.settings.live}" aria-label="Live conversation"><i></i></button></div>
+        <p>${esc(L.who.name)} listens to whatever you say, answers it, and gently polishes your sentences. Needs an internet connection; what you say in the call is sent to the conversation server. Off, or offline, calls follow the practice script. First words is always scripted.</p></div>` : ''}
       <div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
         <p>${canNotify ? 'A notification when a friend rings and the app is in the background. The app has to be open or installed and running — it cannot wake a closed phone.' : 'This browser does not support notifications.'}</p></div>
       <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>
@@ -571,6 +694,8 @@
       if (k === 'goal') S.goal = +v; else S.settings[k] = k === 'pace' ? +v : v;
       save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
     });
+    const liveSw = document.getElementById('live');
+    if (liveSw) liveSw.onclick = () => { S.settings.live = !S.settings.live; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     document.getElementById('remind').onclick = async () => {
       if (!S.remind && canNotify) {
         const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();

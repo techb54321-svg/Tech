@@ -1,0 +1,10 @@
+name = "hear-me-now"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Web pages allowed to use this server (comma-separated). localhost is always allowed for testing.
+ALLOWED_ORIGINS = "https://techb54321-svg.github.io"
+# Most replies one visitor can request per hour, to keep costs predictable.
+MAX_TURNS_PER_HOUR = "120"

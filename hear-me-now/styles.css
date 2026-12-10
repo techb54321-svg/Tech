@@ -182,3 +182,13 @@ ol.steps-list { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ol.s
 .item.sub-h { padding: 6px 14px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--muted); background: var(--card2); }
 .item .play + .play { margin-left: -4px; font-size: 14px; }
 select.field { appearance: none; }
+
+/* ---------- live conversation ---------- */
+.fix { align-self: flex-end; max-width: 86%; margin-top: -4px; padding: 9px 12px; border-radius: 14px; border: 1px dashed var(--a1); font-size: 14px; line-height: 1.35; text-align: left; animation: rise .25s both; }
+.fix b { display: block; font-size: 15.5px; } .fix b::before { content: '✨ '; }
+.fix span { display: block; color: var(--muted); } .fix .rom { font-size: 13px; }
+.goal em { display: block; margin-top: 8px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--a1); }
+.opt.idea { border-style: dashed; }
+.dots::after { content: '…'; animation: dots 1.2s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
+@keyframes dots { to { width: 1.2em; } }
+.item .why { font-size: 13px; color: var(--muted); margin-top: 3px; }

@@ -12,7 +12,7 @@
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, settings: { help: 'full', pace: 1 } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8 } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -27,7 +27,9 @@
   const scene = id => SCENES.find(s => s.id === id);
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const fill = (t, L) => t.replace(/\{name\}/g, S.name || 'Alex').replace(/\{char\}/g, L.who.name).replace(/\{city\}/g, L.who.city);
+  /* Fill placeholders, and apply the few word swaps the language's second character needs. */
+  const fill = (t, L) => (L.who.swap || []).reduce((x, [a, b]) => x.split(a).join(b), t)
+    .replace(/\{name\}/g, S.name || 'Alex').replace(/\{char\}/g, L.who.name).replace(/\{city\}/g, L.who.city);
   const dueCards = (code = S.lang) => Object.values(S.deck).filter(c => c.lang === code && c.due <= Date.now()).sort((a, b) => a.due - b.due);
   const doneCount = (code, id) => (S.done[code] || {})[id] || 0;
   const dayCount = () => (S.day.d === today() ? S.day.n : 0);
@@ -36,6 +38,7 @@
   function script(L, sc) {
     const t = L.s[sc.id], r = L.r && L.r[sc.id], x = (L.enx && L.enx[sc.id]) || {};
     const at = i => ({ t: fill(t[i], L), en: fill(x[i] || sc.en[i], L), rom: r ? fill(r[i], L) : '' });
+    if (sc.repeat) return { turns: t.slice(0, -1).map((_, i) => ({ line: at(i), replies: [at(i)] })), closing: at(t.length - 1) };
     return { turns: [0, 3, 6, 9].map(i => ({ line: at(i), replies: [at(i + 1), at(i + 2)] })), closing: at(12) };
   }
 
@@ -64,9 +67,35 @@
 
   /* ---------- speech ---------- */
   let voices = [];
-  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices() : []; };
-  if (TTS) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
-  const voiceFor = L => voices.find(v => v.lang.replace('_', '-') === L.tts) || voices.find(v => v.lang.slice(0, 2) === L.code);
+  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices() : []; if (voices.length && location.hash.replace('#', '') in { '': 1, '/': 1 } && !inCall) home(); };
+  if (TTS) speechSynthesis.addEventListener('voiceschanged', loadVoices);
+
+  /* Browsers do not say whether a voice is male or female, so recognise the common ones by name. */
+  const FEM = /female|woman|^google |(^|\W)(m[oó]nica|paulina|marisol|elvira|helena|laura|sabina|dalia|am[eé]lie|audrey|aur[eé]lie|marie|denise|julie|hortense|kyoko|o-ren|haruka|ayumi|nanami|sayaka|alice|federica|paola|elsa|isabella|cosima|anna|petra|hedda|katja|vicki|marlene|lekha|kalpana|swara|heera|joana|catarina|fernanda|francisca|raquel|in[eê]s|luciana|laila|mariam|salma|hoda|zariyah|amira|alva|klara|sofie|hedvig|astrid|samantha)(\W|$)/i;
+  const MAL = /(^|[^e])male|(^|\W)(man|jorge|diego|juan|carlos|pablo|[aá]lvaro|enrique|thomas|daniel|jacques|henri|paul|claude|otoya|hattori|ichiro|keita|luca|cosimo|giorgio|markus|yannick|stefan|conrad|martin|hans|rishi|hemant|madhur|joaquim|duarte|cristiano|felipe|maged|tarik|naayf|hamed|shakir|majed|oskar|mattias|bengt|eddy|reed|rocko|grandpa)(\W|$)/i;
+  const voiceGender = v => (MAL.test(v.name) ? 'm' : FEM.test(v.name) ? 'f' : '');
+  const voicesFor = L => voices.filter(v => v.lang.replace('_', '-') === L.tts).concat(voices.filter(v => v.lang.slice(0, 2) === L.code && v.lang.replace('_', '-') !== L.tts));
+
+  /* The voice for a character: the one the learner chose, else one whose gender matches the face.
+   * When no voice of the right gender is known, shift the pitch towards it. */
+  function voiceFor(L, ch = L.who) {
+    const list = voicesFor(L), chosen = list.find(v => v.voiceURI === S.voice[L.code + ch.g]);
+    if (chosen) return { v: chosen, pitch: 1 };
+    const same = list.find(v => voiceGender(v) === ch.g);
+    if (same) return { v: same, pitch: 1 };
+    const unknown = list.find(v => !voiceGender(v));
+    if (unknown) return { v: unknown, pitch: ch.g === 'm' ? 0.75 : 1.15 };
+    return { v: list[0], pitch: ch.g === 'm' ? 0.55 : 1.5 };
+  }
+  /* Which of a language's two characters calls: the learner's pick, else whichever this device has a matching voice for. */
+  function charFor(L) {
+    const pick = S.who[L.code];
+    if (pick === 0 || pick === 1) return L.chars[pick];
+    const known = voicesFor(L).map(voiceGender).filter(Boolean);
+    return L.chars.find(c => known.includes(c.g)) || L.chars[0];
+  }
+  LANGS.forEach(L => Object.defineProperty(L, 'who', { get: () => charFor(L) }));
+  const otherChar = L => L.chars[1 - L.chars.indexOf(L.who)];
 
   function speak(text, L, opts = {}) {
     return new Promise(done => {
@@ -75,8 +104,9 @@
       if (!TTS) return setTimeout(done, Math.min(guess, 1500));
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = L.tts; u.rate = rate; u.pitch = opts.me ? 1 : L.who.pitch;
-      const v = voiceFor(L); if (v) u.voice = v;
+      const pick = opts.me ? { v: voicesFor(L)[0], pitch: 1 } : voiceFor(L);
+      u.lang = L.tts; u.rate = rate; u.pitch = pick.pitch;
+      if (pick.v) u.voice = pick.v;
       let ended = false;
       const fin = () => { if (!ended) { ended = true; done(); } };
       u.onend = fin; u.onerror = fin;
@@ -243,7 +273,7 @@
       <div class="caller">${face(L, 'lg')}</div>
       <div class="lbl dot">Your next call</div>
       <h2 class="who-t"><em>${esc(w.name)}</em> would love to hear from you</h2>
-      <p class="who-s">From ${esc(w.city)} · speaks ${esc(L.name)}</p>
+      <p class="who-s">From ${esc(w.city)} · speaks ${esc(L.name)} · <button class="inl" data-act="swap">talk to ${esc(otherChar(L).name)} instead</button></p>
       <button class="btn big" data-act="pick">${I.phone}${first ? 'Start my first call' : 'Start a call'}</button>
       <p class="fine">Two minutes · no judgment · no account needed</p>
       <div class="card when"><div><div class="lbl">${esc(w.name)} will ring you</div><b>${fmtWhen(S.next)}</b></div>
@@ -260,10 +290,28 @@
         ${SCENES.map(s => `<button class="scene ${s.id === sc.id ? 'on' : ''}" data-scene="${s.id}"><span class="em">${s.emoji}</span>
           <span><b>${esc(s.title)}</b><small>${esc(fill(s.desc, L))}</small></span>${doneCount(L.code, s.id) ? `<span class="tick">✓ ${doneCount(L.code, s.id)}×</span>` : ''}</button>`).join('')}
         <button class="btn big" data-go="#/call/${L.code}-${sc.id}">${I.phone}Start the call · 2 min</button>
+        <a class="btn ghost wide" href="#/prep/${L.code}-${sc.id}">🎧 Warm up first — hear the phrases</a>
         ${S.recaps[L.code + '-' + sc.id] ? `<a class="link" href="#/recap/${L.code}-${sc.id}">See your last recap of this scene</a>` : ''}
         <button class="link" data-close>Back</button></div></div>` : ''}`;
     const w2 = document.getElementById('when');
     if (w2) w2.onchange = () => { const t = new Date(w2.value).getTime(); if (t > Date.now()) { scheduleNext(t); toast(`${w.name} will call ${fmtWhen(t)}.`); } else toast('Pick a time in the future.'); };
+  }
+
+  /* ---------- warm-up: hear and try every phrase before the phone rings ---------- */
+  function prep(L, sc) {
+    const sp = script(L, sc), w = L.who, id = L.code + '-' + sc.id;
+    const said = [];
+    const row = (p, me) => { said.push({ p, me }); return `<div class="item"><div class="tx"><div class="es"${dirOf(L)}>${esc(p.t)}</div>${romLine(p)}<div class="en">${esc(p.en)}</div></div>
+      <button class="play" data-say="${said.length - 1}" aria-label="Hear it">${I.play}</button><button class="play" data-slow="${said.length - 1}" aria-label="Hear it slowly">🐢</button></div>`; };
+    app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a>
+      <div class="hero">${face(L, 'md')}<h1>Warm up</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}. Tap to listen, say each one out loud, then take the call.</p></div>
+      ${sp.turns.map((t, i) => `<div class="sect"><h2>${sc.repeat ? `Word ${i + 1}` : `${esc(w.name)} asks`}</h2><span>${i + 1} of ${sp.turns.length}</span></div>
+        <div class="list">${sc.repeat ? row(t.line, false) : row(t.line, false) + `<div class="item sub-h">You can answer</div>` + t.replies.map(r => row(r, true)).join('')}</div>`).join('')}
+      <a class="btn big" href="#/call/${id}">${I.phone}I'm ready — call me</a>
+    </main>`;
+    const play = (i, slow) => speak(said[i].p.t, L, { me: said[i].me, slow });
+    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => play(+b.dataset.say));
+    app.querySelectorAll('[data-slow]').forEach(b => b.onclick = () => play(+b.dataset.slow, true));
   }
 
   /* ---------- the call ---------- */
@@ -277,7 +325,7 @@
         <button class="rb" id="accept"><i class="yes">${I.phone}</i>Answer</button></div></div>`;
     document.getElementById('accept').onclick = () => { ring(false); runCall(L, sc); };
     ring(true);
-    if (navigator.vibrate) try { navigator.vibrate([200, 120, 200]); } catch (e) { /* not allowed before a tap */ }
+    if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate([200, 120, 200]); } catch (e) { /* not allowed before a tap */ }
   }
 
   let run = 0, tick = null;
@@ -317,12 +365,13 @@
     const reply = turn => new Promise(done => {
       const opts = turn.replies.map(r => Object.assign({ seen: false }, r));
       let mode = S.settings.help === 'none' && !SR ? 'meaning' : S.settings.help;
-      let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false;
+      let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false, near = null;
+      const again = opts.length === 1;
       const pick = (o, voice) => done({ o, voice, clean: !helped && tries <= 1 });
       const draw = () => {
-        tray.innerHTML = `<div class="lbl"><span>Your turn${SR ? ' — say it out loud' : ''}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
-          ${mode === 'none' ? '' : opts.map((o, i) => `<button class="opt ${mode === 'meaning' && !o.seen ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${mode === 'meaning' && !o.seen ? '' : romLine(o)}<small>${esc(o.en)}${mode === 'meaning' && !o.seen ? ' · tap to reveal' : ''}</small></button>`).join('')}
-          <div class="heard">${listening ? 'Listening…' : heard ? `I heard “${esc(heard)}” — try again or tap a reply.` : ''}</div>
+        tray.innerHTML = `<div class="lbl"><span>${again ? `Repeat after ${esc(w.name)}` : 'Your turn'}${SR ? ' — say it out loud' : ''}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
+          ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${near && near.o === o ? near.html : esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this reply">${I.play}</button>`}</div>`; }).join('')}
+          <div class="heard">${listening ? 'Listening…' : heard ? `I heard “${esc(heard)}”. ${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply first, then say it.' : ''}</div>
           <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
             ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
             <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
@@ -334,12 +383,19 @@
         const best = opts.map(o => ({ o, s: similarity(text, o.t, L.code) })).sort((a, b) => b.s - a.s)[0];
         if (best.s >= PASS(L.code)) return pick(best.o, voice);
         heard = text.split('|')[0].trim();
+        // Show which words of the closest reply were heard, so a beginner knows what to fix.
+        near = null;
+        if (mode === 'full' && L.code !== 'ja' && best.s > 0) {
+          const got = new Set(words(text));
+          near = { o: best.o, html: best.o.t.split(' ').map(wd => `<span class="${got.has(words(wd)[0]) ? 'hit' : 'miss'}">${esc(wd)}</span>`).join(' ') };
+        }
         if (tries >= 2 && mode === 'none') { mode = 'meaning'; helped = true; }
         draw();
       };
       tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) judge(v, false); };
       tray.onclick = async e => {
-        const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]');
+        const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]'), hb = e.target.closest('[data-h]');
+        if (hb) return speak(opts[+hb.dataset.h].t, L, { me: true });
         if (ob) {
           const o = opts[+ob.dataset.o];
           if (mode === 'meaning' && !o.seen) { o.seen = true; helped = true; return draw(); }
@@ -478,6 +534,7 @@
     const calls = Object.values(S.done).reduce((n, d) => n + Object.values(d).reduce((x, y) => x + y, 0), 0);
     const seg = (key, opts, val) => `<div class="seg">${opts.map(([v, l, s]) => `<button data-set="${key}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}">${l}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
     const canNotify = 'Notification' in window;
+    const vlist = voicesFor(L), auto = (() => { const k = S.voice[L.code + L.who.g]; delete S.voice[L.code + L.who.g]; const a = voiceFor(L); if (k) S.voice[L.code + L.who.g] = k; return a; })();
     app.innerHTML = `<main class="page">
       <header class="top"><div><h1>Your stats</h1><div class="sub">Saved on this device · ${L.flag} ${esc(L.name)}</div></div></header>
       <div class="card streak"><span class="flame">🔥</span><div><b>${liveStreak()}</b> day streak<div class="sub">Best: ${S.streak.best} days</div></div></div>
@@ -492,6 +549,9 @@
       <div class="card"><h3>Your name</h3><p>Characters use it during calls.</p><input class="field" id="nm" maxlength="24" placeholder="Alex" value="${esc(S.name)}" autocomplete="given-name"></div>
       <div class="card"><h3>How your friends speak</h3><p>Sets the pace on calls.</p>
         ${seg('pace', [[0.8, 'Relaxed', 'slow'], [1, 'Normal', 'native pace'], [1.15, 'Challenge', 'fast']], S.settings.pace)}</div>
+      <div class="card"><h3>${esc(L.who.name)}'s voice</h3><p>${vlist.length ? `Phones don't tell apps which voices are male or female. ${esc(L.who.name)} gets a ${L.who.g === 'm' ? 'male' : 'female'} voice when one can be recognised; if it sounds wrong, pick another.` : `This device has no ${esc(L.name)} voice installed, so calls are silent. Add one in your phone's text-to-speech settings.`}</p>
+        ${vlist.length ? `<select class="field" id="voice" aria-label="Voice"><option value="">Automatic${auto.v ? ` (${esc(auto.v.name)})` : ''}</option>${vlist.map(v => `<option value="${esc(v.voiceURI)}" ${S.voice[L.code + L.who.g] === v.voiceURI ? 'selected' : ''}>${esc(v.name)}${voiceGender(v) ? (voiceGender(v) === 'm' ? ' · male' : ' · female') : ''}</option>`).join('')}</select>
+        <button class="btn ghost sm" id="vtest" style="margin-top:10px">${I.play}Hear ${esc(L.who.name)}</button>` : ''}</div>
       <div class="card"><h3>English ↔ ${esc(L.name)} mix</h3><p>How much help you get when it's your turn.</p>
         ${seg('help', [['full', 'Guided', 'see replies'], ['meaning', 'Meaning', 'English only'], ['none', 'Immersion', 'no hints']], S.settings.help)}
         ${!SR ? '<p style="margin-top:10px;font-size:13px">This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.</p>' : ''}</div>
@@ -501,6 +561,11 @@
       <div class="card"><h3>Progress</h3><p>${Object.keys(S.deck).length} phrases saved across all languages.</p><button class="danger" id="reset">Reset all progress</button></div>
     </main>${tabs('profile')}`;
     document.getElementById('nm').oninput = e => { S.name = e.target.value.trim(); save(); };
+    const vs = document.getElementById('voice');
+    if (vs) {
+      vs.onchange = () => { if (vs.value) S.voice[L.code + L.who.g] = vs.value; else delete S.voice[L.code + L.who.g]; save(); speak(script(L, SCENES[0]).turns[0].line.t, L); };
+      document.getElementById('vtest').onclick = () => speak(script(L, SCENES[0]).turns[0].line.t, L);
+    }
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
       if (k === 'goal') S.goal = +v; else S.settings[k] = k === 'pace' ? +v : v;
@@ -548,6 +613,7 @@
     window.scrollTo(0, 0);
     if (path === '/') return home();
     if ((x = path.match(/^\/call\/([\w-]+)$/))) { if (!(p = parts(x[1]))) return notFound(); inCall = true; const s = scheduledRing; scheduledRing = false; return incoming(p[0], p[1], s); }
+    if ((x = path.match(/^\/prep\/([\w-]+)$/))) return (p = parts(x[1])) ? prep(p[0], p[1]) : notFound();
     if ((x = path.match(/^\/recap\/([\w-]+)$/))) return (p = parts(x[1])) ? recap(p[0], p[1]) : notFound();
     if (path === '/review/session') { inCall = true; return review(); }
     if (path === '/phrases' || path === '/lucia') return phrases();
@@ -565,7 +631,13 @@
     const sc = e.target.closest('[data-scene]');
     if (sc) { pickScene = sc.dataset.scene; return home(); }
     const act = e.target.closest('[data-act]');
-    if (act) { if (act.dataset.act === 'pick') picking = true; else editTime = !editTime; return home(); }
+    if (act) {
+      const a = act.dataset.act;
+      if (a === 'pick') picking = true;
+      else if (a === 'swap') { const L = lang(); S.who[L.code] = L.chars.indexOf(otherChar(L)); save(); }
+      else editTime = !editTime;
+      return home();
+    }
     if (e.target.matches('[data-close]')) { picking = false; home(); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && picking) { picking = false; home(); } });
@@ -582,6 +654,7 @@
     scheduledRing = true; location.hash = `#/call/${L.code}-${sc.id}`;
   }, 15000);
 
+  if (TTS) voices = speechSynthesis.getVoices();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   route();
 })();

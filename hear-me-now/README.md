@@ -8,12 +8,19 @@ open `index.html`.
 
 ## What it does
 
-- **Nine languages, nine characters.** Spanish, French, Japanese, Italian,
-  German, Hindi, Portuguese, Arabic and Swedish — each with their own caller
-  from their own city. Characters are drawn portraits that blink and move their
-  mouths while they talk.
-- **Four scenes each.** Order a coffee, make a new friend, introduce yourself at
-  work, tell a fun story.
+- **Nine languages, two characters each.** Spanish, French, Japanese, Italian,
+  German, Hindi, Portuguese, Arabic and Swedish — a woman and a man per
+  language, so the voice can match the face. Characters are drawn portraits
+  that blink and move their mouths while they talk.
+- **Voices follow the face.** Browsers do not report a voice's gender, so the
+  app recognises common voices by name, picks the character the device has a
+  matching voice for, and otherwise shifts the pitch. The Stats page lets you
+  choose the exact voice.
+- **Built for beginners.** A "First words" lesson in every language, a warm-up
+  page to hear every phrase before the phone rings, a button to hear a reply
+  before you say it, and word-by-word feedback on what was heard.
+- **Five scenes each.** First words, order a coffee, make a new friend,
+  introduce yourself at work, tell a fun story.
 - **They call you.** Every call starts with a ringing screen. A next call is
   scheduled for tomorrow (you can change the time) and rings when it is due and
   the app is open.
@@ -38,7 +45,7 @@ have not been checked by a native speaker.
 
 ## Routes
 
-`#/` home · `#/call/:lang-:scene` incoming call · `#/recap/:lang-:scene` ·
+`#/` home · `#/prep/:lang-:scene` warm-up · `#/call/:lang-:scene` incoming call · `#/recap/:lang-:scene` ·
 `#/review/session` · `#/phrases` · `#/profile` · `#/install`
 
 ## Files

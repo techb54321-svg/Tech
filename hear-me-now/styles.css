@@ -173,3 +173,12 @@ em { font-style: italic; color: var(--a1); }
 ol.steps-list { margin: 8px 0 0; padding-left: 20px; color: var(--muted); } ol.steps-list li { margin-bottom: 4px; }
 #toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -90px); background: #fff; color: #14131d; padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 50; transition: transform .3s; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.on { transform: translate(-50%, 0); }
+
+/* beginner helpers */
+.inl { color: var(--a1); text-decoration: underline; font-size: inherit; }
+.btn.wide { width: 100%; margin-top: 10px; border-radius: 999px; padding: 13px 18px; }
+.optrow { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; } .optrow .opt { margin: 0; flex: 1; min-width: 0; } .optrow .play { align-self: center; width: 42px; height: 42px; }
+.hit { color: var(--good); } .miss { color: var(--a1); text-decoration: underline dotted; }
+.item.sub-h { padding: 6px 14px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--muted); background: var(--card2); }
+.item .play + .play { margin-left: -4px; font-size: 14px; }
+select.field { appearance: none; }

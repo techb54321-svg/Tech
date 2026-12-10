@@ -1,66 +1,82 @@
-/* Llámame — a contacts grid that leads to spoken practice calls.
+/* Hear Me Now — a character calls, you pick up and talk.
  * Everything is stored on this device (localStorage); there is no server. */
 (() => {
   'use strict';
-  const KEY = 'llamame.v1';
+  const KEY = 'hearmenow.v1';
   const DAY = 864e5;
+  const CALL_SECS = 120;
   const INTERVALS = [0, 1, 3, 7, 16, 35]; // days until a phrase comes back, by strength
   const app = document.getElementById('app');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = 'speechSynthesis' in window;
 
   /* ---------- state ---------- */
-  const fresh = () => ({ name: '', xp: 0, streak: { n: 0, last: '' }, calls: {}, recaps: {}, deck: {}, settings: { hints: 'es', rate: 1 } });
+  const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, settings: { help: 'full', pace: 1 } });
   let S = fresh();
-  try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.settings = Object.assign(fresh().settings, S.settings); } catch (e) { /* start fresh */ }
+  try {
+    const old = JSON.parse(localStorage.getItem(KEY) || '{}');
+    S = Object.assign(fresh(), old); S.settings = Object.assign(fresh().settings, old.settings); S.streak = Object.assign(fresh().streak, old.streak);
+  } catch (e) { /* start fresh */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } };
 
   const today = (d = new Date()) => d.toLocaleDateString('en-CA');
   const levelStart = L => 50 * L * (L - 1);
   const levelOf = xp => { let L = 1; while (xp >= levelStart(L + 1)) L++; return L; };
-  const contact = id => CONTACTS.find(c => c.id === id);
-  const callsOf = id => CALLS.filter(c => c.contact === id);
-  const fill = t => t.replace(/\{name\}/g, S.name || 'Alex');
+  const lang = (code = S.lang) => LANGS.find(l => l.code === code) || LANGS[0];
+  const scene = id => SCENES.find(s => s.id === id);
   const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const dueCards = () => Object.values(S.deck).filter(c => c.due <= Date.now()).sort((a, b) => a.due - b.due);
+  const fill = (t, L) => t.replace(/\{name\}/g, S.name || 'Alex').replace(/\{char\}/g, L.who.name).replace(/\{city\}/g, L.who.city);
+  const dueCards = (code = S.lang) => Object.values(S.deck).filter(c => c.lang === code && c.due <= Date.now()).sort((a, b) => a.due - b.due);
+  const doneCount = (code, id) => (S.done[code] || {})[id] || 0;
+  const dayCount = () => (S.day.d === today() ? S.day.n : 0);
+
+  /* One turn = the character's line plus two replies the learner can give. */
+  function script(L, sc) {
+    const t = L.s[sc.id], r = L.r && L.r[sc.id], x = (L.enx && L.enx[sc.id]) || {};
+    const at = i => ({ t: fill(t[i], L), en: fill(x[i] || sc.en[i], L), rom: r ? fill(r[i], L) : '' });
+    return { turns: [0, 3, 6, 9].map(i => ({ line: at(i), replies: [at(i + 1), at(i + 2)] })), closing: at(12) };
+  }
 
   function touchStreak() {
     const t = today();
     if (S.streak.last === t) return;
     S.streak.n = S.streak.last === today(new Date(Date.now() - DAY)) ? S.streak.n + 1 : 1;
-    S.streak.last = t;
+    S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n);
   }
   const liveStreak = () => (S.streak.last === today() || S.streak.last === today(new Date(Date.now() - DAY))) ? S.streak.n : 0;
+  function spoke() { if (S.day.d !== today()) S.day = { d: today(), n: 0 }; S.day.n++; touchStreak(); }
 
   function grade(card, ok) {
     card.box = ok ? Math.min(card.box + 1, 5) : 0;
     card.due = Date.now() + INTERVALS[card.box] * DAY;
-    if (ok) S.xp += 5;
-    touchStreak(); save();
+    if (ok) { S.xp += 5; spoke(); }
+    save();
   }
 
   let toastTimer;
   function toast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('on');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2800);
   }
 
   /* ---------- speech ---------- */
   let voices = [];
-  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)) : []; };
+  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices() : []; };
   if (TTS) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
+  const voiceFor = L => voices.find(v => v.lang.replace('_', '-') === L.tts) || voices.find(v => v.lang.slice(0, 2) === L.code);
 
-  function speak(text, who, slow) {
+  function speak(text, L, opts = {}) {
     return new Promise(done => {
-      const rate = S.settings.rate * (slow ? 0.7 : 1);
-      const guess = Math.max(1200, text.length * 85 / rate);
+      const rate = S.settings.pace * (opts.slow ? 0.7 : 1);
+      const guess = Math.max(1200, text.length * (L.code === 'ja' ? 190 : 85) / rate);
       if (!TTS) return setTimeout(done, Math.min(guess, 1500));
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-ES'; u.rate = rate; u.pitch = who ? who.pitch : 1;
-      if (voices.length) u.voice = voices[(who ? who.voice : 0) % voices.length];
+      u.lang = L.tts; u.rate = rate; u.pitch = opts.me ? 1 : L.who.pitch;
+      const v = voiceFor(L); if (v) u.voice = v;
       let ended = false;
       const fin = () => { if (!ended) { ended = true; done(); } };
       u.onend = fin; u.onerror = fin;
@@ -71,11 +87,11 @@
   const hush = () => { if (TTS) speechSynthesis.cancel(); };
 
   let rec = null;
-  function listen() {
+  function listen(L) {
     return new Promise(done => {
       if (!SR) return done('');
       let out = '';
-      rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = false; rec.maxAlternatives = 3;
+      rec = new SR(); rec.lang = L.tts; rec.interimResults = false; rec.maxAlternatives = 3;
       rec.onresult = e => { out = Array.from(e.results[0]).map(a => a.transcript).join(' | '); };
       rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') out = '!denied'; };
       rec.onend = () => { rec = null; done(out); };
@@ -84,178 +100,241 @@
   }
   const stopListening = () => { if (rec) try { rec.abort(); } catch (e) { /* already stopped */ } };
 
-  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(Boolean);
-  /* How much of the expected phrase was heard (0–1). */
-  function similarity(heard, expected) {
-    const want = norm(expected);
+  const clean = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\p{M} ]/gu, ' ');
+  const words = s => clean(s).split(/\s+/).filter(Boolean);
+  const pairs = s => { const c = clean(s).replace(/\s/g, ''); return c.length < 2 ? [c] : Array.from({ length: c.length - 1 }, (_, i) => c.slice(i, i + 2)); };
+  /* How much of the expected phrase was heard (0–1). Japanese has no spaces, so compare character pairs. */
+  function similarity(heard, expected, code) {
+    const units = code === 'ja' ? pairs : words;
+    const want = units(expected);
     return Math.max(...heard.split('|').map(alt => {
-      const got = new Set(norm(alt));
+      const got = new Set(units(alt));
       return want.filter(w => got.has(w)).length / (want.length || 1);
     }));
   }
+  const PASS = code => (code === 'ja' ? 0.5 : 0.6);
 
-  /* ---------- icons ---------- */
+  /* A soft two-tone ring for incoming calls. Only sounds after the learner has tapped something. */
+  let ringCtx = null, ringTimer = null;
+  function ring(on) {
+    clearInterval(ringTimer); ringTimer = null;
+    if (!on) { if (ringCtx) { ringCtx.close().catch(() => {}); ringCtx = null; } return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ringCtx = new AC(); } catch (e) { return; }
+    const burst = () => {
+      if (!ringCtx || ringCtx.state !== 'running') return;
+      [0, 0.28].forEach(off => [660, 880].forEach(f => {
+        const o = ringCtx.createOscillator(), g = ringCtx.createGain(), t = ringCtx.currentTime + off;
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.03); g.gain.linearRampToValueAtTime(0, t + 0.22);
+        o.connect(g).connect(ringCtx.destination); o.start(t); o.stop(t + 0.25);
+      }));
+    };
+    burst(); ringTimer = setInterval(burst, 2200);
+  }
+
+  /* ---------- drawing ---------- */
   const I = {
-    phone: '<svg viewBox="0 0 24 24" fill="#fff" width="24" height="24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>',
-    hang: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.7v3.1a1 1 0 0 1-.55.9c-.98.5-1.87 1.1-2.66 1.85a1 1 0 0 1-1.4 0L.3 13.1a1 1 0 0 1 0-1.4A16.9 16.9 0 0 1 12 7c4.5 0 8.6 1.8 11.7 4.7a1 1 0 0 1 0 1.4l-2.5 2.45a1 1 0 0 1-1.4 0 11.6 11.6 0 0 0-2.65-1.85 1 1 0 0 1-.55-.9v-3.1A15.5 15.5 0 0 0 12 9z"/></svg>',
-    mic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9z"/></svg>',
+    phone: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg>',
+    hang: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.7v3.1a1 1 0 0 1-.55.9c-.98.5-1.87 1.1-2.66 1.85a1 1 0 0 1-1.4 0L.3 13.1a1 1 0 0 1 0-1.4A16.9 16.9 0 0 1 12 7c4.5 0 8.6 1.8 11.7 4.7a1 1 0 0 1 0 1.4l-2.5 2.45a1 1 0 0 1-1.4 0 11.6 11.6 0 0 0-2.65-1.85 1 1 0 0 1-.55-.9v-3.1A15.5 15.5 0 0 0 12 9z"/></svg>',
+    mic: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9z"/></svg>',
     play: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
-    grid: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>',
-    book: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v16l-8-3-8 3V5a2 2 0 0 1 2-2z"/></svg>',
-    user: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>'
+    home: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>',
+    book: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v16l-8-3-8 3V5a2 2 0 0 1 2-2z"/></svg>',
+    user: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
+    logo: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 10v4M9 6v12M13 9v6M17 4v16M21 10v4"/></svg>'
   };
-  const avatar = (c, size = '') => `<span class="av ${size}" style="--a:${c.colors[0]};--b:${c.colors[1]}">${esc(c.name.replace(/^(Abuela|Dra\.) /, '')[0])}<b>${c.emoji}</b></span>`;
+
+  /* Each character is a small drawn portrait: it blinks, and its mouth moves while it speaks. */
+  let faceN = 0;
+  function face(L, cls = '') {
+    const k = L.who.look, id = 'f' + (++faceN);
+    const back = k.style === 'long' ? `<path d="M27 46C24 16 76 16 73 46c4 20 3 34 0 46H27c-3-12-4-26 0-46z" fill="${k.hair}"/>`
+      : k.style === 'bob' ? `<path d="M28 46C25 17 75 17 72 46c2 10 1 17-2 22H30c-3-5-4-12-2-22z" fill="${k.hair}"/>` : '';
+    const top = k.style === 'bob' ? `<path d="M31 45c-2-25 40-25 38 0-1-5-3-8-5-9-8 3-20 3-28 0-3 2-4 5-5 9z" fill="${k.hair}"/>`
+      : k.style === 'short' ? `<path d="M31 42c-4-26 42-26 38 0-2-7-6-11-10-12-7 2-14 2-20 0-4 2-6 6-8 12z" fill="${k.hair}"/>`
+      : `<path d="M31 46c-3-26 41-26 38 0-3-9-9-14-17-15-8 1-17 5-21 15z" fill="${k.hair}"/>`;
+    return `<span class="face ${cls}" role="img" aria-label="${esc(L.who.name)}"><svg viewBox="0 0 100 100">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${k.bg[0]}"/><stop offset="1" stop-color="${k.bg[1]}"/></linearGradient>
+      <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+      <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id})"/>${back}
+      <ellipse cx="50" cy="106" rx="36" ry="26" fill="${k.top}"/>
+      <path d="M43 62h14v14c-4 5-10 5-14 0z" fill="${k.skin}"/><path d="M43 66c4 4 10 4 14 0v-4H43z" fill="#000" opacity=".12"/>
+      <ellipse cx="31" cy="48" rx="3" ry="4.5" fill="${k.skin}"/><ellipse cx="69" cy="48" rx="3" ry="4.5" fill="${k.skin}"/>
+      <ellipse cx="50" cy="46" rx="19" ry="23" fill="${k.skin}"/>
+      ${k.beard ? `<path d="M32 50c1 16 9 21 18 21s17-5 18-21c-3 8-8 11-18 11s-15-3-18-11z" fill="${k.hair}" opacity=".85"/>` : ''}
+      ${top}
+      <ellipse cx="38" cy="54" rx="4" ry="2.4" fill="#e2566b" opacity=".22"/><ellipse cx="62" cy="54" rx="4" ry="2.4" fill="#e2566b" opacity=".22"/>
+      <path d="M38 41q4-2.5 8 0M54 41q4-2.5 8 0" stroke="${k.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g class="eyes"><ellipse cx="42" cy="47" rx="2.1" ry="2.6" fill="#221815"/><ellipse cx="58" cy="47" rx="2.1" ry="2.6" fill="#221815"/></g>
+      ${k.glasses ? '<g fill="none" stroke="#2a2a33" stroke-width="1.5"><circle cx="42" cy="47" r="6"/><circle cx="58" cy="47" r="6"/><path d="M48 47h4"/></g>' : ''}
+      ${k.bindi ? '<circle cx="50" cy="38" r="1.3" fill="#c21f3a"/>' : ''}
+      <path class="smile" d="M43.5 57q6.5 6 13 0" stroke="#7a2e2e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <ellipse class="talk" cx="50" cy="59" rx="4.2" ry="3.4" fill="#6e2430"/></g></svg></span>`;
+  }
+
   const tabs = on => `<nav class="tabs" aria-label="Main">
-    <a href="#/" class="${on === 'home' ? 'on' : ''}">${I.grid}Calls</a>
-    <a href="#/lucia" class="${on === 'lucia' ? 'on' : ''}">${I.book}Phrases</a>
-    <a href="#/profile" class="${on === 'profile' ? 'on' : ''}">${I.user}You</a></nav>`;
+    <a href="#/" class="${on === 'home' ? 'on' : ''}">${I.home}Calls</a>
+    <a href="#/phrases" class="${on === 'phrases' ? 'on' : ''}">${I.book}Phrases</a>
+    <a href="#/profile" class="${on === 'profile' ? 'on' : ''}">${I.user}Stats</a></nav>`;
+  const romLine = p => (p.rom ? `<span class="rom">${esc(p.rom)}</span>` : '');
+  const dirOf = L => (L.rtl ? ' dir="rtl"' : '');
+
+  function fmtWhen(ts) {
+    const d = new Date(ts), time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const day = today(d) === today() ? 'Today' : today(d) === today(new Date(Date.now() + DAY)) ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    return `${day} · ${time}`;
+  }
+  function scheduleNext(ts) { S.next = ts || Date.now() + DAY; save(); }
+  const nextScene = (code = S.lang) => SCENES.find(s => !doneCount(code, s.id)) || SCENES.slice().sort((a, b) => doneCount(code, a.id) - doneCount(code, b.id))[0];
 
   /* ---------- quiz card (used in calls and in review sessions) ---------- */
   function quiz(host, card, label) {
+    const L = lang(card.lang);
     return new Promise(done => {
       const draw = (shown, heard, auto) => {
         host.innerHTML = `<div class="quiz">
           <div class="k">${esc(label)}</div>
           <div class="q">“${esc(card.en)}”</div>
-          <div class="h">${shown ? (auto ? '✓ Nailed it' : heard ? `You said: “${esc(heard)}”` : '') : 'How do you say it in Spanish?'}</div>
-          ${shown ? `<div class="a">${esc(card.es)}</div>` : ''}
+          <div class="h">${shown ? (auto ? '✓ Nailed it' : heard ? `You said: “${esc(heard)}”` : '') : `How do you say it in ${esc(L.name)}?`}</div>
+          ${shown ? `<div class="a"${dirOf(L)}>${esc(card.t)}${romLine(card)}</div>` : ''}
           <div class="acts">${shown
             ? (auto ? '' : `<button class="btn bad" data-q="miss">Missed it</button><button class="btn ghost" data-q="hear" aria-label="Hear it">${I.play}</button><button class="btn good" data-q="got">Got it</button>`)
-            : `${SR ? `<button class="btn" data-q="say">${I.mic.replace('<svg', '<svg class="ic"')}Say it</button>` : ''}<button class="btn ghost" data-q="show">Show answer</button>`}
+            : `${SR ? `<button class="btn" data-q="say">${I.mic}<span>Say it</span></button>` : ''}<button class="btn ghost" data-q="show">Show answer</button>`}
           </div></div>`;
       };
       const finish = ok => { hush(); grade(card, ok); done(ok); };
       host.onclick = async e => {
         const b = e.target.closest('[data-q]'); if (!b) return;
         const a = b.dataset.q;
-        if (a === 'show') { draw(true); speak(card.es); }
-        else if (a === 'hear') speak(card.es);
+        if (a === 'show') { draw(true); speak(card.t, L); }
+        else if (a === 'hear') speak(card.t, L);
         else if (a === 'miss') finish(false);
         else if (a === 'got') finish(true);
         else if (a === 'say') {
           b.disabled = true; b.lastChild.textContent = 'Listening…';
-          const heard = await listen();
+          const heard = await listen(L);
           if (heard === '!denied') { toast('Microphone is blocked — use “Show answer”.'); return draw(false); }
           if (!heard) { toast("Didn't catch that."); return draw(false); }
-          if (similarity(heard, card.es) >= 0.6) { draw(true, heard, true); await speak(card.es); finish(true); }
-          else { draw(true, heard.split('|')[0].trim()); speak(card.es); }
+          if (similarity(heard, card.t, L.code) >= PASS(L.code)) { draw(true, heard, true); await speak(card.t, L); finish(true); }
+          else { draw(true, heard.split('|')[0].trim()); speak(card.t, L); }
         }
       };
       draw(false);
     });
   }
 
-  /* ---------- views ---------- */
-  function nextCall() {
-    const L = levelOf(S.xp);
-    const open = CALLS.filter(c => contact(c.contact).level <= L);
-    return open.find(c => !S.calls[c.id]) || open.slice().sort((a, b) => (S.calls[a.id].last || 0) - (S.calls[b.id].last || 0))[0];
-  }
-
-  let sheetFor = null;
+  /* ---------- home ---------- */
+  let picking = false, pickScene = null, editTime = false;
   function home() {
-    const L = levelOf(S.xp), a = levelStart(L), b = levelStart(L + 1);
-    const nx = nextCall(), nc = contact(nx.contact), due = dueCards().length;
-    const hr = new Date().getHours();
-    const hello = hr < 12 ? 'Buenos días' : hr < 20 ? 'Buenas tardes' : 'Buenas noches';
-    const streak = liveStreak();
-    const sc = sheetFor && contact(sheetFor);
-    app.innerHTML = `<main class="page">
-      <header class="top"><div><h1>${hello}${S.name ? ', ' + esc(S.name) : ''}</h1><div class="sub">Who do you want to talk to?</div></div>
-        <span class="pill" title="Day streak">🔥 ${streak}</span></header>
-      <section class="level"><div class="row"><span>Level ${L}</span><span>${S.xp - a} / ${b - a} XP</span></div>
-        <div class="bar"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div></section>
-      <button class="nudge" style="--a:${nc.colors[0]};--b:${nc.colors[1]}" data-go="#/call/${nx.id}" aria-label="Answer ${esc(nc.name)}: ${esc(nx.goal)}">
-        ${avatar(nc)}<span><small>${S.calls[nx.id] ? 'Call again' : 'Incoming call'}</small><strong>${esc(nc.name)}</strong><em>${esc(nx.goal)}</em></span>
-        <span class="go">${I.phone}</span></button>
-      <div class="sect"><h2>Contacts</h2><span>${Object.keys(S.calls).length} of ${CALLS.length} calls done</span></div>
-      <div class="grid">${CONTACTS.map(c => {
-        const locked = c.level > L;
-        return `<button class="contact ${locked ? 'locked' : ''}" data-contact="${c.id}">${avatar(c)}
-          <span><span class="nm">${esc(c.name)}</span><br><span class="rl">${esc(c.role)}</span></span>
-          ${locked ? `<span class="lock">🔒 Unlocks at level ${c.level}</span>` : `<span class="dots">${callsOf(c.id).map(k => `<i class="${S.calls[k.id] ? 'on' : ''}"></i>`).join('')}</span>`}</button>`;
-      }).join('')}</div>
-      ${due ? `<div class="due"><span><b>${due} phrase${due > 1 ? 's' : ''} to refresh.</b><br>They'll come up during your next call.</span><a class="btn sm ghost" href="#/review/session">Review now</a></div>` : ''}
+    const L = lang(), w = L.who, due = dueCards().length, first = !Object.keys(S.done).length;
+    const said = dayCount(), pct = Math.min(100, Math.round(said / S.goal * 100));
+    if (!S.next) scheduleNext();
+    const local = new Date(S.next - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    const sc = pickScene ? scene(pickScene) : nextScene();
+    app.innerHTML = `<main class="page home">
+      <header class="bar"><span class="logo">${I.logo}</span>
+        <span class="chips"><span class="pill" title="Day streak">🔥 ${liveStreak()}</span><span class="pill" title="Phrases spoken today">${said}/${S.goal} today</span></span></header>
+      <h1 class="hero-t">Talk like a local.<br><em>Two minutes a day.</em></h1>
+      <p class="hero-s">A native speaker calls. You pick up, chat, hang up — fluent a little sooner than yesterday.</p>
+      <div class="lbl">Pick your language</div>
+      <div class="langs" role="listbox" aria-label="Language">${LANGS.map(l => `<button role="option" aria-selected="${l.code === L.code}" class="lang ${l.code === L.code ? 'on' : ''}" data-lang="${l.code}">
+        <span class="fl">${l.flag}</span>${esc(l.name)}<span class="dots">${SCENES.map(s => `<i class="${doneCount(l.code, s.id) ? 'on' : ''}"></i>`).join('')}</span></button>`).join('')}</div>
+      <div class="caller">${face(L, 'lg')}</div>
+      <div class="lbl dot">Your next call</div>
+      <h2 class="who-t"><em>${esc(w.name)}</em> would love to hear from you</h2>
+      <p class="who-s">From ${esc(w.city)} · speaks ${esc(L.name)}</p>
+      <button class="btn big" data-act="pick">${I.phone}${first ? 'Start my first call' : 'Start a call'}</button>
+      <p class="fine">Two minutes · no judgment · no account needed</p>
+      <div class="card when"><div><div class="lbl">${esc(w.name)} will ring you</div><b>${fmtWhen(S.next)}</b></div>
+        <button class="btn ghost sm" data-act="time">${editTime ? 'Done' : 'Change time'}</button>
+        ${editTime ? `<input class="field" id="when" type="datetime-local" value="${local}" aria-label="Next call time">
+          <p class="fine" style="margin:8px 0 0;text-align:left">Calls ring while the app is open${S.remind ? ', with a notification if it is in the background' : ''}.</p>` : ''}</div>
+      ${due ? `<div class="card due"><span><b>${due} phrase${due > 1 ? 's' : ''} to refresh.</b><br>${esc(w.name)} will bring them up in your next call.</span><a class="btn ghost sm" href="#/review/session">Review now</a></div>` : ''}
+      <div class="goalbar" aria-label="Daily goal"><i style="width:${pct}%"></i></div>
     </main>${tabs('home')}
-    ${sc ? `<div class="scrim" data-close><div class="sheet" role="dialog" aria-label="${esc(sc.name)}">
-        <div class="who">${avatar(sc)}<div><h2>${esc(sc.name)}</h2><div class="rl" style="color:var(--muted)">${esc(sc.role)}</div></div></div>
-        <p>${esc(sc.blurb)}</p>
-        ${callsOf(sc.id).map(k => `<button class="callrow" data-go="#/call/${k.id}"><span><span class="t">${esc(k.title)}</span><br><span class="g">${esc(k.goal)}</span>
-          ${S.calls[k.id] ? `<br><span class="done">✓ Done ${S.calls[k.id].n}×</span>` : ''}</span><span class="ph">${I.phone}</span></button>`).join('')}
-        ${callsOf(sc.id).some(k => S.recaps[k.id]) ? `<a class="btn ghost wide sm" href="#/recap/${callsOf(sc.id).filter(k => S.recaps[k.id]).pop().id}">See last recap</a>` : ''}
-      </div></div>` : ''}`;
+    ${picking ? `<div class="scrim" data-close><div class="sheet" role="dialog" aria-label="Choose a scene">
+        <div class="caller sm">${face(L, 'md')}</div>
+        <div class="lbl" style="text-align:center">Your call · ${esc(L.name)}</div>
+        <h2 class="pick-t">What do you want to talk about with <em>${esc(w.name)}</em>?</h2>
+        ${SCENES.map(s => `<button class="scene ${s.id === sc.id ? 'on' : ''}" data-scene="${s.id}"><span class="em">${s.emoji}</span>
+          <span><b>${esc(s.title)}</b><small>${esc(fill(s.desc, L))}</small></span>${doneCount(L.code, s.id) ? `<span class="tick">✓ ${doneCount(L.code, s.id)}×</span>` : ''}</button>`).join('')}
+        <button class="btn big" data-go="#/call/${L.code}-${sc.id}">${I.phone}Start the call · 2 min</button>
+        ${S.recaps[L.code + '-' + sc.id] ? `<a class="link" href="#/recap/${L.code}-${sc.id}">See your last recap of this scene</a>` : ''}
+        <button class="link" data-close>Back</button></div></div>` : ''}`;
+    const w2 = document.getElementById('when');
+    if (w2) w2.onchange = () => { const t = new Date(w2.value).getTime(); if (t > Date.now()) { scheduleNext(t); toast(`${w.name} will call ${fmtWhen(t)}.`); } else toast('Pick a time in the future.'); };
   }
 
-  function incoming(call) {
-    const c = contact(call.contact);
-    if (c.level > levelOf(S.xp)) { toast(`${c.name} unlocks at level ${c.level}.`); location.hash = '#/'; return; }
-    app.innerHTML = `<div class="call" style="--a:${c.colors[0]};--b:${c.colors[1]}">
-      <div class="hd"><small>Incoming call</small><h1>${esc(c.name)}</h1><p>${esc(c.role)}</p></div>
-      <div class="ringwrap">${avatar(c, 'xl')}</div>
-      <div class="goal">Your goal<b>${esc(call.goal)}</b></div>
+  /* ---------- the call ---------- */
+  function incoming(L, sc, scheduled) {
+    const w = L.who;
+    app.innerHTML = `<div class="call ringing">
+      <div class="hd"><small>${scheduled ? 'Right on time' : 'Incoming call'}</small><h1>${esc(w.name)}</h1><p>${esc(w.city)} · ${esc(L.name)}</p></div>
+      <div class="ringwrap">${face(L, 'xl')}</div>
+      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b></div>
       <div class="answer"><button class="rb" data-go="#/"><i class="no">${I.hang}</i>Decline</button>
         <button class="rb" id="accept"><i class="yes">${I.phone}</i>Answer</button></div></div>`;
-    document.getElementById('accept').onclick = () => runCall(call, c);
+    document.getElementById('accept').onclick = () => { ring(false); runCall(L, sc); };
+    ring(true);
     if (navigator.vibrate) try { navigator.vibrate([200, 120, 200]); } catch (e) { /* not allowed before a tap */ }
   }
 
-  /* ---------- the call itself ---------- */
   let run = 0, tick = null;
-  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); }
+  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); ring(false); }
 
-  async function runCall(call, c) {
-    const me = ++run;
-    const alive = () => me === run;
+  async function runCall(L, sc) {
+    const me = ++run, alive = () => me === run;
+    const w = L.who, sp = script(L, sc), id = L.code + '-' + sc.id;
     const t0 = Date.now(), startLevel = levelOf(S.xp);
     const st = { xp: 0, lines: [], voice: 0 };
-    app.innerHTML = `<div class="call" style="--a:${c.colors[0]};--b:${c.colors[1]}">
-      <div class="live">${avatar(c, 'sm')}<div><div class="nm">${esc(c.name)}</div><div class="tm" id="tm">0:00</div></div>
-        <div class="wave" id="wave"><i></i><i></i><i></i><i></i></div>
-        <button class="hang" id="hang" aria-label="End call">${I.hang}</button></div>
-      <div class="steps" id="steps">${call.turns.map(() => '<i></i>').join('')}</div>
-      <div class="log" id="log"><div class="note">Tap any bubble to see the translation</div></div>
+    app.innerHTML = `<div class="call">
+      <div class="live">${face(L, 'sm')}<div><div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.city)} · ${esc(L.name)}</div></div>
+        <div class="tm" id="tm">2:00</div><button class="hang" id="hang" aria-label="End call">${I.hang}</button></div>
+      <div class="steps" id="steps">${sp.turns.map(() => '<i></i>').join('')}</div>
+      <div class="log" id="log"><div class="note">${sc.emoji} ${esc(sc.title)} · tap a bubble to translate</div></div>
       <div class="tray" id="tray"></div></div>`;
-    const log = document.getElementById('log'), tray = document.getElementById('tray'), wave = document.getElementById('wave');
-    const root = app.firstElementChild;
+    const root = app.firstElementChild, log = document.getElementById('log'), tray = document.getElementById('tray');
+    const portrait = root.querySelector('.face');
     document.getElementById('hang').onclick = () => { if (confirm('End this call? Progress in it will be lost.')) { leaveCall(); location.hash = '#/'; } };
     clearInterval(tick);
-    tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), el = document.getElementById('tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+    tick = setInterval(() => {
+      const left = Math.max(0, CALL_SECS - Math.floor((Date.now() - t0) / 1000)), el = document.getElementById('tm');
+      if (el) { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; el.classList.toggle('over', !left); }
+    }, 500);
     log.onclick = e => { const b = e.target.closest('.bub'); if (b) b.classList.toggle('show'); };
 
-    const bubble = (cls, es, en, extra = '') => {
+    const bubble = (cls, p, extra = '') => {
       const d = document.createElement('button');
-      d.className = 'bub ' + cls; d.innerHTML = `${esc(es)}${extra}<small>${esc(en)}</small>`;
+      d.className = 'bub ' + cls;
+      d.innerHTML = `<span${dirOf(L)}>${esc(p.t)}</span>${extra}${romLine(p)}<small>${esc(p.en)}</small>`;
+      if (S.settings.help === 'full' && cls === 'them') d.classList.add('show');
       log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
     };
-    const theySay = async (es, en, slow) => {
-      wave.classList.add('on');
-      await speak(es, c, slow);
-      wave.classList.remove('on');
-    };
+    const theySay = async (p, slow) => { portrait.classList.add('talking'); await speak(p.t, L, { slow }); portrait.classList.remove('talking'); };
 
     /* Ask for the learner's reply to one turn. */
     const reply = turn => new Promise(done => {
-      const opts = turn[2].map(([es, en]) => ({ es: fill(es), en: fill(en), seen: false }));
-      let mode = S.settings.hints === 'off' && !SR ? 'en' : S.settings.hints;
-      let tries = 0, helped = mode === 'es', typing = false, heard = '', listening = false;
+      const opts = turn.replies.map(r => Object.assign({ seen: false }, r));
+      let mode = S.settings.help === 'none' && !SR ? 'meaning' : S.settings.help;
+      let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false;
       const pick = (o, voice) => done({ o, voice, clean: !helped && tries <= 1 });
       const draw = () => {
-        tray.innerHTML = `<div class="lbl"><span>Your turn${SR ? ' — say it out loud' : ''}</span>${mode === 'off' ? '<button data-t="hint" style="color:#fff;text-decoration:underline">Need a hint?</button>' : ''}</div>
-          ${mode === 'off' ? '' : opts.map((o, i) => `<button class="opt ${mode === 'en' && !o.seen ? 'blind' : ''}" data-o="${i}"><span>${esc(o.es)}</span><small>${esc(o.en)}${mode === 'en' && !o.seen ? ' · tap to reveal' : ''}</small></button>`).join('')}
+        tray.innerHTML = `<div class="lbl"><span>Your turn${SR ? ' — say it out loud' : ''}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
+          ${mode === 'none' ? '' : opts.map((o, i) => `<button class="opt ${mode === 'meaning' && !o.seen ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${mode === 'meaning' && !o.seen ? '' : romLine(o)}<small>${esc(o.en)}${mode === 'meaning' && !o.seen ? ' · tap to reveal' : ''}</small></button>`).join('')}
           <div class="heard">${listening ? 'Listening…' : heard ? `I heard “${esc(heard)}” — try again or tap a reply.` : ''}</div>
-          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button>
+          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
             ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
-            <button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
-            <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button></div>
-          ${typing ? '<form class="type"><input id="typed" placeholder="Escribe tu respuesta…" autocomplete="off" autocapitalize="off" lang="es"><button class="btn sm">Send</button></form>' : ''}`;
+            <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
+          ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
         if (typing) document.getElementById('typed').focus();
       };
       const judge = (text, voice) => {
         tries++;
-        const best = opts.map(o => ({ o, s: similarity(text, o.es) })).sort((a, b) => b.s - a.s)[0];
-        if (best.s >= 0.6) return pick(best.o, voice);
+        const best = opts.map(o => ({ o, s: similarity(text, o.t, L.code) })).sort((a, b) => b.s - a.s)[0];
+        if (best.s >= PASS(L.code)) return pick(best.o, voice);
         heard = text.split('|')[0].trim();
-        if (tries >= 2 && mode === 'off') { mode = 'en'; helped = true; }
+        if (tries >= 2 && mode === 'none') { mode = 'meaning'; helped = true; }
         draw();
       };
       tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) judge(v, false); };
@@ -263,18 +342,19 @@
         const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]');
         if (ob) {
           const o = opts[+ob.dataset.o];
-          if (mode === 'en' && !o.seen) { o.seen = true; helped = true; return draw(); }
+          if (mode === 'meaning' && !o.seen) { o.seen = true; helped = true; return draw(); }
           stopListening(); return pick(o, false);
         }
         if (!tb) return;
         const t = tb.dataset.t;
-        if (t === 'hint') { mode = 'en'; helped = true; draw(); }
+        if (t === 'hint') { mode = 'meaning'; helped = true; draw(); }
         else if (t === 'type') { typing = !typing; draw(); }
-        else if (t === 'again' || t === 'slow') theySay(turn[0], turn[1], t === 'slow');
+        else if (t === 'show') { const on = !log.classList.contains('all'); log.classList.toggle('all', on); log.querySelectorAll('.bub').forEach(x => x.classList.toggle('show', on)); }
+        else if (t === 'again' || t === 'slow') theySay(turn.line, t === 'slow');
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; heard = ''; draw();
-          const text = await listen();
+          const text = await listen(L);
           listening = false;
           if (!alive()) return;
           if (text === '!denied') { toast('Microphone is blocked — tap a reply or type instead.'); return draw(); }
@@ -286,132 +366,154 @@
     });
 
     await wait(500);
-    for (let i = 0; i < call.turns.length; i++) {
+    for (let i = 0; i < sp.turns.length; i++) {
       if (!alive()) return;
       // Reviews happen inside the call: a couple of due phrases, midway through.
       if (i === 2) {
-        for (const card of dueCards().slice(0, 2)) {
+        for (const card of dueCards(L.code).slice(0, 2)) {
           const ov = document.createElement('div'); ov.className = 'overlay'; root.appendChild(ov);
           tray.innerHTML = '';
-          await quiz(ov, card, `${c.name} checks: remember this?`);
+          await quiz(ov, card, `${w.name} asks: remember this one?`);
           ov.remove();
           if (!alive()) return;
         }
       }
-      const turn = call.turns[i];
-      tray.innerHTML = '<div class="lbl"><span>Listen…</span></div>';
-      bubble('them', turn[0], turn[1]);
-      await theySay(turn[0], turn[1]);
+      const turn = sp.turns[i];
+      tray.innerHTML = `<div class="lbl"><span>${esc(w.name)} is talking…</span></div>`;
+      bubble('them', turn.line);
+      await theySay(turn.line);
       if (!alive()) return;
       const r = await reply(turn);
       if (!alive()) return;
       const gain = 10 + (r.voice ? 5 : 0) + (r.clean ? 5 : 0);
       st.xp += gain; if (r.voice) st.voice++;
-      st.lines.push({ es: r.o.es, en: r.o.en, hard: !r.clean && S.settings.hints !== 'es' });
-      bubble('me', r.o.es, r.o.en, `<span class="xp">+${gain}</span>`);
+      spoke();
+      st.lines.push({ t: r.o.t, en: r.o.en, rom: r.o.rom, hard: !r.clean && S.settings.help !== 'full' });
+      bubble('me', r.o, `<span class="xp">+${gain}</span>`);
       document.getElementById('steps').children[i].classList.add('on');
       tray.innerHTML = '';
-      if (!r.voice) await speak(r.o.es); else await wait(350); // model the pronunciation when the reply was tapped
+      if (!r.voice) await speak(r.o.t, L, { me: true }); else await wait(350); // model the pronunciation when the reply was tapped
     }
     if (!alive()) return;
-    bubble('them', call.closing[0], call.closing[1]);
-    await theySay(call.closing[0], call.closing[1]);
+    bubble('them', sp.closing);
+    await theySay(sp.closing);
     if (!alive()) return;
     await wait(500);
 
     // Bank the call.
     clearInterval(tick);
-    st.xp += 20;
-    S.xp += st.xp;
-    const prev = S.calls[call.id] || { n: 0 };
-    S.calls[call.id] = { n: prev.n + 1, last: Date.now() };
+    st.xp += 20; S.xp += st.xp;
+    (S.done[L.code] = S.done[L.code] || {})[sc.id] = doneCount(L.code, sc.id) + 1;
     st.lines.forEach(l => {
-      const card = S.deck[l.es];
-      if (!card) S.deck[l.es] = { es: l.es, en: l.en, box: l.hard ? 0 : 1, due: Date.now() + (l.hard ? 0 : DAY), from: call.contact };
+      const k = L.code + '|' + l.t, card = S.deck[k];
+      if (!card) S.deck[k] = { lang: L.code, t: l.t, en: l.en, rom: l.rom, box: l.hard ? 0 : 1, due: Date.now() + (l.hard ? 0 : DAY) };
       else if (l.hard) { card.box = 0; card.due = Date.now(); }
     });
     const newLevel = levelOf(S.xp);
-    S.recaps[call.id] = { at: Date.now(), secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines,
-      levelUp: newLevel > startLevel ? newLevel : 0 };
-    touchStreak(); save(); run++;
-    location.hash = '#/recap/' + call.id;
+    S.recaps[id] = { at: Date.now(), secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
+    touchStreak(); scheduleNext(); run++;
+    location.hash = '#/recap/' + id;
   }
 
-  function recap(call) {
-    const r = S.recaps[call.id], c = contact(call.contact);
-    if (!r) { location.hash = '#/call/' + call.id; return; }
-    const unlocked = r.levelUp ? CONTACTS.filter(k => k.level === r.levelUp).map(k => k.name) : [];
-    const nx = nextCall();
+  function recap(L, sc) {
+    const id = L.code + '-' + sc.id, r = S.recaps[id], w = L.who;
+    if (!r) { location.hash = '#/call/' + id; return; }
+    const nx = nextScene(L.code);
     app.innerHTML = `<main class="page">
-      <div class="hero">${avatar(c)}<h1>¡Bien hecho!</h1><p>${esc(call.title)} with ${esc(c.name)}</p></div>
+      <div class="hero">${face(L, 'md')}<h1>Nice call!</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}</p></div>
       <div class="stats"><div class="stat"><b>+${r.xp}</b><span>XP earned</span></div>
         <div class="stat"><b>${Math.floor(r.secs / 60)}:${String(r.secs % 60).padStart(2, '0')}</b><span>Talk time</span></div>
         <div class="stat"><b>${r.voice}/${r.lines.length}</b><span>Spoken aloud</span></div></div>
-      ${r.levelUp ? `<div class="banner">🎉 Level ${r.levelUp}!${unlocked.length ? ' ' + esc(unlocked.join(' and ')) + (unlocked.length > 1 ? ' are' : ' is') + ' now in your contacts.' : ''}</div>` : ''}
+      ${r.levelUp ? `<div class="banner">🎉 You reached level ${r.levelUp}!</div>` : ''}
       <div class="sect"><h2>What you said</h2><span>Saved to your phrases</span></div>
-      <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? '<div class="tag">Needed a hint · comes back first</div>' : ''}<div class="es">${esc(l.es)}</div><div class="en">${esc(l.en)}</div></div>
+      <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? '<div class="tag">Needed a hint · comes back first</div>' : ''}<div class="es"${dirOf(L)}>${esc(l.t)}</div>${romLine(l)}<div class="en">${esc(l.en)}</div></div>
         <button class="play" data-say="${i}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>
-      <div class="two"><a class="btn ghost" href="#/">Contacts</a><a class="btn" href="#/call/${nx.id}">Next call</a></div>
+      <div class="card when"><div><div class="lbl">${esc(w.name)} calls again</div><b>${fmtWhen(S.next)}</b></div></div>
+      <div class="two"><a class="btn ghost" href="#/">Home</a><a class="btn" href="#/call/${L.code}-${nx.id}">${nx.emoji} Next scene</a></div>
     </main>`;
-    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(r.lines[+b.dataset.say].es));
+    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(r.lines[+b.dataset.say].t, L, { me: true }));
   }
 
   async function review() {
-    const me = ++run;
+    const me = ++run, L = lang();
     const cards = dueCards().slice(0, 12);
     const frame = inner => `<main class="page"><a class="back" href="#/">← Back</a>${inner}</main>`;
     if (!cards.length) {
-      app.innerHTML = frame(`<div class="empty"><h2>Nothing to review</h2><p>Phrases you use in calls come back here when you're about to forget them.</p><a class="btn" href="#/">Take a call</a></div>`);
+      app.innerHTML = frame(`<div class="empty"><h2>Nothing to review in ${esc(L.name)}</h2><p>Phrases you use in calls come back here when you're about to forget them.</p><a class="btn" href="#/">Take a call</a></div>`);
       return;
     }
     let got = 0;
     for (let i = 0; i < cards.length; i++) {
-      app.innerHTML = frame(`<div class="bar" style="margin-bottom:18px"><i style="width:${i / cards.length * 100}%"></i></div><div id="q"></div>`);
-      if (await quiz(document.getElementById('q'), cards[i], `Phrase ${i + 1} of ${cards.length}`)) got++;
+      app.innerHTML = frame(`<div class="goalbar" style="margin:0 0 18px"><i style="width:${i / cards.length * 100}%"></i></div><div id="q"></div>`);
+      if (await quiz(document.getElementById('q'), cards[i], `${L.flag} Phrase ${i + 1} of ${cards.length}`)) got++;
       if (me !== run) return;
     }
-    app.innerHTML = frame(`<div class="hero"><h1>${got} of ${cards.length} remembered</h1><p>+${got * 5} XP. Missed ones will turn up in your next call.</p></div><a class="btn wide" href="#/">Back to contacts</a>`);
+    app.innerHTML = frame(`<div class="hero"><h1>${got} of ${cards.length} remembered</h1><p>+${got * 5} XP. Missed ones will turn up in your next call.</p></div><a class="btn big" href="#/">Back home</a>`);
   }
 
+  /* ---------- phrases ---------- */
   let phraseFilter = '';
-  function lucia() {
-    const c = contact('lucia'), tip = TIPS[Math.floor(Date.now() / DAY) % TIPS.length];
-    const due = dueCards().length;
-    const all = Object.values(S.deck).sort((a, b) => a.box - b.box);
+  function phrases() {
+    const L = lang(), due = dueCards().length;
+    const all = Object.values(S.deck).filter(c => c.lang === L.code).sort((a, b) => a.box - b.box);
     const q = phraseFilter.toLowerCase();
-    const shown = all.filter(p => !q || p.es.toLowerCase().includes(q) || p.en.toLowerCase().includes(q));
+    const shown = all.filter(p => !q || p.t.toLowerCase().includes(q) || p.en.toLowerCase().includes(q) || (p.rom || '').toLowerCase().includes(q));
     app.innerHTML = `<main class="page">
-      <header class="top"><div><h1>Your phrases</h1><div class="sub">${all.length} saved · ${all.filter(p => p.box >= 4).length} mastered</div></div></header>
-      <div class="card tip">${avatar(c, 'sm')}<div><div class="k">Lucía's tip · ${esc(tip[1])}</div><p style="color:var(--ink)">${esc(tip[0])}</p></div></div>
-      ${due ? `<a class="btn wide" href="#/review/session" style="margin-bottom:14px">Review ${due} due phrase${due > 1 ? 's' : ''}</a>` : ''}
-      ${all.length ? `<input class="field" id="find" type="search" placeholder="Search Spanish or English" value="${esc(phraseFilter)}" style="margin:0 0 12px;background:var(--card)">
-        ${shown.length ? `<div class="list">${shown.map(p => `<div class="item"><div class="tx"><div class="es">${esc(p.es)}</div><div class="en">${esc(p.en)}</div>
+      <header class="top"><div><h1>${L.flag} Your ${esc(L.name)}</h1><div class="sub">${all.length} phrases saved · ${all.filter(p => p.box >= 4).length} mastered</div></div></header>
+      ${due ? `<a class="btn big" href="#/review/session" style="margin-bottom:14px">Review ${due} due phrase${due > 1 ? 's' : ''}</a>` : ''}
+      ${all.length ? `<input class="field" id="find" type="search" placeholder="Search your phrases" value="${esc(phraseFilter)}" style="margin:0 0 12px">
+        ${shown.length ? `<div class="list">${shown.map((p, i) => `<div class="item"><div class="tx"><div class="es"${dirOf(L)}>${esc(p.t)}</div>${romLine(p)}<div class="en">${esc(p.en)}</div>
           <div class="str" title="Strength">${[1, 2, 3, 4, 5].map(n => `<i class="${p.box >= n ? 'on' : ''}"></i>`).join('')}</div></div>
-          <button class="play" data-say="${esc(p.es)}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>` : '<div class="empty">No phrases match.</div>'}`
-        : `<div class="empty"><h2>No phrases yet</h2><p>Everything you say in a call is saved here, with a reminder to practise it before you forget.</p><a class="btn" href="#/call/lucia-1">Call Lucía</a></div>`}
-    </main>${tabs('lucia')}`;
-    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+          <button class="play" data-say="${i}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>` : '<div class="empty">No phrases match.</div>'}`
+        : `<div class="empty">${face(L, 'md')}<h2>No ${esc(L.name)} phrases yet</h2><p>Everything you say to ${esc(L.who.name)} is saved here, with a reminder to practise it before you forget.</p><a class="btn" href="#/">Take a call</a></div>`}
+    </main>${tabs('phrases')}`;
+    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(shown[+b.dataset.say].t, L, { me: true }));
     const f = document.getElementById('find');
-    if (f) f.oninput = () => { phraseFilter = f.value; lucia(); const n = document.getElementById('find'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+    if (f) f.oninput = () => { phraseFilter = f.value; phrases(); const n = document.getElementById('find'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   }
 
+  /* ---------- stats & settings ---------- */
   function profile() {
-    const L = levelOf(S.xp), deck = Object.values(S.deck);
-    const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${key}" data-v="${v}" class="${String(S.settings[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    const L = lang(), lv = levelOf(S.xp), a = levelStart(lv), b = levelStart(lv + 1), said = dayCount();
+    const calls = Object.values(S.done).reduce((n, d) => n + Object.values(d).reduce((x, y) => x + y, 0), 0);
+    const seg = (key, opts, val) => `<div class="seg">${opts.map(([v, l, s]) => `<button data-set="${key}" data-v="${v}" class="${String(val) === String(v) ? 'on' : ''}">${l}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
+    const canNotify = 'Notification' in window;
     app.innerHTML = `<main class="page">
-      <header class="top"><div><h1>You</h1><div class="sub">Saved on this device only</div></div><span class="pill">Level ${L}</span></header>
-      <div class="stats"><div class="stat"><b>${S.xp}</b><span>Total XP</span></div><div class="stat"><b>${liveStreak()}</b><span>Day streak</span></div>
-        <div class="stat"><b>${Object.values(S.calls).reduce((n, k) => n + k.n, 0)}</b><span>Calls taken</span></div></div>
+      <header class="top"><div><h1>Your stats</h1><div class="sub">Saved on this device · ${L.flag} ${esc(L.name)}</div></div></header>
+      <div class="card streak"><span class="flame">🔥</span><div><b>${liveStreak()}</b> day streak<div class="sub">Best: ${S.streak.best} days</div></div></div>
+      <div class="card"><div class="rowh"><h3>Daily goal</h3><span>${said} / ${S.goal} phrases</span></div>
+        <div class="goalbar" style="margin:10px 0 0"><i style="width:${Math.min(100, said / S.goal * 100)}%"></i></div>
+        ${seg('goal', [[5, '5'], [10, '10'], [20, '20'], [30, '30']], S.goal)}</div>
+      <div class="card"><div class="rowh"><h3>${S.xp} XP</h3><span>Level ${lv} · ${calls} call${calls === 1 ? '' : 's'}</span></div>
+        <div class="goalbar" style="margin:10px 0 0"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
+        <p style="margin-top:8px">${b - S.xp} XP to level ${lv + 1}</p></div>
+      <div class="card"><h3>Languages</h3>
+        ${LANGS.map(l => { const n = SCENES.filter(s => doneCount(l.code, s.id)).length; return `<div class="lrow"><span>${l.flag} ${esc(l.name)} <small>with ${esc(l.who.name)}</small></span><span class="dots">${SCENES.map(s => `<i class="${doneCount(l.code, s.id) ? 'on' : ''}"></i>`).join('')}</span><small>${n}/${SCENES.length}</small></div>`; }).join('')}</div>
       <div class="card"><h3>Your name</h3><p>Characters use it during calls.</p><input class="field" id="nm" maxlength="24" placeholder="Alex" value="${esc(S.name)}" autocomplete="given-name"></div>
-      <div class="card"><h3>Reply hints</h3><p>How much help you get when it's your turn.</p>
-        ${seg('hints', [['es', 'Spanish'], ['en', 'English only'], ['off', 'None']])}
+      <div class="card"><h3>How your friends speak</h3><p>Sets the pace on calls.</p>
+        ${seg('pace', [[0.8, 'Relaxed', 'slow'], [1, 'Normal', 'native pace'], [1.15, 'Challenge', 'fast']], S.settings.pace)}</div>
+      <div class="card"><h3>English ↔ ${esc(L.name)} mix</h3><p>How much help you get when it's your turn.</p>
+        ${seg('help', [['full', 'Guided', 'see replies'], ['meaning', 'Meaning', 'English only'], ['none', 'Immersion', 'no hints']], S.settings.help)}
         ${!SR ? '<p style="margin-top:10px;font-size:13px">This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.</p>' : ''}</div>
-      <div class="card"><h3>Speaking speed</h3><p>How fast your contacts talk.</p>${seg('rate', [[0.8, 'Slower'], [1, 'Natural'], [1.15, 'Faster']])}</div>
-      <a class="card" href="#/install" style="display:block;text-decoration:none;color:inherit"><h3>Install on your phone →</h3><p>Add Llámame to your home screen. It works offline.</p></a>
-      <div class="card"><h3>Progress</h3><p>${deck.length} phrases saved, ${deck.filter(p => p.box >= 4).length} mastered.</p><button class="danger" id="reset">Reset all progress</button></div>
+      <div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
+        <p>${canNotify ? 'A notification when a friend rings and the app is in the background. The app has to be open or installed and running — it cannot wake a closed phone.' : 'This browser does not support notifications.'}</p></div>
+      <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>
+      <div class="card"><h3>Progress</h3><p>${Object.keys(S.deck).length} phrases saved across all languages.</p><button class="danger" id="reset">Reset all progress</button></div>
     </main>${tabs('profile')}`;
     document.getElementById('nm').oninput = e => { S.name = e.target.value.trim(); save(); };
-    app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { S.settings[b.dataset.set] = b.dataset.set === 'rate' ? +b.dataset.v : b.dataset.v; save(); profile(); });
+    app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+      const k = b.dataset.set, v = b.dataset.v;
+      if (k === 'goal') S.goal = +v; else S.settings[k] = k === 'pace' ? +v : v;
+      save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
+    });
+    document.getElementById('remind').onclick = async () => {
+      if (!S.remind && canNotify) {
+        const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (p !== 'granted') return toast('Notifications are blocked in your browser settings.');
+        S.remind = true;
+      } else S.remind = false;
+      save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
+    };
     document.getElementById('reset').onclick = () => { if (confirm('Delete all progress, phrases and settings on this device?')) { S = fresh(); save(); toast('Progress reset.'); location.hash = '#/'; } };
   }
 
@@ -420,9 +522,9 @@
   function install() {
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     app.innerHTML = `<main class="page"><a class="back" href="#/profile">← Back</a>
-      <header class="top"><div><h1>Install Llámame</h1><div class="sub">One tap from your home screen, even offline</div></div></header>
+      <header class="top"><div><h1>Install Hear Me Now</h1><div class="sub">Full screen, one tap from your home screen, works offline</div></div></header>
       ${standalone ? '<div class="banner">✓ Already installed — you are using the app.</div>' : ''}
-      ${installEvt ? '<button class="btn wide" id="doInstall" style="margin-bottom:14px">Install now</button>' : ''}
+      ${installEvt ? '<button class="btn big" id="doInstall" style="margin-bottom:14px">Install now</button>' : ''}
       <div class="card"><h3>iPhone or iPad</h3><ol class="steps-list"><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose “Add to Home Screen”.</li></ol></div>
       <div class="card"><h3>Android</h3><ol class="steps-list"><li>Open this page in Chrome.</li><li>Tap the ⋮ menu.</li><li>Choose “Install app” or “Add to Home screen”.</li></ol></div>
       <div class="card"><h3>Computer</h3><ol class="steps-list"><li>In Chrome or Edge, click the install icon in the address bar.</li></ol></div>
@@ -432,40 +534,53 @@
   }
 
   function notFound() {
-    app.innerHTML = `<main class="page"><div class="empty"><h1>Número equivocado</h1><p>Wrong number — that page doesn't exist.</p><a class="btn" href="#/">Back to contacts</a></div></main>`;
+    app.innerHTML = `<main class="page"><div class="empty"><h1>Wrong number</h1><p>That page doesn't exist.</p><a class="btn" href="#/">Back home</a></div></main>`;
   }
 
   /* ---------- router ---------- */
+  let inCall = false, scheduledRing = false;
   function route() {
     leaveCall();
     const path = (location.hash.replace(/^#/, '') || '/').split('?')[0];
-    const m = (re) => path.match(re);
-    let x;
+    const parts = id => { const m = id.match(/^([a-z]{2})-(\w+)$/); const L = m && LANGS.find(l => l.code === m[1]), sc = m && scene(m[2]); return L && sc ? [L, sc] : null; };
+    let x, p;
+    inCall = false;
     window.scrollTo(0, 0);
     if (path === '/') return home();
-    if ((x = m(/^\/call\/([\w-]+)$/))) { const k = CALLS.find(c => c.id === x[1]); return k ? incoming(k) : notFound(); }
-    if ((x = m(/^\/recap\/([\w-]+)$/))) { const k = CALLS.find(c => c.id === x[1]); return k ? recap(k) : notFound(); }
-    if (path === '/review/session') return review();
-    if (path === '/lucia') return lucia();
+    if ((x = path.match(/^\/call\/([\w-]+)$/))) { if (!(p = parts(x[1]))) return notFound(); inCall = true; const s = scheduledRing; scheduledRing = false; return incoming(p[0], p[1], s); }
+    if ((x = path.match(/^\/recap\/([\w-]+)$/))) return (p = parts(x[1])) ? recap(p[0], p[1]) : notFound();
+    if (path === '/review/session') { inCall = true; return review(); }
+    if (path === '/phrases' || path === '/lucia') return phrases();
     if (path === '/profile') return profile();
     if (path === '/install') return install();
     notFound();
   }
-  window.addEventListener('hashchange', () => { sheetFor = null; route(); });
+  window.addEventListener('hashchange', () => { picking = false; editTime = false; route(); });
 
   app.addEventListener('click', e => {
     const go = e.target.closest('[data-go]');
-    if (go) { sheetFor = null; location.hash = go.dataset.go; return; }
-    const ct = e.target.closest('[data-contact]');
-    if (ct) {
-      const c = contact(ct.dataset.contact);
-      if (c.level > levelOf(S.xp)) return toast(`${c.name} unlocks at level ${c.level}. Keep calling!`);
-      sheetFor = c.id; return home();
-    }
-    if (e.target.matches('[data-close]')) { sheetFor = null; home(); }
+    if (go) { picking = false; location.hash = go.dataset.go; return; }
+    const lg = e.target.closest('[data-lang]');
+    if (lg) { S.lang = lg.dataset.lang; pickScene = null; save(); const x = app.querySelector('.langs').scrollLeft; home(); app.querySelector('.langs').scrollLeft = x; return; }
+    const sc = e.target.closest('[data-scene]');
+    if (sc) { pickScene = sc.dataset.scene; return home(); }
+    const act = e.target.closest('[data-act]');
+    if (act) { if (act.dataset.act === 'pick') picking = true; else editTime = !editTime; return home(); }
+    if (e.target.matches('[data-close]')) { picking = false; home(); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetFor) { sheetFor = null; home(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && picking) { picking = false; home(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+
+  /* The scheduled call: when its time comes and the app is open, the character rings. */
+  setInterval(() => {
+    if (!S.next || Date.now() < S.next || inCall) return;
+    const L = lang(), sc = nextScene();
+    scheduleNext();
+    if (S.remind && document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(`${L.who.name} is calling`, { body: `${sc.emoji} ${sc.title} · two minutes of ${L.name}`, icon: 'icons/icon-192.png', tag: 'call' }); } catch (e) { /* some browsers need a service worker for this */ }
+    }
+    scheduledRing = true; location.hash = `#/call/${L.code}-${sc.id}`;
+  }, 15000);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   route();

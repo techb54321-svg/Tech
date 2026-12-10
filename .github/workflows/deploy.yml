@@ -4,7 +4,7 @@ name: Deploy web apps to GitHub Pages
 #   https://<user>.github.io/Tech/             → Inside the Sip (WebXR)
 #   https://<user>.github.io/Tech/clip-forge/  → Clip Forge (3D video ad maker)
 #   https://<user>.github.io/Tech/gym-accountability/ → Ironclad (gym accountability, static)
-#   https://<user>.github.io/Tech/llamame/     → Llámame (Spanish practice calls, static)
+#   https://<user>.github.io/Tech/hear-me-now/ → Hear Me Now (language practice calls, static)
 on:
   push:
     branches: [claude/wizardly-noether-ji4obu, claude/video-clip-app-g3e6sg, ccr-c7cbb14b-l69v7c, ccr-6d9d710c-9v3uwl]
@@ -57,8 +57,8 @@ jobs:
           cp -r gym-accountability/landing/. site/ironclad/
           mkdir -p site/quiet-table
           cp -r quiet-table/. site/quiet-table/
-          mkdir -p site/llamame
-          cp -r llamame/. site/llamame/
+          mkdir -p site/hear-me-now
+          cp -r hear-me-now/. site/hear-me-now/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

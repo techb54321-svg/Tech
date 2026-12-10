@@ -1,125 +1,140 @@
-/* Llámame — contacts and call scripts.
- * A turn is [spanish, english, [[replyEs, replyEn], ...]].
- * "{name}" is replaced with the learner's name. */
-window.CONTACTS = [
-  { id: 'lucia', name: 'Lucía', role: 'Your tutor', emoji: '🎓', level: 1, colors: ['#ff8a5c', '#c2185b'], pitch: 1.15, voice: 0,
-    blurb: 'Patient, warm, and never in a hurry. Start here.' },
-  { id: 'mateo', name: 'Mateo', role: 'Barista, Café Luna', emoji: '☕', level: 1, colors: ['#d39a5b', '#6b3f1d'], pitch: 0.9, voice: 1,
-    blurb: 'Order, pay and book a table without pointing at things.' },
-  { id: 'carmen', name: 'Abuela Carmen', role: 'Your grandmother', emoji: '🧶', level: 2, colors: ['#c3a0f5', '#5e35b1'], pitch: 1.05, voice: 2,
-    blurb: 'She worries, she feeds you, she talks fast.' },
-  { id: 'diego', name: 'Diego', role: 'Your friend', emoji: '🎸', level: 2, colors: ['#35c9b8', '#0b5e6b'], pitch: 0.8, voice: 3,
-    blurb: 'Casual Spanish: plans, excuses and running late.' },
-  { id: 'sofia', name: 'Sofía', role: 'Landlord', emoji: '🔑', level: 3, colors: ['#f5bf42', '#d9532b'], pitch: 1.0, voice: 4,
-    blurb: 'Polite, formal “usted” calls about a flat.' },
-  { id: 'ruiz', name: 'Dra. Ruiz', role: 'Medical centre', emoji: '🩺', level: 4, colors: ['#6aa9e9', '#1e3a6e'], pitch: 0.95, voice: 5,
-    blurb: 'Appointments and results, calmly and clearly.' }
+/* Hear Me Now — languages, characters and call scripts.
+ *
+ * Every scene is a flat list of 13 strings:
+ *   [line, replyA, replyB] × 4 turns, then the character's closing line.
+ * SCENES holds the English; each language holds the same shape in `s`
+ * (and a romanisation in `r` for non-Latin scripts). `enx` overrides the
+ * English for a few replies where a language says it slightly differently.
+ * Placeholders: {name} learner, {char} character, {city} their city. */
+window.SCENES = [
+  { id: 'coffee', emoji: '☕', title: 'Order a coffee', desc: "You walk into {char}'s café in {city}. Order something.", en: [
+    'Hello! What would you like?', 'A coffee with milk, please.', 'A tea, please.',
+    'For here or to take away?', 'To take away, please.', 'For here, thank you.',
+    'Would you like something to eat?', 'Yes, a croissant, please.', "No, thank you. That's all.",
+    'OK. How would you like to pay?', 'By card, please.', 'In cash. Here you go.',
+    'Perfect. Have a nice day!'] },
+  { id: 'friend', emoji: '👋', title: 'Make a new friend', desc: '{char} just sat next to you on the train. Say hi.', en: [
+    "Hello! I'm {char}. What's your name?", 'Hello, my name is {name}.', "I'm {name}. Nice to meet you.",
+    'Nice to meet you! Where are you from?', "I'm from far away.", "I'm from a small town.",
+    'And what brings you to {city}?', "I'm on holiday.", "I'm here for work.",
+    'Great! Do you like the city?', 'Yes, I like it a lot.', 'Yes, the food is very good.',
+    'This is my stop. See you soon!'] },
+  { id: 'work', emoji: '💼', title: 'Introduce yourself at work', desc: 'First day on a new project with {char}. Break the ice.', en: [
+    'Welcome to the team! How are you?', 'Very well, thank you. And you?', "Fine, thanks. It's my first day.",
+    "What's your job on the project?", 'I work in design.', 'I work with customers.',
+    'Do you have any questions?', 'Yes, what time is the meeting?', 'Not yet, thank you.',
+    'Shall we have lunch together today?', 'Yes, with pleasure.', "I can't today. Tomorrow?",
+    'Great. See you later!'] },
+  { id: 'story', emoji: '🎉', title: 'Tell a fun story', desc: '{char} wants to hear about your weekend.', en: [
+    'Hey! How was your weekend?', 'Very good, thank you.', 'Quiet. Nothing special.',
+    'What did you do on Saturday?', 'I watched a film.', 'I had dinner with friends.',
+    'And was it fun?', 'Yes, it was great.', 'Yes, we laughed a lot.',
+    "What's the plan for next weekend?", "I don't know yet.", 'Maybe a trip to the beach.',
+    'Sounds good. Talk soon!'] }
 ];
 
-window.CALLS = [
-  { id: 'lucia-1', contact: 'lucia', title: 'Primera llamada', goal: 'Introduce yourself', turns: [
-    ['¡Hola! Soy Lucía. ¿Cómo te llamas?', "Hi! I'm Lucía. What's your name?", [['Hola, Lucía. Me llamo {name}.', 'Hi, Lucía. My name is {name}.'], ['Hola, soy {name}. Mucho gusto.', "Hi, I'm {name}. Nice to meet you."]]],
-    ['Mucho gusto. ¿Cómo estás hoy?', 'Nice to meet you. How are you today?', [['Muy bien, gracias. ¿Y tú?', 'Very well, thanks. And you?'], ['Más o menos, pero bien.', 'So-so, but fine.']]],
-    ['Yo, genial. ¿De dónde eres?', "I'm great. Where are you from?", [['Soy de una ciudad pequeña.', "I'm from a small city."], ['Soy de lejos, de otro país.', "I'm from far away, from another country."]]],
-    ['¡Qué interesante! ¿Por qué aprendes español?', 'How interesting! Why are you learning Spanish?', [['Porque quiero viajar.', 'Because I want to travel.'], ['Porque me gusta el idioma.', 'Because I like the language.']]],
-    ['¡Me encanta! ¿Hablamos mañana otra vez?', 'I love that! Shall we talk again tomorrow?', [['Sí, claro. Hasta mañana.', 'Yes, of course. See you tomorrow.'], ['Perfecto. Nos vemos pronto.', 'Perfect. See you soon.']]]
-  ], closing: ['¡Hasta luego! Lo hiciste muy bien.', 'See you later! You did really well.'] },
+window.LANGS = [
+  { code: 'es', tts: 'es-ES', flag: '🇪🇸', name: 'Spanish',
+    who: { name: 'Sofía', city: 'Madrid', pitch: 1.1, look: { skin: '#d7a27c', hair: '#2a1a14', style: 'long', top: '#f4e6d4', bg: ['#ffb36b', '#e0567a'] } },
+    s: {
+      coffee: ['¡Hola! ¿Qué te pongo?', 'Un café con leche, por favor.', 'Un té, por favor.', '¿Para tomar aquí o para llevar?', 'Para llevar, por favor.', 'Para tomar aquí, gracias.', '¿Quieres algo de comer?', 'Sí, un cruasán, por favor.', 'No, gracias. Eso es todo.', 'Vale. ¿Cómo quieres pagar?', 'Con tarjeta, por favor.', 'En efectivo. Aquí tienes.', 'Perfecto. ¡Que tengas un buen día!'],
+      friend: ['¡Hola! Soy Sofía. ¿Cómo te llamas?', 'Hola, me llamo {name}.', 'Soy {name}. Mucho gusto.', '¡Encantada! ¿De dónde eres?', 'Soy de muy lejos.', 'Soy de un pueblo pequeño.', '¿Y qué te trae a Madrid?', 'Estoy de vacaciones.', 'Estoy aquí por trabajo.', '¡Qué bien! ¿Te gusta la ciudad?', 'Sí, me gusta mucho.', 'Sí, la comida es muy buena.', 'Esta es mi parada. ¡Hasta pronto!'],
+      work: ['¡Te damos la bienvenida al equipo! ¿Cómo estás?', 'Muy bien, gracias. ¿Y tú?', 'Bien, gracias. Es mi primer día.', '¿Cuál es tu trabajo en el proyecto?', 'Trabajo en diseño.', 'Trabajo con clientes.', '¿Tienes alguna pregunta?', 'Sí, ¿a qué hora es la reunión?', 'Todavía no, gracias.', '¿Te apetece comer conmigo hoy?', 'Sí, con mucho gusto.', 'Hoy no puedo. ¿Mañana?', 'Genial. ¡Hasta luego!'],
+      story: ['¡Ey! ¿Qué tal el fin de semana?', 'Muy bien, gracias.', 'Tranquilo. Nada especial.', '¿Qué hiciste el sábado?', 'Vi una película.', 'Cené con amigos.', '¿Y fue divertido?', 'Sí, fue genial.', 'Sí, nos reímos mucho.', '¿Qué plan tienes para el próximo fin de semana?', 'Todavía no lo sé.', 'Quizás una excursión a la playa.', 'Suena bien. ¡Hablamos pronto!']
+    } },
 
-  { id: 'lucia-2', contact: 'lucia', title: '¿Qué tal tu día?', goal: 'Talk about your day', turns: [
-    ['¡Hola otra vez! ¿Qué tal tu día?', 'Hi again! How was your day?', [['Bastante bien. Trabajé mucho.', 'Pretty good. I worked a lot.'], ['Tranquilo. Estuve en casa.', 'Quiet. I was at home.']]],
-    ['¿Y qué comiste hoy?', 'And what did you eat today?', [['Comí pasta con verduras.', 'I ate pasta with vegetables.'], ['Solo un bocadillo, tenía prisa.', 'Just a sandwich, I was in a hurry.']]],
-    ['¿Qué vas a hacer esta noche?', 'What are you going to do tonight?', [['Voy a ver una película.', "I'm going to watch a film."], ['Voy a cenar con amigos.', "I'm going to have dinner with friends."]]],
-    ['Qué buen plan. ¿Y el fin de semana?', 'Nice plan. And the weekend?', [['Todavía no lo sé.', "I don't know yet."], ['Quiero descansar un poco.', 'I want to rest a little.']]],
-    ['Te lo mereces. ¿Practicamos otra vez pronto?', 'You deserve it. Shall we practise again soon?', [['Sí, me ayuda mucho.', 'Yes, it helps me a lot.'], ['Claro, llámame cuando quieras.', 'Sure, call me whenever you like.']]]
-  ], closing: ['¡Genial! Cada día hablas mejor. Chao.', 'Great! You speak better every day. Bye.'] },
+  { code: 'fr', tts: 'fr-FR', flag: '🇫🇷', name: 'French',
+    who: { name: 'Léa', city: 'Paris', pitch: 1.15, look: { skin: '#f0c9a8', hair: '#8a5a2b', style: 'bob', top: '#27386b', bg: ['#8fb8ff', '#5b4bd6'] } },
+    enx: { friend: { 2: "I'm {name}. What a pleasure!" } },
+    s: {
+      coffee: ['Bonjour ! Qu’est-ce que je vous sers ?', 'Un café au lait, s’il vous plaît.', 'Un thé, s’il vous plaît.', 'Sur place ou à emporter ?', 'À emporter, s’il vous plaît.', 'Sur place, merci.', 'Vous voulez manger quelque chose ?', 'Oui, un croissant, s’il vous plaît.', 'Non, merci. C’est tout.', 'Très bien. Vous payez comment ?', 'Par carte, s’il vous plaît.', 'En espèces. Voilà.', 'Parfait. Bonne journée !'],
+      friend: ['Salut ! Moi, c’est Léa. Tu t’appelles comment ?', 'Salut, je m’appelle {name}.', 'Moi, c’est {name}. Quel plaisir !', 'Enchantée ! Tu viens d’où ?', 'Je viens de très loin.', 'Je viens d’une petite ville.', 'Et qu’est-ce qui t’amène à Paris ?', 'Je suis en vacances.', 'Je suis ici pour le travail.', 'Super ! Tu aimes la ville ?', 'Oui, je l’aime beaucoup.', 'Oui, la cuisine est très bonne.', 'C’est mon arrêt. À bientôt !'],
+      work: ['Bienvenue dans l’équipe ! Comment ça va ?', 'Très bien, merci. Et toi ?', 'Ça va, merci. C’est mon premier jour.', 'Quel est ton rôle dans le projet ?', 'Je travaille dans le design.', 'Je travaille avec les clients.', 'Tu as des questions ?', 'Oui, la réunion est à quelle heure ?', 'Pas encore, merci.', 'On déjeune ensemble aujourd’hui ?', 'Oui, avec plaisir.', 'Aujourd’hui, je ne peux pas. Demain ?', 'Super. À plus tard !'],
+      story: ['Coucou ! C’était comment, ton week-end ?', 'Très bien, merci.', 'Tranquille. Rien de spécial.', 'Tu as fait quoi samedi ?', 'J’ai regardé un film.', 'J’ai dîné avec des amis.', 'Et c’était sympa ?', 'Oui, c’était génial.', 'Oui, on a beaucoup ri.', 'C’est quoi le programme pour le week-end prochain ?', 'Je ne sais pas encore.', 'Peut-être une sortie à la plage.', 'Ça a l’air bien. À très vite !']
+    } },
 
-  { id: 'mateo-1', contact: 'mateo', title: 'Un café para llevar', goal: 'Order a coffee', turns: [
-    ['Café Luna, buenos días. ¿Qué te pongo?', 'Café Luna, good morning. What can I get you?', [['Un café con leche, por favor.', 'A coffee with milk, please.'], ['Quiero un cortado, por favor.', "I'd like a cortado, please."]]],
-    ['¿Para tomar aquí o para llevar?', 'To have here or to take away?', [['Para llevar, gracias.', 'To take away, thanks.'], ['Para tomar aquí.', 'To have here.']]],
-    ['¿Algo de comer? Tenemos cruasanes recién hechos.', 'Anything to eat? We have freshly made croissants.', [['Sí, un cruasán, por favor.', 'Yes, a croissant, please.'], ['No, gracias. Solo el café.', 'No, thanks. Just the coffee.']]],
-    ['Muy bien. ¿Con azúcar?', 'Very good. With sugar?', [['Sin azúcar, gracias.', 'No sugar, thanks.'], ['Sí, un poco de azúcar.', 'Yes, a little sugar.']]],
-    ['Son tres euros con cincuenta.', "That's three euros fifty.", [['¿Puedo pagar con tarjeta?', 'Can I pay by card?'], ['Aquí tienes. Quédate con el cambio.', 'Here you go. Keep the change.']]]
-  ], closing: ['¡Perfecto! Que tengas un buen día.', 'Perfect! Have a good day.'] },
+  { code: 'ja', tts: 'ja-JP', flag: '🇯🇵', name: 'Japanese',
+    who: { name: 'Yuki', city: 'Tokyo', pitch: 1.2, look: { skin: '#f3d2b3', hair: '#15131a', style: 'bob', top: '#e9e4f5', bg: ['#ffc2d9', '#8b6cf0'] } },
+    enx: { coffee: { 8: "No, I'm fine. That's all." }, work: { 1: "I'm well. And you, Yuki?", 2: "I'm well. Today is my first day.", 4: "I'm in charge of design.", 5: "I look after customers.", 11: 'Today is a bit difficult… How about tomorrow?' }, story: { 11: "Maybe I'll go to the sea." } },
+    s: {
+      coffee: ['いらっしゃいませ！ご注文は？', 'カフェオレをください。', '紅茶をください。', '店内ですか、お持ち帰りですか？', '持ち帰りでお願いします。', '店内で。ありがとうございます。', '何か食べ物はいかがですか？', 'はい、クロワッサンをください。', 'いいえ、大丈夫です。以上です。', 'かしこまりました。お支払いはどうされますか？', 'カードでお願いします。', '現金で。はい、どうぞ。', 'ありがとうございます。よい一日を！'],
+      friend: ['こんにちは！ゆきです。お名前は？', 'こんにちは、{name}といいます。', '{name}です。よろしくお願いします。', 'よろしくお願いします！どちらからですか？', '遠いところから来ました。', '小さな町から来ました。', '東京へは何をしに来たんですか？', '休暇で来ました。', '仕事で来ました。', 'いいですね！この街は好きですか？', 'はい、大好きです。', 'はい、食べ物がとてもおいしいです。', 'ここで降ります。またね！'],
+      work: ['チームへようこそ！元気ですか？', 'はい、元気です。ゆきさんは？', '元気です。今日が初日です。', 'プロジェクトでの担当は何ですか？', 'デザインを担当しています。', 'お客様対応を担当しています。', '何か質問はありますか？', 'はい、会議は何時ですか？', 'まだありません。ありがとうございます。', '今日、一緒にお昼を食べませんか？', 'はい、喜んで。', '今日はちょっと…。明日はどうですか？', 'よかった。また後で！'],
+      story: ['ねえ、週末はどうだった？', 'とてもよかったです。', '静かでした。特に何もありません。', '土曜日は何をしたの？', '映画を見ました。', '友達と晩ごはんを食べました。', '楽しかった？', 'はい、最高でした。', 'はい、たくさん笑いました。', '来週末の予定は？', 'まだ分かりません。', 'たぶん海に行きます。', 'いいね。また話そうね！']
+    },
+    r: {
+      coffee: ['Irasshaimase! Go-chūmon wa?', 'Kafe ore o kudasai.', 'Kōcha o kudasai.', 'Tennai desu ka, o-mochikaeri desu ka?', 'Mochikaeri de onegai shimasu.', 'Tennai de. Arigatō gozaimasu.', 'Nanika tabemono wa ikaga desu ka?', 'Hai, kurowassan o kudasai.', 'Iie, daijōbu desu. Ijō desu.', 'Kashikomarimashita. O-shiharai wa dō saremasu ka?', 'Kādo de onegai shimasu.', 'Genkin de. Hai, dōzo.', 'Arigatō gozaimasu. Yoi ichinichi o!'],
+      friend: ['Konnichiwa! Yuki desu. O-namae wa?', 'Konnichiwa, {name} to iimasu.', '{name} desu. Yoroshiku onegai shimasu.', 'Yoroshiku onegai shimasu! Dochira kara desu ka?', 'Tōi tokoro kara kimashita.', 'Chiisana machi kara kimashita.', 'Tōkyō e wa nani o shi ni kitan desu ka?', 'Kyūka de kimashita.', 'Shigoto de kimashita.', 'Ii desu ne! Kono machi wa suki desu ka?', 'Hai, daisuki desu.', 'Hai, tabemono ga totemo oishii desu.', 'Koko de orimasu. Mata ne!'],
+      work: ['Chīmu e yōkoso! Genki desu ka?', 'Hai, genki desu. Yuki-san wa?', 'Genki desu. Kyō ga shonichi desu.', 'Purojekuto de no tantō wa nan desu ka?', 'Dezain o tantō shite imasu.', 'O-kyaku-sama taiō o tantō shite imasu.', 'Nanika shitsumon wa arimasu ka?', 'Hai, kaigi wa nanji desu ka?', 'Mada arimasen. Arigatō gozaimasu.', 'Kyō, issho ni o-hiru o tabemasen ka?', 'Hai, yorokonde.', 'Kyō wa chotto… Ashita wa dō desu ka?', 'Yokatta. Mata ato de!'],
+      story: ['Nē, shūmatsu wa dō datta?', 'Totemo yokatta desu.', 'Shizuka deshita. Toku ni nani mo arimasen.', 'Doyōbi wa nani o shita no?', 'Eiga o mimashita.', 'Tomodachi to bangohan o tabemashita.', 'Tanoshikatta?', 'Hai, saikō deshita.', 'Hai, takusan waraimashita.', 'Raishūmatsu no yotei wa?', 'Mada wakarimasen.', 'Tabun umi ni ikimasu.', 'Ii ne. Mata hanasō ne!']
+    } },
 
-  { id: 'mateo-2', contact: 'mateo', title: 'Reservar una mesa', goal: 'Book a table', turns: [
-    ['Café Luna, dígame.', 'Café Luna, how can I help?', [['Hola, quiero reservar una mesa.', 'Hi, I want to book a table.'], ['Buenas, ¿tienen mesa para esta noche?', 'Hello, do you have a table for tonight?']]],
-    ['Claro. ¿Para cuántas personas?', 'Of course. For how many people?', [['Para dos personas.', 'For two people.'], ['Somos cuatro.', 'There are four of us.']]],
-    ['¿A qué hora?', 'At what time?', [['A las ocho, si es posible.', 'At eight, if possible.'], ['Sobre las nueve y media.', 'Around half past nine.']]],
-    ['Perfecto. ¿Dentro o en la terraza?', 'Perfect. Inside or on the terrace?', [['En la terraza, por favor.', 'On the terrace, please.'], ['Dentro, hace frío.', "Inside, it's cold."]]],
-    ['Hecho. ¿A nombre de quién?', 'Done. Under what name?', [['A nombre de {name}.', 'Under the name {name}.'], ['Me llamo {name}. Muchas gracias.', 'My name is {name}. Thank you very much.']]]
-  ], closing: ['Reservado. ¡Hasta esta noche!', 'Booked. See you tonight!'] },
+  { code: 'it', tts: 'it-IT', flag: '🇮🇹', name: 'Italian',
+    who: { name: 'Giulia', city: 'Rome', pitch: 1.05, look: { skin: '#e2b08a', hair: '#3b2416', style: 'long', top: '#c23b3b', bg: ['#ffd27a', '#e86f4f'] } },
+    s: {
+      coffee: ['Ciao! Cosa ti porto?', 'Un caffellatte, per favore.', 'Un tè, per favore.', 'Da bere qui o da portare via?', 'Da portare via, per favore.', 'Qui, grazie.', 'Vuoi qualcosa da mangiare?', 'Sì, un cornetto, per favore.', 'No, grazie. È tutto.', 'Va bene. Come vuoi pagare?', 'Con la carta, per favore.', 'In contanti. Ecco.', 'Perfetto. Buona giornata!'],
+      friend: ['Ciao! Sono Giulia. Come ti chiami?', 'Ciao, mi chiamo {name}.', 'Sono {name}. Piacere.', 'Piacere! Di dove sei?', 'Vengo da molto lontano.', 'Vengo da una piccola città.', 'E cosa ti porta a Roma?', 'Sono in vacanza.', 'Sono qui per lavoro.', 'Che bello! Ti piace la città?', 'Sì, mi piace molto.', 'Sì, il cibo è molto buono.', 'Questa è la mia fermata. A presto!'],
+      work: ['Ti do il benvenuto nel team! Come stai?', 'Molto bene, grazie. E tu?', 'Bene, grazie. È il mio primo giorno.', 'Qual è il tuo ruolo nel progetto?', 'Lavoro nel design.', 'Lavoro con i clienti.', 'Hai qualche domanda?', 'Sì, a che ora è la riunione?', 'Non ancora, grazie.', 'Pranziamo insieme oggi?', 'Sì, con piacere.', 'Oggi non posso. Domani?', 'Ottimo. A dopo!'],
+      story: ['Ehi! Com’è andato il fine settimana?', 'Molto bene, grazie.', 'Tranquillo. Niente di speciale.', 'Cosa hai fatto sabato?', 'Ho visto un film.', 'Ho cenato con amici.', 'Ed è stato divertente?', 'Sì, è stato bellissimo.', 'Sì, abbiamo riso molto.', 'Che programmi hai per il prossimo fine settimana?', 'Non lo so ancora.', 'Forse una gita al mare.', 'Che bello. A presto!']
+    } },
 
-  { id: 'carmen-1', contact: 'carmen', title: 'Llamada del domingo', goal: 'Catch up with family', turns: [
-    ['¡Ay, mi vida! Por fin me llamas. ¿Cómo estás?', 'Oh, my darling! You finally call me. How are you?', [['Muy bien, abuela. ¿Y tú?', 'Very well, grandma. And you?'], ['Bien, con mucho trabajo.', 'Fine, with lots of work.']]],
-    ['Yo, como siempre. ¿Estás comiendo bien?', 'Me, same as ever. Are you eating well?', [['Sí, abuela, como muy bien.', 'Yes, grandma, I eat very well.'], ['Más o menos. Echo de menos tu comida.', 'So-so. I miss your cooking.']]],
-    ['¿Y cuándo vienes a verme?', 'And when are you coming to see me?', [['El mes que viene, te lo prometo.', 'Next month, I promise.'], ['Pronto. Tengo muchas ganas de verte.', "Soon. I can't wait to see you."]]],
-    ['Te voy a hacer tu plato favorito. ¿Qué quieres?', "I'm going to make your favourite dish. What do you want?", [['¡Tu tortilla de patatas!', 'Your potato omelette!'], ['Las croquetas, sin duda.', 'The croquettes, without a doubt.']]],
-    ['Hecho. Abrígate, que hace frío.', "Done. Wrap up warm, it's cold.", [['Sí, abuela, no te preocupes.', "Yes, grandma, don't worry."], ['Tú también. Te quiero mucho.', 'You too. I love you lots.']]]
-  ], closing: ['Y yo a ti, cariño. Un beso muy grande.', 'And I love you, sweetheart. A big kiss.'] },
+  { code: 'de', tts: 'de-DE', flag: '🇩🇪', name: 'German',
+    who: { name: 'Lukas', city: 'Berlin', pitch: 0.85, look: { skin: '#f1cdb0', hair: '#b98f4a', style: 'short', glasses: true, top: '#2f4f4a', bg: ['#9be0c9', '#2f7fa6'] } },
+    s: {
+      coffee: ['Hallo! Was darf es sein?', 'Einen Milchkaffee, bitte.', 'Einen Tee, bitte.', 'Zum Hiertrinken oder zum Mitnehmen?', 'Zum Mitnehmen, bitte.', 'Für hier, danke.', 'Möchtest du etwas essen?', 'Ja, ein Croissant, bitte.', 'Nein, danke. Das ist alles.', 'Alles klar. Wie möchtest du zahlen?', 'Mit Karte, bitte.', 'Bar. Bitte schön.', 'Perfekt. Schönen Tag noch!'],
+      friend: ['Hallo! Ich bin Lukas. Wie heißt du?', 'Hallo, ich heiße {name}.', 'Ich bin {name}. Freut mich.', 'Freut mich! Woher kommst du?', 'Ich komme von weit her.', 'Ich komme aus einer kleinen Stadt.', 'Und was führt dich nach Berlin?', 'Ich mache Urlaub.', 'Ich bin beruflich hier.', 'Super! Gefällt dir die Stadt?', 'Ja, sie gefällt mir sehr.', 'Ja, das Essen ist sehr gut.', 'Das ist meine Haltestelle. Bis bald!'],
+      work: ['Willkommen im Team! Wie geht es dir?', 'Sehr gut, danke. Und dir?', 'Gut, danke. Es ist mein erster Tag.', 'Was ist deine Aufgabe im Projekt?', 'Ich arbeite im Design.', 'Ich arbeite mit Kunden.', 'Hast du Fragen?', 'Ja, um wie viel Uhr ist das Meeting?', 'Noch nicht, danke.', 'Wollen wir heute zusammen Mittag essen?', 'Ja, sehr gern.', 'Heute kann ich nicht. Morgen?', 'Super. Bis später!'],
+      story: ['Hey! Wie war dein Wochenende?', 'Sehr gut, danke.', 'Ruhig. Nichts Besonderes.', 'Was hast du am Samstag gemacht?', 'Ich habe einen Film gesehen.', 'Ich habe mit Freunden zu Abend gegessen.', 'Und war es lustig?', 'Ja, es war toll.', 'Ja, wir haben viel gelacht.', 'Was hast du nächstes Wochenende vor?', 'Ich weiß es noch nicht.', 'Vielleicht ein Ausflug an den Strand.', 'Klingt gut. Bis bald!']
+    } },
 
-  { id: 'carmen-2', contact: 'carmen', title: 'La receta secreta', goal: 'Follow a recipe', turns: [
-    ['Dime, cariño, ¿qué necesitas?', 'Tell me, sweetheart, what do you need?', [['Quiero hacer tu tortilla. ¿Me ayudas?', 'I want to make your omelette. Will you help me?'], ['Necesito tu receta, abuela.', 'I need your recipe, grandma.']]],
-    ['Claro. ¿Tienes huevos, patatas y cebolla?', 'Of course. Do you have eggs, potatoes and onion?', [['Sí, tengo todo.', 'Yes, I have everything.'], ['Me falta la cebolla.', "I'm missing the onion."]]],
-    ['Primero corta las patatas muy finas. ¿Ya está?', 'First cut the potatoes very thin. Done?', [['Sí, ya están cortadas.', "Yes, they're cut now."], ['Un momento, voy despacio.', "One moment, I'm going slowly."]]],
-    ['Ahora fríelas a fuego lento. ¿Cuánto aceite pusiste?', 'Now fry them on a low heat. How much oil did you put in?', [['Bastante, como tú me enseñaste.', 'Plenty, like you taught me.'], ['Creo que demasiado poco.', 'I think too little.']]],
-    ['Muy bien. Y al final, dale la vuelta con cuidado.', 'Very good. And at the end, flip it carefully.', [['¡Qué miedo! Voy a intentarlo.', "How scary! I'm going to try."], ['Ya está. ¡Huele genial!', 'Done. It smells great!']]]
-  ], closing: ['¡Así se hace! Mándame una foto.', "That's how it's done! Send me a photo."] },
+  { code: 'hi', tts: 'hi-IN', flag: '🇮🇳', name: 'Hindi',
+    who: { name: 'Priya', city: 'Delhi', pitch: 1.1, look: { skin: '#b9794f', hair: '#17100d', style: 'long', bindi: true, top: '#d6457a', bg: ['#ffcf6b', '#e2632f'] } },
+    enx: { work: { 4: 'My job is design.', 5: 'My job is with customers.', 10: 'Yes, of course.', 11: "Today won't work. Tomorrow?" } },
+    s: {
+      coffee: ['नमस्ते! आपको क्या चाहिए?', 'एक दूध वाली कॉफ़ी, कृपया।', 'एक चाय, कृपया।', 'यहाँ के लिए या ले जाने के लिए?', 'ले जाने के लिए, कृपया।', 'यहाँ के लिए, धन्यवाद।', 'कुछ खाने के लिए चाहिए?', 'हाँ, एक क्रोसों, कृपया।', 'नहीं, धन्यवाद। बस इतना ही।', 'ठीक है। भुगतान कैसे होगा?', 'कार्ड से, कृपया।', 'नकद। यह लीजिए।', 'बहुत बढ़िया। आपका दिन शुभ हो!'],
+      friend: ['नमस्ते! मैं प्रिया हूँ। आपका नाम क्या है?', 'नमस्ते, मेरा नाम {name} है।', 'मैं {name} हूँ। आपसे मिलकर खुशी हुई।', 'आपसे मिलकर खुशी हुई! आप कहाँ से हैं?', 'मैं बहुत दूर से हूँ।', 'मैं एक छोटे शहर से हूँ।', 'और दिल्ली में आपका आना कैसे हुआ?', 'मैं छुट्टी पर हूँ।', 'मैं यहाँ काम के लिए हूँ।', 'बढ़िया! क्या आपको शहर पसंद है?', 'हाँ, मुझे बहुत पसंद है।', 'हाँ, खाना बहुत अच्छा है।', 'यह मेरा स्टेशन है। फिर मिलेंगे!'],
+      work: ['टीम में आपका स्वागत है! क्या हाल है?', 'बहुत बढ़िया, धन्यवाद। और आप?', 'ठीक हूँ, धन्यवाद। आज मेरा पहला दिन है।', 'प्रोजेक्ट में आपका काम क्या है?', 'मेरा काम डिज़ाइन है।', 'मेरा काम ग्राहकों के साथ है।', 'क्या आपके कोई सवाल हैं?', 'हाँ, मीटिंग कितने बजे है?', 'अभी नहीं, धन्यवाद।', 'आज साथ में लंच करें?', 'हाँ, ज़रूर।', 'आज नहीं हो पाएगा। कल?', 'बढ़िया। बाद में मिलते हैं!'],
+      story: ['अरे! आपका वीकेंड कैसा रहा?', 'बहुत अच्छा, धन्यवाद।', 'शांत। कुछ ख़ास नहीं।', 'शनिवार को आपने क्या किया?', 'मैंने एक फ़िल्म देखी।', 'मैंने दोस्तों के साथ खाना खाया।', 'और क्या मज़ा आया?', 'हाँ, बहुत बढ़िया था।', 'हाँ, हम बहुत हँसे।', 'अगले वीकेंड का क्या प्लान है?', 'अभी पता नहीं।', 'शायद समुद्र तट की सैर।', 'अच्छा लगा। जल्दी बात करते हैं!']
+    },
+    r: {
+      coffee: ['Namaste! Aapko kya chahiye?', 'Ek doodh wali coffee, kripya.', 'Ek chai, kripya.', 'Yahan ke liye ya le jaane ke liye?', 'Le jaane ke liye, kripya.', 'Yahan ke liye, dhanyavaad.', 'Kuch khaane ke liye chahiye?', 'Haan, ek croissant, kripya.', 'Nahin, dhanyavaad. Bas itna hi.', 'Theek hai. Bhugtaan kaise hoga?', 'Card se, kripya.', 'Nakad. Yeh lijiye.', 'Bahut badhiya. Aapka din shubh ho!'],
+      friend: ['Namaste! Main Priya hoon. Aapka naam kya hai?', 'Namaste, mera naam {name} hai.', 'Main {name} hoon. Aapse milkar khushi hui.', 'Aapse milkar khushi hui! Aap kahan se hain?', 'Main bahut door se hoon.', 'Main ek chhote shahar se hoon.', 'Aur Dilli mein aapka aana kaise hua?', 'Main chhutti par hoon.', 'Main yahan kaam ke liye hoon.', 'Badhiya! Kya aapko shahar pasand hai?', 'Haan, mujhe bahut pasand hai.', 'Haan, khaana bahut achchha hai.', 'Yeh mera station hai. Phir milenge!'],
+      work: ['Team mein aapka swagat hai! Kya haal hai?', 'Bahut badhiya, dhanyavaad. Aur aap?', 'Theek hoon, dhanyavaad. Aaj mera pehla din hai.', 'Project mein aapka kaam kya hai?', 'Mera kaam design hai.', 'Mera kaam grahakon ke saath hai.', 'Kya aapke koi sawaal hain?', 'Haan, meeting kitne baje hai?', 'Abhi nahin, dhanyavaad.', 'Aaj saath mein lunch karein?', 'Haan, zaroor.', 'Aaj nahin ho paayega. Kal?', 'Badhiya. Baad mein milte hain!'],
+      story: ['Are! Aapka weekend kaisa raha?', 'Bahut achchha, dhanyavaad.', 'Shaant. Kuch khaas nahin.', 'Shanivaar ko aapne kya kiya?', 'Maine ek film dekhi.', 'Maine doston ke saath khaana khaya.', 'Aur kya maza aaya?', 'Haan, bahut badhiya tha.', 'Haan, hum bahut hanse.', 'Agle weekend ka kya plan hai?', 'Abhi pata nahin.', 'Shaayad samudra tat ki sair.', 'Achchha laga. Jaldi baat karte hain!']
+    } },
 
-  { id: 'diego-1', contact: 'diego', title: '¿Quedamos?', goal: 'Make weekend plans', turns: [
-    ['¡Ey! ¿Qué haces el sábado?', 'Hey! What are you doing on Saturday?', [['Nada especial. ¿Por qué?', 'Nothing special. Why?'], ['Estoy libre por la tarde.', "I'm free in the afternoon."]]],
-    ['Hay un concierto en el centro. ¿Te apuntas?', "There's a concert in the centre. Are you in?", [['¡Claro que sí! ¿A qué hora?', 'Of course! What time?'], ['Depende. ¿Cuánto cuesta?', 'It depends. How much does it cost?']]],
-    ['Empieza a las nueve y es gratis.', "It starts at nine and it's free.", [['Perfecto, me apunto.', "Perfect, I'm in."], ['Genial. ¿Dónde quedamos?', 'Great. Where shall we meet?']]],
-    ['¿Quedamos antes para cenar algo?', 'Shall we meet earlier to grab dinner?', [['Vale, ¿a las siete y media?', 'OK, at half past seven?'], ['Mejor tomamos algo después.', "Let's have a drink afterwards instead."]]],
-    ['Hecho. ¿Vienes en metro o en bici?', 'Done. Are you coming by metro or by bike?', [['En metro, es más rápido.', "By metro, it's faster."], ['En bici, si no llueve.', "By bike, if it doesn't rain."]]]
-  ], closing: ['¡Nos vemos el sábado! No llegues tarde.', "See you Saturday! Don't be late."] },
+  { code: 'pt', tts: 'pt-PT', flag: '🇵🇹', name: 'Portuguese',
+    who: { name: 'Rafael', city: 'Lisbon', pitch: 0.9, look: { skin: '#c98f66', hair: '#2b1b12', style: 'short', beard: true, top: '#f2efe6', bg: ['#7fd6e8', '#2c62c9'] } },
+    enx: { coffee: { 5: 'For here, please.', 8: "No, that's all." }, work: { 1: 'Very well. And you?', 2: "All good. It's my first day.", 8: 'Not yet.' }, story: { 1: 'It was very good.' } },
+    s: {
+      coffee: ['Olá! O que vai ser?', 'Um café com leite, por favor.', 'Um chá, por favor.', 'É para tomar aqui ou para levar?', 'Para levar, por favor.', 'Para tomar aqui, por favor.', 'Quer comer alguma coisa?', 'Sim, um croissant, por favor.', 'Não, é só isso.', 'Muito bem. Como quer pagar?', 'Com cartão, por favor.', 'Em dinheiro. Aqui tem.', 'Perfeito. Tenha um bom dia!'],
+      friend: ['Olá! Eu sou o Rafael. Como te chamas?', 'Olá, chamo-me {name}.', 'Eu sou {name}. Muito prazer.', 'Muito prazer! De onde és?', 'Sou de muito longe.', 'Sou de uma cidade pequena.', 'E o que te traz a Lisboa?', 'Estou de férias.', 'Estou cá em trabalho.', 'Que bom! Gostas da cidade?', 'Sim, gosto muito.', 'Sim, a comida é muito boa.', 'Esta é a minha paragem. Até breve!'],
+      work: ['Damos-te as boas-vindas à equipa! Como estás?', 'Muito bem. E tu?', 'Tudo bem. É o meu primeiro dia.', 'Qual é o teu trabalho no projeto?', 'Trabalho em design.', 'Trabalho com clientes.', 'Tens alguma pergunta?', 'Sim, a que horas é a reunião?', 'Ainda não.', 'Almoçamos juntos hoje?', 'Sim, com muito gosto.', 'Hoje não posso. Amanhã?', 'Ótimo. Até logo!'],
+      story: ['Olá! Como foi o fim de semana?', 'Foi muito bom.', 'Tranquilo. Nada de especial.', 'O que fizeste no sábado?', 'Vi um filme.', 'Jantei com amigos.', 'E foi divertido?', 'Sim, foi ótimo.', 'Sim, rimo-nos muito.', 'Qual é o plano para o próximo fim de semana?', 'Ainda não sei.', 'Talvez um passeio até à praia.', 'Parece-me bem. Falamos em breve!']
+    } },
 
-  { id: 'diego-2', contact: 'diego', title: 'Llego tarde', goal: 'Apologise and explain', turns: [
-    ['Tío, ¿dónde estás? Llevo veinte minutos esperando.', "Mate, where are you? I've been waiting twenty minutes.", [['Lo siento, perdí el autobús.', "I'm sorry, I missed the bus."], ['Perdona, hay muchísimo tráfico.', "Sorry, there's so much traffic."]]],
-    ['¿Cuánto te falta?', 'How long will you be?', [['Llego en diez minutos.', "I'll be there in ten minutes."], ['Estoy a dos paradas.', "I'm two stops away."]]],
-    ['Vale. ¿Entro y pido algo?', 'OK. Shall I go in and order something?', [['Sí, pídeme una caña.', 'Yes, order me a small beer.'], ['Espérame fuera, mejor.', 'Wait for me outside, rather.']]],
-    ['Por cierto, ¿tienes las entradas?', 'By the way, do you have the tickets?', [['Sí, las tengo en el móvil.', 'Yes, I have them on my phone.'], ['¡Ay, no! Las dejé en casa.', 'Oh no! I left them at home.']]],
-    ['Bueno, tranquilo. Te espero en la puerta.', "Well, relax. I'll wait for you at the door.", [['Gracias por esperar. Te debo una.', 'Thanks for waiting. I owe you one.'], ['Ya te veo. ¡Estoy llegando!', "I can see you now. I'm nearly there!"]]]
-  ], closing: ['Venga, corre. ¡Hasta ahora!', 'Come on, run. See you in a sec!'] },
+  { code: 'ar', tts: 'ar-EG', flag: '🇪🇬', name: 'Arabic', rtl: true,
+    who: { name: 'Omar', city: 'Cairo', pitch: 0.85, look: { skin: '#c08a5c', hair: '#14100e', style: 'short', beard: true, top: '#1f6f6b', bg: ['#f6d58a', '#c9713a'] } },
+    enx: { story: { 11: 'Maybe a trip to the sea.' } },
+    s: {
+      coffee: ['أهلاً وسهلاً! ما طلبك؟', 'قهوة بالحليب، من فضلك.', 'شاي، من فضلك.', 'هنا أم سفري؟', 'سفري، من فضلك.', 'هنا، شكراً.', 'هل من شيء للأكل؟', 'نعم، كرواسون، من فضلك.', 'لا، شكراً. هذا كل شيء.', 'تمام. كيف الدفع؟', 'بالبطاقة، من فضلك.', 'نقداً. تفضل.', 'ممتاز. يوماً سعيداً!'],
+      friend: ['مرحباً! أنا عمر. ما اسمك؟', 'مرحباً، اسمي {name}.', 'أنا {name}. تشرفنا.', 'تشرفنا! من أين أنت؟', 'أنا من مكان بعيد.', 'أنا من مدينة صغيرة.', 'وما سبب الزيارة إلى القاهرة؟', 'أنا في إجازة.', 'أنا هنا للعمل.', 'جميل! وهل المدينة تعجبك؟', 'نعم، تعجبني كثيراً.', 'نعم، الأكل لذيذ جداً.', 'هذه محطتي. إلى اللقاء قريباً!'],
+      work: ['أهلاً بك في الفريق! كيف الحال؟', 'بخير جداً، شكراً. وأنت؟', 'بخير، شكراً. هذا أول يوم لي.', 'ما هو عملك في المشروع؟', 'أعمل في التصميم.', 'أعمل مع العملاء.', 'هل عندك أسئلة؟', 'نعم، متى الاجتماع؟', 'ليس بعد، شكراً.', 'ما رأيك في الغداء معاً اليوم؟', 'نعم، بكل سرور.', 'اليوم لا أستطيع. غداً؟', 'ممتاز. أراك لاحقاً!'],
+      story: ['أهلاً! كيف كانت عطلة نهاية الأسبوع؟', 'جيدة جداً، شكراً.', 'هادئة. لا شيء مميز.', 'ماذا فعلت يوم السبت؟', 'شاهدت فيلماً.', 'تعشيت مع أصدقاء.', 'وهل كان ممتعاً؟', 'نعم، كان رائعاً.', 'نعم، ضحكنا كثيراً.', 'وما خطة عطلة الأسبوع القادم؟', 'لا أعرف بعد.', 'ربما رحلة إلى البحر.', 'جميل. نتحدث قريباً!']
+    },
+    r: {
+      coffee: ['Ahlan wa sahlan! Ma talabuk?', 'Qahwa bil-halib, min fadlak.', 'Shay, min fadlak.', 'Huna am safari?', 'Safari, min fadlak.', 'Huna, shukran.', 'Hal min shay’ lil-akl?', 'Na‘am, croissant, min fadlak.', 'La, shukran. Hadha kull shay’.', 'Tamam. Kayfa ad-daf‘?', 'Bil-bitaqa, min fadlak.', 'Naqdan. Tafaddal.', 'Mumtaz. Yawman sa‘idan!'],
+      friend: ['Marhaban! Ana Omar. Ma ismuk?', 'Marhaban, ismi {name}.', 'Ana {name}. Tasharrafna.', 'Tasharrafna! Min ayna anta / anti?', 'Ana min makan ba‘id.', 'Ana min madina saghira.', 'Wa ma sabab az-ziyara ila al-Qahira?', 'Ana fi ijaza.', 'Ana huna lil-‘amal.', 'Jamil! Wa hal al-madina tu‘jibuk?', 'Na‘am, tu‘jibuni kathiran.', 'Na‘am, al-akl ladhidh jiddan.', 'Hadhihi mahattati. Ila al-liqa’ qariban!'],
+      work: ['Ahlan bik fi al-fariq! Kayfa al-hal?', 'Bi-khayr jiddan, shukran. Wa anta?', 'Bi-khayr, shukran. Hadha awwal yawm li.', 'Ma huwa ‘amaluk fi al-mashru‘?', 'A‘mal fi at-tasmim.', 'A‘mal ma‘a al-‘umala’.', 'Hal ‘indak as’ila?', 'Na‘am, mata al-ijtima‘?', 'Laysa ba‘d, shukran.', 'Ma ra’yuk fi al-ghada’ ma‘an al-yawm?', 'Na‘am, bi-kull surur.', 'Al-yawm la astati‘. Ghadan?', 'Mumtaz. Araka lahiqan!'],
+      story: ['Ahlan! Kayfa kanat ‘utlat nihayat al-usbu‘?', 'Jayyida jiddan, shukran.', 'Hadi’a. La shay’ mumayyaz.', 'Madha fa‘alta yawm as-sabt?', 'Shahadtu filman.', 'Ta‘ashshaytu ma‘a asdiqa’.', 'Wa hal kana mumti‘an?', 'Na‘am, kana ra’i‘an.', 'Na‘am, dahikna kathiran.', 'Wa ma khuttat ‘utlat al-usbu‘ al-qadim?', 'La a‘rif ba‘d.', 'Rubbama rihla ila al-bahr.', 'Jamil. Natahaddath qariban!']
+    } },
 
-  { id: 'sofia-1', contact: 'sofia', title: 'Ver el piso', goal: 'Ask about a flat', turns: [
-    ['¿Sí? ¿Dígame?', 'Yes? Hello?', [['Hola, llamo por el anuncio del piso.', "Hello, I'm calling about the flat advert."], ['Buenas tardes. ¿El piso sigue disponible?', 'Good afternoon. Is the flat still available?']]],
-    ['Sí, todavía está libre. ¿Qué quiere saber?', "Yes, it's still free. What would you like to know?", [['¿Cuánto es el alquiler al mes?', 'How much is the rent per month?'], ['¿Cuántas habitaciones tiene?', 'How many bedrooms does it have?']]],
-    ['Son ochocientos euros, con dos habitaciones y balcón.', "It's eight hundred euros, with two bedrooms and a balcony.", [['¿Los gastos están incluidos?', 'Are the bills included?'], ['¿Está cerca del metro?', 'Is it near the metro?']]],
-    ['El agua sí, la luz no. Y el metro está a cinco minutos.', 'Water yes, electricity no. And the metro is five minutes away.', [['Me interesa. ¿Puedo verlo?', "I'm interested. Can I see it?"], ['Suena bien. ¿Cuándo puedo visitarlo?', 'Sounds good. When can I visit it?']]],
-    ['¿Le viene bien mañana a las seis?', 'Does tomorrow at six suit you?', [['Sí, mañana a las seis me viene bien.', 'Yes, tomorrow at six suits me.'], ['¿Podría ser un poco más tarde?', 'Could it be a little later?']]]
-  ], closing: ['De acuerdo. Le mando la dirección por mensaje.', "All right. I'll send you the address by message."] },
-
-  { id: 'sofia-2', contact: 'sofia', title: 'Algo no funciona', goal: 'Report a problem', turns: [
-    ['Hola, ¿todo bien en el piso?', 'Hello, is everything all right in the flat?', [['Hola, Sofía. Tengo un problema.', 'Hello, Sofía. I have a problem.'], ['No del todo. La calefacción no funciona.', "Not entirely. The heating doesn't work."]]],
-    ['Vaya. ¿Desde cuándo?', 'Oh dear. Since when?', [['Desde ayer por la noche.', 'Since last night.'], ['Desde hace tres días.', 'For three days now.']]],
-    ['¿Ha probado a reiniciar la caldera?', 'Have you tried restarting the boiler?', [['Sí, pero sigue sin funcionar.', "Yes, but it still doesn't work."], ['No sé cómo se hace.', "I don't know how to do it."]]],
-    ['Entiendo. Puedo mandar a un técnico. ¿Cuándo está en casa?', 'I understand. I can send a technician. When are you home?', [['Mañana por la mañana estoy en casa.', "I'm home tomorrow morning."], ['Cualquier día después de las cinco.', 'Any day after five.']]],
-    ['Perfecto, irá mañana a las diez.', 'Perfect, he will come tomorrow at ten.', [['Muchas gracias por la rapidez.', 'Thank you very much for being so quick.'], ['Genial. ¿Me avisa antes de venir?', 'Great. Will you let me know before he comes?']]]
-  ], closing: ['Por supuesto. Cualquier cosa, me llama.', 'Of course. Anything at all, call me.'] },
-
-  { id: 'ruiz-1', contact: 'ruiz', title: 'Pedir cita', goal: 'Book an appointment', turns: [
-    ['Centro médico, buenos días. ¿En qué puedo ayudarle?', 'Medical centre, good morning. How can I help you?', [['Quisiera pedir una cita, por favor.', "I'd like to make an appointment, please."], ['Necesito ver a un médico esta semana.', 'I need to see a doctor this week.']]],
-    ['¿Cuál es el motivo de la consulta?', 'What is the reason for the visit?', [['Me duele mucho la garganta.', 'My throat hurts a lot.'], ['Tengo fiebre desde el lunes.', "I've had a fever since Monday."]]],
-    ['¿Ha tomado algún medicamento?', 'Have you taken any medication?', [['Solo paracetamol.', 'Only paracetamol.'], ['No, todavía nada.', 'No, nothing yet.']]],
-    ['Tengo un hueco el jueves a las once. ¿Le va bien?', 'I have a slot on Thursday at eleven. Does that work for you?', [['Sí, el jueves me va bien.', 'Yes, Thursday works for me.'], ['¿No hay nada antes?', 'Is there nothing earlier?']]],
-    ['Apuntado. ¿Me da su número de teléfono?', 'Noted. Can you give me your phone number?', [['Claro, es el mismo desde el que llamo.', "Sure, it's the same one I'm calling from."], ['Sí, un momento, lo busco.', "Yes, one moment, I'll look for it."]]]
-  ], closing: ['Gracias. Nos vemos el jueves. Que se mejore.', 'Thank you. See you on Thursday. Get well soon.'] },
-
-  { id: 'ruiz-2', contact: 'ruiz', title: 'Los resultados', goal: 'Understand your results', turns: [
-    ['Hola, le llamo con sus resultados. ¿Tiene un momento?', "Hello, I'm calling with your results. Do you have a moment?", [['Sí, claro. Dígame.', 'Yes, of course. Go ahead.'], ['Sí. ¿Está todo bien?', 'Yes. Is everything all right?']]],
-    ['Todo está bien, pero tiene el hierro un poco bajo.', 'Everything is fine, but your iron is a little low.', [['¿Es algo grave?', 'Is it something serious?'], ['¿Qué debo hacer?', 'What should I do?']]],
-    ['No es grave. ¿Come carne, legumbres o verduras verdes?', "It's not serious. Do you eat meat, pulses or green vegetables?", [['Como muchas verduras, pero poca carne.', 'I eat lots of vegetables, but little meat.'], ['La verdad, no mucho.', 'Honestly, not much.']]],
-    ['Le recomiendo más legumbres y un suplemento.', 'I recommend more pulses and a supplement.', [['¿Durante cuánto tiempo?', 'For how long?'], ['¿Necesito receta para eso?', 'Do I need a prescription for that?']]],
-    ['Tres meses, y sin receta. Repetimos el análisis después.', "Three months, and no prescription. We'll repeat the test afterwards.", [['De acuerdo. ¿Pido cita ahora?', 'All right. Shall I book an appointment now?'], ['Entendido. Muchas gracias, doctora.', 'Understood. Thank you very much, doctor.']]]
-  ], closing: ['Eso es todo. Cuídese mucho.', "That's all. Take good care of yourself."] }
-];
-
-window.TIPS = [
-  ['“¿Dígame?” is how many Spaniards answer the phone — literally “tell me”.', 'Answering'],
-  ['Use “tú” with friends and family, “usted” with strangers and professionals. Sofía and Dra. Ruiz expect “usted”.', 'Tú vs usted'],
-  ['“Vale” means OK. You will hear it in almost every call with Diego.', 'Filler words'],
-  ['Stuck? “¿Puede repetir, por favor?” buys you time and nobody minds.', 'Buying time'],
-  ['Spanish questions rise at the end. Say “¿Y tú?” as if you really want to know.', 'Intonation'],
-  ['“Me viene bien” = “that suits me”. Perfect for agreeing a time.', 'Scheduling'],
-  ['Saying a phrase out loud, even badly, sticks far better than reading it.', 'Speak first']
+  { code: 'sv', tts: 'sv-SE', flag: '🇸🇪', name: 'Swedish',
+    who: { name: 'Elsa', city: 'Stockholm', pitch: 1.1, look: { skin: '#f6d6bd', hair: '#e2bf62', style: 'long', top: '#3d6fb0', bg: ['#bfe6ff', '#4f8fe0'] } },
+    s: {
+      coffee: ['Hej! Vad får det lov att vara?', 'En kaffe med mjölk, tack.', 'En kopp te, tack.', 'Här eller ta med?', 'Ta med, tack.', 'Här, tack.', 'Vill du ha något att äta?', 'Ja, en croissant, tack.', 'Nej tack. Det var allt.', 'Okej. Hur vill du betala?', 'Med kort, tack.', 'Kontant. Varsågod.', 'Perfekt. Ha en bra dag!'],
+      friend: ['Hej! Jag heter Elsa. Vad heter du?', 'Hej, jag heter {name}.', 'Jag är {name}. Trevligt att träffas.', 'Trevligt att träffas! Varifrån kommer du?', 'Jag kommer långt härifrån.', 'Jag kommer från en liten stad.', 'Och vad gör du i Stockholm?', 'Jag är på semester.', 'Jag är här i jobbet.', 'Vad kul! Tycker du om staden?', 'Ja, jag tycker mycket om den.', 'Ja, maten är väldigt god.', 'Det här är min hållplats. Vi ses snart!'],
+      work: ['Välkommen till teamet! Hur mår du?', 'Mycket bra, tack. Och du?', 'Bra, tack. Det är min första dag.', 'Vad är din roll i projektet?', 'Jag jobbar med design.', 'Jag jobbar med kunder.', 'Har du några frågor?', 'Ja, vilken tid är mötet?', 'Inte än, tack.', 'Ska vi äta lunch tillsammans i dag?', 'Ja, gärna.', 'I dag kan jag inte. I morgon?', 'Toppen. Vi ses senare!'],
+      story: ['Hej! Hur var din helg?', 'Mycket bra, tack.', 'Lugn. Inget särskilt.', 'Vad gjorde du i lördags?', 'Jag såg en film.', 'Jag åt middag med vänner.', 'Och var det roligt?', 'Ja, det var jättebra.', 'Ja, vi skrattade mycket.', 'Vad har du för planer nästa helg?', 'Jag vet inte än.', 'Kanske en utflykt till stranden.', 'Låter bra. Vi hörs snart!']
+    } }
 ];

@@ -14,7 +14,7 @@
   const LIVE_TURNS = 6;
   /* What the conversation server offers (studio voices need their own key there). */
   const cloud = { voice: false, stt: false };
-  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice && !(S.sttOff > Date.now() - 36e5); }).catch(() => { /* offline: built-in voices */ });
+  const cloudReady = !CHAT_URL ? Promise.resolve() : Promise.race([new Promise(r => setTimeout(r, 2500)), fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice && !(S.sttOff > Date.now() - 36e5); }).catch(() => { /* offline: built-in voices */ })]);
   async function post(path, body, ms = 25000) {
     if (!CHAT_URL) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
@@ -131,16 +131,23 @@
     if (!player.src) { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => { /* still locked */ }); }
   });
   async function cloudSpeak(text, L, opts) {
+    const me = ++speakNo;
+    await cloudReady; // the first line must not race the server check and fall back to a phone voice
+    if (me !== speakNo) return true;
     if (!cloud.voice || voiceFails >= 3 || text.length > 300 || !navigator.onLine) return false;
-    const me = ++speakNo, g = opts.me ? otherChar(L).g : L.who.g, key = L.code + g + text;
+    const g = L.who.g, key = L.code + g + text; // always the character's own voice, so it matches the face
     let url = clips.get(key);
     if (!url) {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
-      try {
-        const res = await fetch(`${CHAT_URL}/speak?l=${L.code}&g=${g}&t=${encodeURIComponent(text)}`, { signal: ctl.signal });
-        if (!res.ok) { voiceFails++; return false; }
-        url = URL.createObjectURL(await res.blob()); clips.set(key, url); voiceFails = 0;
-      } catch (e) { voiceFails++; return false; } finally { clearTimeout(timer); }
+      for (let go = 0; go < 2 && !url; go++) { // one retry before giving up on the studio voice
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const res = await fetch(`${CHAT_URL}/speak?l=${L.code}&g=${g}&t=${encodeURIComponent(text)}`, { signal: ctl.signal });
+          if (res.ok) { url = URL.createObjectURL(await res.blob()); clips.set(key, url); voiceFails = 0; }
+          else if (res.status < 500 || res.status === 503) break;
+        } catch (e) { /* try again */ } finally { clearTimeout(timer); }
+        if (me !== speakNo) return true;
+      }
+      if (!url) { voiceFails++; return false; }
       if (me !== speakNo) return true; // something else started talking, or the call ended, while this was loading
     }
     return new Promise(done => {
@@ -164,7 +171,7 @@
       if (!TTS) return setTimeout(done, Math.min(guess, 1500));
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      const pick = opts.me ? { v: voicesFor(L)[0], pitch: 1 } : voiceFor(L);
+      const pick = voiceFor(L);
       u.lang = L.tts; u.rate = rate; u.pitch = pick.pitch;
       if (pick.v) u.voice = pick.v;
       let ended = false;

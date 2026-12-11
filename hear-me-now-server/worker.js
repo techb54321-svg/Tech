@@ -188,6 +188,7 @@ const STOCK = {
   f: ["cgSgspJ2msm6clMCkdW9", "EXAVITQu4vr4xnSDxMaL", "FGY2WhTYpPnrIDTdsKH5", "Xb7hH8MSUJpSbSDYk0k2", "XrExE9yKIg1WjnnlVkGx"],
   m: ["bIHbv24MWmeRgasZH58o", "CwhRBWXzGAHq8TQ4Fs17", "iP95p4xoKVk53GoZ742B", "cjVigY5qzO86Huf0OWal", "IKne3meq5aSn9XLyUdCD"],
 };
+const MODELS = ["eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5"];
 const SPEAK_LANGS = ["es", "fr", "ja", "it", "de", "hi", "pt", "ar", "sv"];
 
 function voiceId(env, lang, g) {
@@ -202,7 +203,10 @@ async function speakLine(request, env, ctx, cors) {
   const q = new URL(request.url).searchParams;
   const lang = q.get("l"), g = q.get("g") === "m" ? "m" : "f", text = clip(q.get("t"), 300);
   if (!SPEAK_LANGS.includes(lang) || !text) return json({ error: "bad_request" }, 400, cors);
-  const model = env.ELEVEN_MODEL || "eleven_flash_v2_5", voice = voiceId(env, lang, g);
+  // The page may name a voice and model (its character list does); otherwise fall back to the defaults.
+  const v = q.get("v") || "", m = q.get("m") || "";
+  const voice = /^[A-Za-z0-9]{15,40}$/.test(v) ? v : voiceId(env, lang, g);
+  const model = MODELS.includes(m) ? m : env.ELEVEN_MODEL || MODELS[0];
   const cache = caches.default;
   const key = new Request(`https://speak.cache/${model}/${voice}/${lang}/${encodeURIComponent(text)}`);
   let audio = await cache.match(key);
@@ -210,9 +214,9 @@ async function speakLine(request, env, ctx, cors) {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
       method: "POST",
       headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ text, model_id: model, language_code: lang }),
+      body: JSON.stringify(model === "eleven_multilingual_v2" ? { text, model_id: model } : { text, model_id: model, language_code: lang }),
     });
-    if (!res.ok) return json({ error: "voice_upstream", status: res.status }, res.status === 401 || res.status === 429 ? 503 : 502, cors);
+    if (!res.ok) return json({ error: "voice_upstream", status: res.status, detail: clip(await res.text(), 200) }, res.status === 401 || res.status === 429 ? 503 : 502, cors);
     audio = new Response(res.body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000" } });
     ctx.waitUntil(cache.put(key, audio.clone()));
   }

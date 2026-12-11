@@ -14,7 +14,7 @@
   const LIVE_TURNS = 6;
   /* What the conversation server offers (studio voices need their own key there). */
   const cloud = { voice: false, stt: false };
-  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice; }).catch(() => { /* offline: built-in voices */ });
+  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice && !(S.sttOff > Date.now() - 36e5); }).catch(() => { /* offline: built-in voices */ });
   async function post(path, body, ms = 25000) {
     if (!CHAT_URL) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
@@ -230,7 +230,7 @@
     const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 15000);
     try {
       const res = await fetch(`${CHAT_URL}/hear?l=${L.code}`, { method: 'POST', headers: { 'Content-Type': (blob.type || 'audio/webm').split(';')[0] }, body: blob, signal: ctl.signal });
-      if (!res.ok) { if (res.status !== 429) cloud.stt = false; return null; }
+      if (!res.ok) { if (res.status !== 429) { cloud.stt = false; S.sttOff = Date.now(); save(); } return null; } // don't retry for an hour
       const v = await res.json();
       return { text: String(v.text || '').trim(), conf: 0, clip: S.settings.rec ? URL.createObjectURL(blob) : '' };
     } catch (e) { return null; } finally { clearTimeout(kill); }

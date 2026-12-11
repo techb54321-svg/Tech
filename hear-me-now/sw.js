@@ -1,5 +1,5 @@
 /* Offline support: serve from cache, refresh the cache in the background. */
-const CACHE = 'hearmenow-v6';
+const CACHE = 'hearmenow-v7';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'config.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

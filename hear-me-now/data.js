@@ -198,3 +198,19 @@ window.COURSE = [
   { title: 'Getting things done', ids: ['time', 'work', 'help'] },
   { title: 'Telling stories', ids: ['weekend', 'story', 'travel'] },
 ];
+
+/* ---------- studio voices ----------
+ * Native-speaker ElevenLabs voices per language and gender; the first is the
+ * default and the learner can pick another in Stats. Used only when the
+ * conversation server has an ElevenLabs key. */
+window.VOICES = {
+  es: { f: [['MRt19tD6rMokUrV2rr6Z', 'Carola'], ['Rc3MVkemMVOpFnIPZZUW', 'Anastasia']], m: [['rA5NdxIs4U70QArzX09P', 'Alex'], ['HKmS7A8aSPcIanvSuj1q', 'Gerard']] },
+  fr: { f: [['boKEAcZl0fpZf1TN18O6', 'Yara'], ['qaBJ6hBx6hjpiLFDX16U', 'Aurélie']], m: [['xge0LG7e2i3qriAjB5JE', 'Arthur'], ['boxDtkT7vIGPntTHe9Ei', 'Étienne']] },
+  ja: { f: [['vBtYYrSCeHKgmQfjnNfU', 'Kyon'], ['Xe358ecHiAMPqKeziEUB', 'Aya']], m: [['W9rFSaeF3vOdmdGqy2P8', 'Taku'], ['MCeSRA6qoxUn6XL5DiCp', 'Tetsu']] },
+  it: { f: [['MuTiG4dbrEGYEy3XP4iP', 'Rossana'], ['rBvFGN2xzwk9odGDuw0q', 'Mia']], m: [['ZR5EKFjDTD6o2ZGf34GR', 'Romeo'], ['DFkKejSGzH7xB1KfhnBE', 'Dami']] },
+  de: { f: [['I592VybgtSQDGgm2P1db', 'Emily']], m: [['FAwEESG8rjGW6mPw37Ds', 'Daniel']] },
+  hi: { f: [['aVsH2QiTeYCLxmNw8Mpz', 'Anu'], ['Kst5kC1XP2R4S1YqEtCL', 'Pooja']], m: [['I27K0iOV6gezSpQqh8RQ', 'Dhruv'], ['wHhzg5zM2DoNSrAgtQPl', 'Rakesh']] },
+  pt: { f: [['MTAejQCmgXMzsj4Dgq5O', 'Sofia'], ['Fcg9ByV62Oba8WIA7k11', 'Clara']], m: [['mREO3VSDrzW88JRCf1xt', 'Miguel'], ['A6CfBSp8JazAJyTxRmON', 'Rodrigo']] },
+  ar: { f: [['UAemOXnchXgppLMPEdEe', 'Walaa'], ['KtHC522NQs3BSaoerGyP', 'Fardous']], m: [['tYUrGoiVArPdvYiX83a0', 'Masri']] },
+  sv: { f: [['cLAH1kXlkAivJHxCW601', 'Olivia'], ['kPdGSxhZAqy4bmPAf9iJ', 'Evelina']], m: [['GQpJntYFtxTvvviYnfFj', 'Niklas']] },
+};

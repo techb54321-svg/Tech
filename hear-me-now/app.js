@@ -27,7 +27,7 @@
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, lessons: {}, memo: {}, words: {}, heard: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, studio: {}, lessons: {}, memo: {}, words: {}, heard: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -130,18 +130,20 @@
     document.removeEventListener('pointerdown', unlock);
     if (!player.src) { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => { /* still locked */ }); }
   });
+  const studioList = L => ((window.VOICES || {})[L.code] || {})[L.who.g] || [];
+  const studioVoice = L => { const list = studioList(L), pick = S.studio[L.code + L.who.g]; return (list.find(x => x[0] === pick) || list[0] || [''])[0]; };
   async function cloudSpeak(text, L, opts) {
     const me = ++speakNo;
     await cloudReady; // the first line must not race the server check and fall back to a phone voice
     if (me !== speakNo) return true;
     if (!cloud.voice || voiceFails >= 3 || text.length > 300 || !navigator.onLine) return false;
-    const g = L.who.g, key = L.code + g + text; // always the character's own voice, so it matches the face
+    const g = L.who.g, v = studioVoice(L), key = v + text; // always the character's own voice, so it matches the face
     let url = clips.get(key);
     if (!url) {
       for (let go = 0; go < 2 && !url; go++) { // one retry before giving up on the studio voice
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
         try {
-          const res = await fetch(`${CHAT_URL}/speak?l=${L.code}&g=${g}&t=${encodeURIComponent(text)}`, { signal: ctl.signal });
+          const res = await fetch(`${CHAT_URL}/speak?l=${L.code}&g=${g}&v=${v}&m=eleven_multilingual_v2&t=${encodeURIComponent(text)}`, { signal: ctl.signal });
           if (res.ok) { url = URL.createObjectURL(await res.blob()); clips.set(key, url); voiceFails = 0; }
           else if (res.status < 500 || res.status === 503) break;
         } catch (e) { /* try again */ } finally { clearTimeout(timer); }
@@ -1016,7 +1018,10 @@
       <div class="card"><h3>Your name</h3><p>Characters use it during calls.</p><input class="field" id="nm" maxlength="24" placeholder="Alex" value="${esc(S.name)}" autocomplete="given-name"></div>
       <div class="card"><h3>How your friends speak</h3><p>Sets the pace on calls.</p>
         ${seg('pace', [[0.8, 'Relaxed', 'slow'], [1, 'Normal', 'native pace'], [1.15, 'Challenge', 'fast']], S.settings.pace)}</div>
-      <div class="card"><h3>${esc(L.who.name)}'s voice</h3><p>${vlist.length ? `Phones don't tell apps which voices are male or female. ${esc(L.who.name)} gets a ${L.who.g === 'm' ? 'male' : 'female'} voice when one can be recognised; if it sounds wrong, pick another.` : `This device has no ${esc(L.name)} voice installed, so calls are silent. Add one in your phone's text-to-speech settings.`}</p>
+      ${cloud.voice && studioList(L).length ? `<div class="card"><h3>${esc(L.who.name)}'s studio voice</h3><p>A native ${esc(L.name)} speaker's voice. If it doesn't suit ${esc(L.who.name)}, try the other one.</p>
+        ${studioList(L).length > 1 ? `<select class="field" id="studio" aria-label="Studio voice">${studioList(L).map(x => `<option value="${x[0]}" ${studioVoice(L) === x[0] ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>` : ''}
+        <button class="btn ghost sm" id="stest" style="margin-top:10px">${I.play}Hear ${esc(L.who.name)}</button></div>` : ''}
+      <div class="card"><h3>${esc(L.who.name)}'s ${cloud.voice ? 'backup (phone) ' : ''}voice</h3><p>${cloud.voice ? 'Used only when the studio voice cannot be reached. ' : ''}${vlist.length ? `Phones don't tell apps which voices are male or female. ${esc(L.who.name)} gets a ${L.who.g === 'm' ? 'male' : 'female'} voice when one can be recognised; if it sounds wrong, pick another.` : `This device has no ${esc(L.name)} voice installed, so calls are silent. Add one in your phone's text-to-speech settings.`}</p>
         ${vlist.length ? `<select class="field" id="voice" aria-label="Voice"><option value="">Automatic${auto.v ? ` (${esc(auto.v.name)})` : ''}</option>${vlist.map(v => `<option value="${esc(v.voiceURI)}" ${S.voice[L.code + L.who.g] === v.voiceURI ? 'selected' : ''}>${esc(v.name)}${voiceGender(v) ? (voiceGender(v) === 'm' ? ' · male' : ' · female') : ''}</option>`).join('')}</select>
         <button class="btn ghost sm" id="vtest" style="margin-top:10px">${I.play}Hear ${esc(L.who.name)}</button>` : ''}</div>
       <div class="card"><h3>English ↔ ${esc(L.name)} mix</h3><p>How much help you get when it's your turn.</p>
@@ -1035,7 +1040,7 @@
     const vs = document.getElementById('voice');
     if (vs) {
       vs.onchange = () => { if (vs.value) S.voice[L.code + L.who.g] = vs.value; else delete S.voice[L.code + L.who.g]; save(); phoneSpeak(script(L, SCENES[0]).turns[0].line.t, L); };
-      document.getElementById('vtest').onclick = () => speak(script(L, SCENES[0]).turns[0].line.t, L);
+      document.getElementById('vtest').onclick = () => phoneSpeak(script(L, SCENES[0]).turns[0].line.t, L);
     }
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
       const k = b.dataset.set, v = b.dataset.v;
@@ -1043,6 +1048,10 @@
       save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
     });
     document.getElementById('opensw').onclick = () => { S.settings.open = !S.settings.open; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
+    const hello = () => speak(script(L, SCENES[0]).turns[0].line.t, L);
+    const st = document.getElementById('studio'), sb = document.getElementById('stest');
+    if (st) st.onchange = () => { S.studio[L.code + L.who.g] = st.value; save(); hello(); };
+    if (sb) sb.onclick = hello;
     const recSw = document.getElementById('recsw');
     if (recSw) recSw.onclick = () => { S.settings.rec = !S.settings.rec; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     const liveSw = document.getElementById('live');
@@ -1099,6 +1108,7 @@
     notFound();
   }
   window.addEventListener('hashchange', () => { picking = false; editTime = false; route(); });
+  cloudReady.then(() => { if (cloud.voice && location.hash === '#/profile') profile(); }); // show the studio voice card once the server has answered
 
   app.addEventListener('click', e => {
     const go = e.target.closest('[data-go]');

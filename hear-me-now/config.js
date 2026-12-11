@@ -3,5 +3,5 @@
  * example "https://hear-me-now.your-name.workers.dev". Leave it empty and every
  * call follows the built-in practice script. */
 window.HMN_CONFIG = {
-  chatUrl: "",
+  chatUrl: "https://hear-me-now.techb54321.workers.dev",
 };

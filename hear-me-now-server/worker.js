@@ -27,9 +27,10 @@ const phrase = {
 const REPLY_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["reply", "you", "note", "suggestions", "done"],
+  required: ["reply", "understood", "you", "note", "suggestions", "done"],
   properties: {
     reply: { ...phrase, description: "What the character says next." },
+    understood: { type: "boolean", description: "False only when the learner's last message is so garbled that its meaning cannot be worked out. True on the opening turn." },
     you: { ...phrase, description: "The learner's last message as a native speaker would have said it. Empty strings on the opening turn." },
     note: { type: "string", description: "One short, kind English sentence on what was fixed in the learner's message. Empty when nothing needed fixing." },
     suggestions: { type: "array", items: phrase, description: "Exactly two short things the learner could say next. Empty when done." },
@@ -57,6 +58,7 @@ How to play it:
 
 What to return each turn:
 - "reply": your next line, with an English translation, and a romanization if ${b.language} is not written in Latin letters.
+- "understood": false only when you truly cannot work out what the learner meant (random words, noise, a different sentence mangled beyond guessing). Then make "reply" a short, friendly request to say it again, repeating your question in simpler words, and leave "you" and "note" empty. Imperfect grammar, a missing word or a stray English word still counts as understood.
 - "you": the learner's last message rewritten the way a native speaker would say what they meant, with translation (and romanization where relevant). If it was already right, repeat it unchanged. On the opening turn, leave its fields empty.
 - "note": if you changed anything that matters in "you", one short encouraging English sentence about the fix (for example: "Almost: 'estoy' is for how you feel, 'soy' for who you are."). Ignore punctuation, capitals and accents lost by speech recognition. Otherwise empty.
 - "suggestions": two short, different things the learner could say next, at their level.

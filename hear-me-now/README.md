@@ -47,6 +47,13 @@ note, and offers two ideas for what to say next. If the server cannot be
 reached, the call falls back to the script. In live calls the text of the
 conversation is sent to that server; nothing else leaves the device.
 
+Spoken replies get a green / yellow / red score and, where the phone can record
+while it listens, a "▶ You" button to hear yourself back. The score measures how
+much of the right sentence the phone's speech recogniser heard (blended with its
+confidence when the browser reports one); it is a guide to being understood, not
+a phoneme-level pronunciation test. A red score starts a short say-it-again
+drill. Recordings never leave the device.
+
 Reminders only fire while the app is open. The Hindi and Arabic scripts
 have not been checked by a native speaker.
 

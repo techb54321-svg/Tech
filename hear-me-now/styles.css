@@ -192,3 +192,13 @@ select.field { appearance: none; }
 .dots::after { content: '…'; animation: dots 1.2s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
 @keyframes dots { to { width: 1.2em; } }
 .item .why { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* ---------- hear yourself + traffic-light score ---------- */
+.score { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; white-space: nowrap; color: #10131a; }
+.score.g { background: #4ade80; } .score.y { background: #facc15; } .score.r { background: #f87171; }
+.heard .score { margin: 0 4px 0 0; }
+.clip { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; white-space: nowrap; background: rgba(0, 0, 0, .28); color: #fff; cursor: pointer; }
+.heard .clip { background: var(--card2); border: 1px solid var(--line); color: var(--ink); margin: 0 4px 0 0; }
+.bub.lost { opacity: .6; }
+.rnd.ghosted { visibility: hidden; }
+div.opt { cursor: default; }

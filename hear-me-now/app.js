@@ -15,7 +15,7 @@
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8, live: true } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -125,13 +125,52 @@
       if (!SR) return done('');
       let out = '';
       rec = new SR(); rec.lang = L.tts; rec.interimResults = false; rec.maxAlternatives = 3;
-      rec.onresult = e => { out = Array.from(e.results[0]).map(a => a.transcript).join(' | '); };
+      rec.onresult = e => { out = Array.from(e.results[0]).map(a => a.transcript).join(' | '); lastConf = e.results[0][0].confidence || 0; };
       rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') out = '!denied'; };
       rec.onend = () => { rec = null; done(out); };
       try { rec.start(); } catch (e) { rec = null; done(''); }
     });
   }
   const stopListening = () => { if (rec) try { rec.abort(); } catch (e) { /* already stopped */ } };
+
+  /* Listen and, where the phone allows both at once, record the learner so they can hear themselves back. */
+  let lastConf = 0, mic = null, recFails = 0;
+  const dropMic = () => { if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; } };
+  async function hear(L) {
+    let mr = null; const chunks = [];
+    if (S.settings.rec && window.MediaRecorder && navigator.mediaDevices) {
+      try { mic = mic || await navigator.mediaDevices.getUserMedia({ audio: true }); mr = new MediaRecorder(mic); mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
+    }
+    lastConf = 0;
+    const text = await listen(L);
+    let clip = '';
+    if (mr) {
+      await new Promise(r => { mr.onstop = r; try { mr.stop(); } catch (e) { r(); } });
+      const ok = text && text !== '!denied';
+      if (ok && chunks.length) clip = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType }));
+      recFails = ok ? 0 : recFails + 1;
+      if (recFails >= 2) { // some phones cannot record and recognise speech together
+        S.settings.rec = false; save(); dropMic(); recFails = 0;
+        toast('This phone can’t record and listen at the same time, so voice playback is now off. Scores still work — try again.');
+      }
+    }
+    return { text, conf: lastConf, clip };
+  }
+  const playClip = url => { hush(); const a = new Audio(url); a.play().catch(() => toast('Could not play the recording.')); };
+  /* Traffic light for how closely the phone heard the sentence. */
+  const tone = x => (x >= 0.8 ? 'g' : x >= 0.55 ? 'y' : 'r');
+  const TONE = { g: 'Clear', y: 'Close', r: 'Hard to hear' };
+  const chip = (x, clip) => `<span class="score ${tone(x)}" title="${TONE[tone(x)]}">${TONE[tone(x)]} · ${Math.round(x * 100)}%</span>${clip ? `<span class="clip" data-clip="${clip}" role="button" aria-label="Play back what you said">▶ You</span>` : ''}`;
+  const hits = (text, target) => { const got = new Set(words(text)); return target.split(' ').map(wd => `<span class="${got.has(words(wd)[0]) ? 'hit' : 'miss'}">${esc(wd)}</span>`).join(' '); };
+  /* "Sorry, I didn't catch that" in each language (Hindi verb agrees with the speaker). */
+  const SORRY = {
+    es: ['Perdona, no te he entendido. ¿Otra vez?'], fr: ['Pardon, je n’ai pas compris. Encore une fois ?'],
+    ja: ['すみません、もう一度お願いします。', 'Sumimasen, mō ichido onegaishimasu.'], it: ['Scusa, non ho capito. Puoi ripetere?'],
+    de: ['Entschuldigung, das habe ich nicht verstanden. Noch einmal?'], pt: ['Desculpa, não percebi. Podes repetir?'],
+    ar: ['عفواً، لم أفهم. مرة أخرى؟', 'Afwan, lam afham. Marra ukhra?'], sv: ['Förlåt, jag förstod inte. En gång till?'],
+    hi: g => (g === 'm' ? ['माफ़ कीजिए, मैं समझा नहीं। फिर से कहिए?', 'Maaf kijiye, main samjha nahin. Phir se kahiye?'] : ['माफ़ कीजिए, मैं समझी नहीं। फिर से कहिए?', 'Maaf kijiye, main samjhi nahin. Phir se kahiye?']),
+  };
+  const sorry = L => { const x = typeof SORRY[L.code] === 'function' ? SORRY[L.code](L.who.g) : SORRY[L.code]; return { t: x[0], rom: x[1] || '', en: 'Sorry, I didn’t catch that. Once more?' }; };
 
   const clean = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\p{M} ]/gu, ' ');
   const words = s => clean(s).split(/\s+/).filter(Boolean);
@@ -332,7 +371,7 @@
   }
 
   let run = 0, tick = null;
-  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); ring(false); }
+  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); dropMic(); ring(false); }
 
   async function runCall(L, sc) {
     const me = ++run, alive = () => me === run;
@@ -353,7 +392,8 @@
       const left = Math.max(0, CALL_SECS - Math.floor((Date.now() - t0) / 1000)), el = document.getElementById('tm');
       if (el) { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; el.classList.toggle('over', !left); }
     }, 500);
-    log.onclick = e => { const b = e.target.closest('.bub'); if (b) b.classList.toggle('show'); };
+    new MutationObserver(() => { log.scrollTop = log.scrollHeight; }).observe(tray, { childList: true }); // keep the newest bubble in view as the tray grows
+    log.onclick = e => { const c = e.target.closest('[data-clip]'); if (c) return playClip(c.dataset.clip); const b = e.target.closest('.bub'); if (b) b.classList.toggle('show'); };
 
     const bubble = (cls, p, extra = '') => {
       const d = document.createElement('button');
@@ -368,13 +408,13 @@
     const reply = turn => new Promise(done => {
       const opts = turn.replies.map(r => Object.assign({ seen: false }, r));
       let mode = S.settings.help === 'none' && !SR ? 'meaning' : S.settings.help;
-      let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false, near = null;
+      let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false, near = null, clip = '';
       const again = opts.length === 1;
-      const pick = (o, voice) => done({ o, voice, clean: !helped && tries <= 1 });
+      const pick = (o, voice, score) => done({ o, voice, score, clip, clean: !helped && tries <= 1 });
       const draw = () => {
         tray.innerHTML = `<div class="lbl"><span>${again ? `Repeat after ${esc(w.name)}` : 'Your turn'}${SR ? ' — say it out loud' : ''}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${near && near.o === o ? near.html : esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this reply">${I.play}</button>`}</div>`; }).join('')}
-          <div class="heard">${listening ? 'Listening…' : heard ? `I heard “${esc(heard)}”. ${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply first, then say it.' : ''}</div>
+          <div class="heard">${listening ? 'Listening…' : heard ? `<span class="score r">Hard to hear</span> I heard “${esc(heard)}”. ${clip ? '<span class="clip" data-clip-t role="button">▶ You</span> ' : ''}${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply first, then say it.' : ''}</div>
           <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
             ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
             <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
@@ -384,13 +424,12 @@
       const judge = (text, voice) => {
         tries++;
         const best = opts.map(o => ({ o, s: similarity(text, o.t, L.code) })).sort((a, b) => b.s - a.s)[0];
-        if (best.s >= PASS(L.code)) return pick(best.o, voice);
+        if (best.s >= PASS(L.code)) return pick(best.o, voice, best.s);
         heard = text.split('|')[0].trim();
         // Show which words of the closest reply were heard, so a beginner knows what to fix.
         near = null;
         if (mode === 'full' && L.code !== 'ja' && best.s > 0) {
-          const got = new Set(words(text));
-          near = { o: best.o, html: best.o.t.split(' ').map(wd => `<span class="${got.has(words(wd)[0]) ? 'hit' : 'miss'}">${esc(wd)}</span>`).join(' ') };
+          near = { o: best.o, html: hits(text, best.o.t) };
         }
         if (tries >= 2 && mode === 'none') { mode = 'meaning'; helped = true; }
         draw();
@@ -398,6 +437,7 @@
       tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) judge(v, false); };
       tray.onclick = async e => {
         const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]'), hb = e.target.closest('[data-h]');
+        if (e.target.closest('[data-clip-t]')) return playClip(clip);
         if (hb) return speak(opts[+hb.dataset.h].t, L, { me: true });
         if (ob) {
           const o = opts[+ob.dataset.o];
@@ -413,11 +453,11 @@
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; heard = ''; draw();
-          const text = await listen(L);
-          listening = false;
+          const h = await hear(L), text = h.text;
+          listening = false; clip = h.clip;
           if (!alive()) return;
           if (text === '!denied') { toast('Microphone is blocked — tap a reply or type instead.'); return draw(); }
-          if (!text) return draw();
+          if (!text) { heard = '…'; near = null; draw(); return theySay(sorry(L)); }
           judge(text, true);
         }
       };
@@ -446,7 +486,7 @@
     /* The learner says anything they like; suggestions are there if they get stuck. */
     const free = (line, ideas) => new Promise(done => {
       const opts = ideas.map(o => Object.assign({ seen: false }, o));
-      let mode = S.settings.help, typing = !SR, listening = false, msg = '';
+      let mode = S.settings.help, typing = !SR, listening = false, msg = '', lost = 0;
       const draw = () => {
         tray.innerHTML = `<div class="lbl"><span>Your turn — ${SR ? 'say anything' : 'type anything'}</span>${mode === 'none' && opts.length ? '<button class="link" data-t="hint">Stuck?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt idea ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this idea">${I.play}</button>`}</div>`; }).join('')}
@@ -459,7 +499,8 @@
       };
       tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) done({ text: v, voice: false }); };
       tray.onclick = async e => {
-        const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]'), hb = e.target.closest('[data-h]');
+        const ob = e.target.closest('[data-o]'), tb = e.target.closest('[data-t]'), hb = e.target.closest('[data-h]'), cb = e.target.closest('[data-clip]');
+        if (cb) return playClip(cb.dataset.clip);
         if (hb) return speak(opts[+hb.dataset.h].t, L, { me: true });
         if (ob) {
           const o = opts[+ob.dataset.o];
@@ -475,20 +516,60 @@
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; msg = ''; draw();
-          const text = await listen(L);
+          const h = await hear(L), text = h.text;
           listening = false;
           if (!alive()) return;
           if (text === '!denied') { typing = true; msg = 'Microphone is blocked — type your reply instead.'; return draw(); }
-          if (!text) { msg = 'I didn’t catch that — tap the mic and try again.'; return draw(); }
-          done({ text: text.split('|')[0].trim(), voice: true });
+          // Nothing heard, or the phone was only guessing: the character asks again.
+          if (!text || (h.conf > 0 && h.conf < 0.4)) {
+            lost++;
+            if (lost >= 2) { typing = true; if (mode === 'none') mode = 'full'; }
+            msg = `<span class="score r">Hard to hear</span> ${text ? `I heard “${esc(text.split('|')[0].trim())}”, but I'm not sure. ` : ''}${h.clip ? `<span class="clip" data-clip="${h.clip}" role="button">▶ You</span> ` : ''}${lost >= 2 ? 'Try once more, type it, or tap an idea.' : 'Say it again, a little slower and closer to the phone.'}`;
+            draw(); return theySay(sorry(L));
+          }
+          done({ text: text.split('|')[0].trim(), all: text, conf: h.conf, clip: h.clip, voice: true });
         }
       };
       draw();
     });
 
+    /* A red score: hear the sentence said properly, then try it again (twice at most). */
+    const drill = target => new Promise(done => {
+      let tries = 0, res = null, listening = false;
+      const draw = () => {
+        tray.innerHTML = `<div class="lbl"><span>Let’s say that one again</span><button class="link" data-t="skip">Skip</button></div>
+          <div class="optrow"><div class="opt idea"><span class="tx"${dirOf(L)}>${res && res.html ? res.html : esc(target.t)}</span>${romLine(target)}<small>${esc(target.en)}</small></div><button class="play" data-t="model" aria-label="Hear it">${I.play}</button></div>
+          <div class="heard">${listening ? 'Listening…' : res ? res.msg : `Listen to ${esc(w.name)}, then tap the mic and repeat.`}</div>
+          <div class="ctl"><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button><button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Say it">${I.mic}</button>
+            ${res && res.clip ? `<button class="rnd" data-clip="${res.clip}" aria-label="Play back what you said">▶</button>` : '<span class="rnd ghosted"></span>'}</div>`;
+      };
+      tray.onsubmit = null;
+      tray.onclick = async e => {
+        const cb = e.target.closest('[data-clip]'), tb = e.target.closest('[data-t]');
+        if (cb) return playClip(cb.dataset.clip);
+        if (!tb || listening) return;
+        const t = tb.dataset.t;
+        if (t === 'skip') { hush(); return done(''); }
+        if (t === 'model' || t === 'slow') return theySay(target, t === 'slow');
+        hush(); listening = true; draw();
+        const h = await hear(L);
+        listening = false;
+        if (!alive()) return;
+        if (h.text === '!denied') return done('');
+        tries++;
+        const x = h.text ? similarity(h.text, target.t, L.code) : 0, c = tone(x), end = c !== 'r' || tries >= 2;
+        res = { clip: h.clip, html: h.text && L.code !== 'ja' ? hits(h.text, target.t) : '',
+          msg: `<span class="score ${c}">${TONE[c]} · ${Math.round(x * 100)}%</span> ` + (c === 'g' ? 'That was clear!' : c === 'y' ? 'Close — you’d be understood.' : end ? 'Good effort. It will come back in review.' : 'Not quite — listen again and have another go.') };
+        draw();
+        if (c === 'r' && !end) return theySay(target, true);
+        await wait(1500); done(c);
+      };
+      draw(); theySay(target);
+    });
+
     /* Returns true when the call was held live, false when the scripted call should run instead. */
     const live = async () => {
-      const steps = document.getElementById('steps'), history = [];
+      const steps = document.getElementById('steps'), history = []; let lostTurns = 0;
       const thinking = () => { tray.innerHTML = `<div class="lbl"><span class="dots">${esc(w.name)} is thinking</span></div>`; };
       steps.innerHTML = '<i></i>'.repeat(LIVE_TURNS);
       thinking();
@@ -520,21 +601,37 @@
           toast(`Lost the line to ${w.name} — saving what you practised.`);
           return true;
         }
+        // The character could not make sense of it: mark it red and give the turn back.
+        if (r.understood === false && !r.done && lostTurns < 3) {
+          lostTurns++; n--;
+          mine.classList.add('lost');
+          mine.insertAdjacentHTML('beforeend', `<span class="score r">Not understood</span>${a.clip ? `<span class="clip" data-clip="${a.clip}" role="button">▶ You</span>` : ''}`);
+          continue;
+        }
         // What the learner meant, said the native way, plus a short note when something was fixed.
         const you = ph(r.you), fixed = !a.idea && !!r.note && !!you.t;
+        // Score: how much of the right sentence the phone heard, blended with how sure it was.
+        const sim = a.voice && you.t ? similarity(a.all, you.t, L.code) : null;
+        const score = !a.voice ? null : sim === null ? (a.conf || null) : a.conf > 0 ? 0.65 * sim + 0.35 * a.conf : sim;
         const kept = a.idea || (you.t ? you : { t: a.text, en: '', rom: '' });
         const gain = 10 + (a.voice ? 5 : 0) + (!a.idea && !fixed ? 5 : 0);
         st.xp += gain; if (a.voice) st.voice++;
         spoke();
         if (kept.en) st.lines.push({ t: kept.t, en: kept.en, rom: kept.rom, hard: fixed, note: fixed ? r.note : '' });
         if (!a.idea && you.en) mine.querySelector('small').textContent = you.en;
-        mine.insertAdjacentHTML('beforeend', `<span class="xp">+${gain}</span>`);
+        mine.insertAdjacentHTML('beforeend', `<span class="xp">+${gain}</span>${score === null ? '' : chip(score, a.clip)}`);
         if (fixed) {
           const f = document.createElement('div'); f.className = 'fix';
           f.innerHTML = `<b${dirOf(L)}>${esc(you.t)}</b>${romLine(you)}<span>${esc(r.note)}</span>`;
           mine.after(f); log.scrollTop = log.scrollHeight;
         }
         steps.children[n - 1].classList.add('on');
+        if (score !== null && tone(score) === 'r' && you.t && SR) {
+          const c = await drill(you);
+          if (!alive()) return true;
+          if (c === 'g' || c === 'y') st.xp += 5;
+          const last = st.lines[st.lines.length - 1]; if (last && c !== 'g') last.hard = true;
+        }
       }
       return true;
     };
@@ -566,7 +663,7 @@
       st.xp += gain; if (r.voice) st.voice++;
       spoke();
       st.lines.push({ t: r.o.t, en: r.o.en, rom: r.o.rom, hard: !r.clean && S.settings.help !== 'full' });
-      bubble('me', r.o, `<span class="xp">+${gain}</span>`);
+      bubble('me', r.o, `<span class="xp">+${gain}</span>${r.voice ? chip(r.score, r.clip) : ''}`);
       document.getElementById('steps').children[i].classList.add('on');
       tray.innerHTML = '';
       if (!r.voice) await speak(r.o.t, L, { me: true }); else await wait(350); // model the pronunciation when the reply was tapped
@@ -678,6 +775,8 @@
         ${!SR ? '<p style="margin-top:10px;font-size:13px">This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.</p>' : ''}</div>
       ${CHAT_URL ? `<div class="card"><div class="rowh"><h3>Live conversation</h3><button class="switch ${S.settings.live ? 'on' : ''}" id="live" role="switch" aria-checked="${S.settings.live}" aria-label="Live conversation"><i></i></button></div>
         <p>${esc(L.who.name)} listens to whatever you say, answers it, and gently polishes your sentences. Needs an internet connection; what you say in the call is sent to the conversation server. Off, or offline, calls follow the practice script. First words is always scripted.</p></div>` : ''}
+      ${SR ? `<div class="card"><div class="rowh"><h3>Play back my voice</h3><button class="switch ${S.settings.rec ? 'on' : ''}" id="recsw" role="switch" aria-checked="${S.settings.rec}" aria-label="Play back my voice"><i></i></button></div>
+        <p>Records each reply so you can tap ▶ You and compare yourself with ${esc(L.who.name)}. Recordings stay on this phone and vanish when the call ends. Each spoken reply also gets a green, yellow or red score for how clearly the phone could hear the sentence — a guide, not a pronunciation exam.</p></div>` : ''}
       <div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
         <p>${canNotify ? 'A notification when a friend rings and the app is in the background. The app has to be open or installed and running — it cannot wake a closed phone.' : 'This browser does not support notifications.'}</p></div>
       <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>
@@ -694,6 +793,8 @@
       if (k === 'goal') S.goal = +v; else S.settings[k] = k === 'pace' ? +v : v;
       save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
     });
+    const recSw = document.getElementById('recsw');
+    if (recSw) recSw.onclick = () => { S.settings.rec = !S.settings.rec; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     const liveSw = document.getElementById('live');
     if (liveSw) liveSw.onclick = () => { S.settings.live = !S.settings.live; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     document.getElementById('remind').onclick = async () => {

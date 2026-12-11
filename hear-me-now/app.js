@@ -12,10 +12,22 @@
   const TTS = 'speechSynthesis' in window;
   const CHAT_URL = ((window.HMN_CONFIG || {}).chatUrl || '').replace(/\/+$/, '');
   const LIVE_TURNS = 6;
+  /* What the conversation server offers (studio voices need their own key there). */
+  const cloud = { voice: false };
+  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; }).catch(() => { /* offline: built-in voices */ });
+  async function post(path, body, ms = 25000) {
+    if (!CHAT_URL) return null;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const res = await fetch(CHAT_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+      return res.ok ? await res.json() : null;
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+  }
+  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, lessons: {}, memo: {}, words: {}, heard: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -37,8 +49,19 @@
   const doneCount = (code, id) => (S.done[code] || {})[id] || 0;
   const dayCount = () => (S.day.d === today() ? S.day.n : 0);
 
+  /* The course: lessons in order. A live lesson needs the conversation server. */
+  const ORDER = COURSE.flatMap(u => u.ids).map(id => SCENES.find(x => x.id === id));
+  const usable = sc => !sc.live || !!CHAT_URL;
+  const unlocked = (code, id) => {
+    if (S.settings.open || doneCount(code, id)) return true;
+    for (const x of ORDER) { if (x.id === id) return usable(x); if (usable(x) && !doneCount(code, x.id)) return false; }
+    return false;
+  };
+  const doneLessons = code => ORDER.filter(x => doneCount(code, x.id)).length;
+
   /* One turn = the character's line plus two replies the learner can give. */
   function script(L, sc) {
+    if (sc.live) return { turns: (S.lessons[L.code + '-' + sc.id] || []).map(p => ({ line: p, replies: [p] })), closing: null }; // repeat-after-me fallback
     const t = L.s[sc.id], r = L.r && L.r[sc.id], x = (L.enx && L.enx[sc.id]) || {};
     const at = i => ({ t: fill(t[i], L), en: fill(x[i] || sc.en[i], L), rom: r ? fill(r[i], L) : '' });
     if (sc.repeat) return { turns: t.slice(0, -1).map((_, i) => ({ line: at(i), replies: [at(i)] })), closing: at(t.length - 1) };
@@ -100,7 +123,41 @@
   LANGS.forEach(L => Object.defineProperty(L, 'who', { get: () => charFor(L) }));
   const otherChar = L => L.chars[1 - L.chars.indexOf(L.who)];
 
-  function speak(text, L, opts = {}) {
+  /* Studio voices: one shared player (phones only let a tapped element play sound). */
+  const player = new Audio(), clips = new Map();
+  let playerDone = null, speakNo = 0, voiceFails = 0;
+  document.addEventListener('pointerdown', function unlock() {
+    document.removeEventListener('pointerdown', unlock);
+    if (!player.src) { player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; player.play().catch(() => { /* still locked */ }); }
+  });
+  async function cloudSpeak(text, L, opts) {
+    if (!cloud.voice || voiceFails >= 3 || text.length > 300 || !navigator.onLine) return false;
+    const me = ++speakNo, g = opts.me ? otherChar(L).g : L.who.g, key = L.code + g + text;
+    let url = clips.get(key);
+    if (!url) {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const res = await fetch(`${CHAT_URL}/speak?l=${L.code}&g=${g}&t=${encodeURIComponent(text)}`, { signal: ctl.signal });
+        if (!res.ok) { voiceFails++; return false; }
+        url = URL.createObjectURL(await res.blob()); clips.set(key, url); voiceFails = 0;
+      } catch (e) { voiceFails++; return false; } finally { clearTimeout(timer); }
+      if (me !== speakNo) return true; // something else started talking, or the call ended, while this was loading
+    }
+    return new Promise(done => {
+      if (playerDone) playerDone();
+      const fin = ok => { if (playerDone !== stop) return; playerDone = null; player.onended = player.onerror = null; done(ok); };
+      const stop = () => { player.pause(); fin(true); };
+      playerDone = stop;
+      player.onended = () => fin(true); player.onerror = () => fin(false);
+      player.src = url; player.playbackRate = Math.max(0.7, Math.min(1, S.settings.pace + 0.1)) * (opts.slow ? 0.75 : 1);
+      player.play().catch(() => fin(false));
+    });
+  }
+  async function speak(text, L, opts = {}) {
+    if (await cloudSpeak(text, L, opts)) return;
+    return phoneSpeak(text, L, opts);
+  }
+  function phoneSpeak(text, L, opts = {}) {
     return new Promise(done => {
       const rate = S.settings.pace * (opts.slow ? 0.7 : 1);
       const guess = Math.max(1200, text.length * (L.code === 'ja' ? 190 : 85) / rate);
@@ -117,7 +174,7 @@
       speechSynthesis.speak(u);
     });
   }
-  const hush = () => { if (TTS) speechSynthesis.cancel(); };
+  const hush = () => { speakNo++; if (playerDone) playerDone(); if (TTS) speechSynthesis.cancel(); };
 
   let rec = null;
   function listen(L) {
@@ -249,6 +306,37 @@
     <a href="#/" class="${on === 'home' ? 'on' : ''}">${I.home}Calls</a>
     <a href="#/phrases" class="${on === 'phrases' ? 'on' : ''}">${I.book}Phrases</a>
     <a href="#/profile" class="${on === 'profile' ? 'on' : ''}">${I.user}Stats</a></nav>`;
+  /* Wrap each word so it can be tapped for its meaning (Japanese has no spaces, so use the browser's word finder). */
+  const wordsHtml = (t, L) => {
+    try { return Array.from(new Intl.Segmenter(L.code, { granularity: 'word' }).segment(t)).map(x => (x.isWordLike ? `<span class="w">${esc(x.segment)}</span>` : esc(x.segment))).join(''); }
+    catch (e) { return t.split(' ').map(x => `<span class="w">${esc(x)}</span>`).join(' '); }
+  };
+  async function wordSheet(host, wd, sentence, L) {
+    host.querySelectorAll('.wsheet').forEach(x => x.remove());
+    const k = L.code + '|' + wd.toLowerCase(), el = document.createElement('div');
+    let info = S.words[k], failed = false;
+    el.className = 'wsheet'; host.appendChild(el);
+    const draw = () => {
+      const saved = info && S.deck[L.code + '|' + info.base];
+      el.innerHTML = `<button class="x" data-w="close" aria-label="Close">×</button><div class="wd"${dirOf(L)}>${esc(wd)}</div>
+        <div class="mean">${info ? `${esc(info.meaning)}${info.base && info.base.toLowerCase() !== wd.toLowerCase() ? ` <small>· from <b${dirOf(L)}>${esc(info.base)}</b></small>` : ''}` : failed ? 'Could not look that up just now.' : CHAT_URL ? '<span class="think">Looking it up</span>' : 'Word meanings need an internet connection to the conversation server.'}</div>
+        ${info && info.note ? `<div class="why">${esc(info.note)}</div>` : ''}
+        <div class="two"><button class="btn ghost sm" data-w="say">${I.play}Hear it</button>${info ? `<button class="btn sm" data-w="save" ${saved ? 'disabled' : ''}>${saved ? '✓ Saved' : '＋ Save word'}</button>` : ''}</div>`;
+    };
+    el.onclick = e => {
+      const b = e.target.closest('[data-w]'); if (!b) return;
+      if (b.dataset.w === 'close') el.remove();
+      else if (b.dataset.w === 'say') speak(wd, L);
+      else if (info) { S.deck[L.code + '|' + info.base] = { lang: L.code, t: info.base, en: info.meaning, rom: '', box: 0, due: Date.now() }; save(); draw(); toast('Saved to your phrases.'); }
+    };
+    draw(); speak(wd, L);
+    if (!info && CHAT_URL) {
+      const v = await post('/word', { language: L.name, word: wd, sentence }, 15000);
+      if (!el.isConnected) return;
+      if (v && v.meaning) { info = S.words[k] = { meaning: v.meaning, base: v.base || wd, note: v.note || '' }; save(); } else failed = true;
+      draw();
+    }
+  }
   const romLine = p => (p.rom ? `<span class="rom">${esc(p.rom)}</span>` : '');
   const dirOf = L => (L.rtl ? ' dir="rtl"' : '');
 
@@ -258,7 +346,7 @@
     return `${day} · ${time}`;
   }
   function scheduleNext(ts) { S.next = ts || Date.now() + DAY; save(); }
-  const nextScene = (code = S.lang) => SCENES.find(s => !doneCount(code, s.id)) || SCENES.slice().sort((a, b) => doneCount(code, a.id) - doneCount(code, b.id))[0];
+  const nextScene = (code = S.lang) => ORDER.find(x => usable(x) && !doneCount(code, x.id)) || ORDER.filter(usable).sort((a, b) => doneCount(code, a.id) - doneCount(code, b.id))[0];
 
   /* ---------- quiz card (used in calls and in review sessions) ---------- */
   function quiz(host, card, label) {
@@ -311,11 +399,12 @@
       <p class="hero-s">A native speaker calls. You pick up, chat, hang up — fluent a little sooner than yesterday.</p>
       <div class="lbl">Pick your language</div>
       <div class="langs" role="listbox" aria-label="Language">${LANGS.map(l => `<button role="option" aria-selected="${l.code === L.code}" class="lang ${l.code === L.code ? 'on' : ''}" data-lang="${l.code}">
-        <span class="fl">${l.flag}</span>${esc(l.name)}<span class="dots">${SCENES.map(s => `<i class="${doneCount(l.code, s.id) ? 'on' : ''}"></i>`).join('')}</span></button>`).join('')}</div>
+        <span class="fl">${l.flag}</span>${esc(l.name)}<span class="cnt">${doneLessons(l.code)}/${ORDER.length}</span></button>`).join('')}</div>
       <div class="caller">${face(L, 'lg')}</div>
       <div class="lbl dot">Your next call</div>
       <h2 class="who-t"><em>${esc(w.name)}</em> would love to hear from you</h2>
       <p class="who-s">From ${esc(w.city)} · speaks ${esc(L.name)} · <button class="inl" data-act="swap">talk to ${esc(otherChar(L).name)} instead</button></p>
+      <button class="lesson-now" data-act="pick"><span class="em">${sc.emoji}</span><span><small>Unit ${COURSE.findIndex(u => u.ids.includes(sc.id)) + 1} · lesson ${ORDER.indexOf(sc) + 1} of ${ORDER.length}</small><b>${esc(sc.title)}</b></span><span class="bar"><i style="width:${Math.round(doneLessons(L.code) / ORDER.length * 100)}%"></i></span></button>
       <button class="btn big" data-act="pick">${I.phone}${first ? 'Start my first call' : 'Start a call'}</button>
       <p class="fine">Two minutes · no judgment · no account needed</p>
       <div class="card when"><div><div class="lbl">${esc(w.name)} will ring you</div><b>${fmtWhen(S.next)}</b></div>
@@ -328,27 +417,91 @@
     ${picking ? `<div class="scrim" data-close><div class="sheet" role="dialog" aria-label="Choose a scene">
         <div class="caller sm">${face(L, 'md')}</div>
         <div class="lbl" style="text-align:center">Your call · ${esc(L.name)}</div>
-        <h2 class="pick-t">What do you want to talk about with <em>${esc(w.name)}</em>?</h2>
-        ${SCENES.map(s => `<button class="scene ${s.id === sc.id ? 'on' : ''}" data-scene="${s.id}"><span class="em">${s.emoji}</span>
-          <span><b>${esc(s.title)}</b><small>${esc(fill(s.desc, L))}</small></span>${doneCount(L.code, s.id) ? `<span class="tick">✓ ${doneCount(L.code, s.id)}×</span>` : ''}</button>`).join('')}
-        <button class="btn big" data-go="#/call/${L.code}-${sc.id}">${I.phone}Start the call · 2 min</button>
-        <a class="btn ghost wide" href="#/prep/${L.code}-${sc.id}">🎧 Warm up first — hear the phrases</a>
+        <h2 class="pick-t">Your ${esc(L.name)} course with <em>${esc(w.name)}</em></h2>
+        <div class="course">${COURSE.map((u, ui) => `<div class="lbl unit">Unit ${ui + 1} · ${esc(u.title)}</div>` + u.ids.map(id => { const x = scene(id), ok = unlocked(L.code, id), n = doneCount(L.code, id);
+          return `<button class="scene ${id === sc.id ? 'on' : ''} ${ok ? '' : 'locked'}" data-scene="${id}" ${ok ? '' : 'disabled'}><span class="em">${ok ? x.emoji : '🔒'}</span>
+          <span><b>${esc(x.title)}</b><small>${ok ? esc(fill(x.desc, L)) : usable(x) ? 'Finish the lesson before this one to unlock it.' : 'Needs the conversation server.'}</small></span>${n ? `<span class="tick">✓ ${n}×</span>` : ''}</button>`; }).join('')).join('')}</div>
+        <div class="sheet-foot"><button class="btn big" data-go="#/call/${L.code}-${sc.id}">${I.phone}${sc.emoji} Start the call · 2 min</button>
+        <a class="btn ghost wide" href="#/prep/${L.code}-${sc.id}">📖 Lesson first — learn the phrases</a>
         ${S.recaps[L.code + '-' + sc.id] ? `<a class="link" href="#/recap/${L.code}-${sc.id}">See your last recap of this scene</a>` : ''}
-        <button class="link" data-close>Back</button></div></div>` : ''}`;
+        <button class="link" data-close>Back</button></div></div></div>` : ''}`;
     const w2 = document.getElementById('when');
     if (w2) w2.onchange = () => { const t = new Date(w2.value).getTime(); if (t > Date.now()) { scheduleNext(t); toast(`${w.name} will call ${fmtWhen(t)}.`); } else toast('Pick a time in the future.'); };
   }
 
-  /* ---------- warm-up: hear and try every phrase before the phone rings ---------- */
-  function prep(L, sc) {
-    const sp = script(L, sc), w = L.who, id = L.code + '-' + sc.id;
+  /* The phrases a lesson teaches: from its script, or written by the server for a live lesson (then kept). */
+  async function lessonPhrases(L, sc) {
+    const k = L.code + '-' + sc.id;
+    if (!sc.live) { const out = []; script(L, sc).turns.forEach(t => { out.push(t.line); if (!sc.repeat) out.push(...t.replies); }); return out; }
+    if (S.lessons[k]) return S.lessons[k];
+    const v = await post('/lesson', { language: L.name, title: sc.title, goal: sc.goal });
+    if (!v || !Array.isArray(v.phrases) || v.phrases.length < 3) return null;
+    S.lessons[k] = v.phrases.map(x => ({ t: x.text, en: x.translation, rom: x.romanization || '' })); save();
+    return S.lessons[k];
+  }
+
+  /* ---------- listening practice: hear a phrase, pick what it means ---------- */
+  async function listenQuiz(L, sc) {
+    const id = L.code + '-' + sc.id, here = location.hash, w = L.who;
+    app.innerHTML = `<main class="page"><a class="back" href="#/prep/${id}">← Back</a><div class="hero">${face(L, 'md')}<h1>Listening practice</h1><p class="think">Getting ready</p></div></main>`;
+    const all = await lessonPhrases(L, sc);
+    if (location.hash !== here) return;
+    const pool = (all || []).filter((x, i, a) => x.en && a.findIndex(y => y.en === x.en) === i);
+    if (pool.length < 3) { app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="empty">${face(L, 'md')}<h2>Could not load this lesson</h2><p>Listening practice for this lesson needs an internet connection.</p><a class="btn" href="#/">Home</a></div></main>`; return; }
+    const qs = shuffle(pool).slice(0, Math.min(6, pool.length));
+    let i = 0, right = 0;
+    const ask = () => {
+      const q = qs[i], opts = shuffle([q].concat(shuffle(pool.filter(x => x !== q)).slice(0, 2)));
+      let picked = -1;
+      const draw = () => {
+        app.innerHTML = `<main class="page"><a class="back" href="#/prep/${id}">← Back</a>
+          <div class="hero">${face(L, 'md')}<h1>What did ${esc(w.name)} say?</h1><p>${sc.emoji} ${esc(sc.title)} · ${i + 1} of ${qs.length}</p></div>
+          <div class="two"><button class="btn ghost" data-l="again">${I.play}Again</button><button class="btn ghost" data-l="slow">🐢 Slowly</button></div>
+          <div class="quizopts">${opts.map((o, j) => `<button class="scene ${picked < 0 ? '' : o === q ? 'right' : j === picked ? 'wrong' : 'dim'}" data-a="${j}" ${picked < 0 ? '' : 'disabled'}><span><b>${esc(o.en)}</b></span></button>`).join('')}</div>
+          ${picked < 0 ? '<p class="fine">Listen as often as you like, then tap the meaning.</p>' : `<div class="card"><div class="lbl">${opts[picked] === q ? 'Yes! You heard' : 'It was'}</div><div class="es"${dirOf(L)}>${esc(q.t)}</div>${romLine(q)}<div class="en">${esc(q.en)}</div></div>
+            <button class="btn big" data-l="next">${i + 1 < qs.length ? 'Next' : 'See my score'}</button>`}</main>`;
+        app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+          picked = +b.dataset.a;
+          if (opts[picked] === q) { right++; S.xp += 3; touchStreak(); save(); }
+          draw();
+        });
+        app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+          const t = b.dataset.l;
+          if (t === 'next') { i++; return i < qs.length ? ask() : done(); }
+          speak(q.t, L, { slow: t === 'slow' });
+        });
+      };
+      draw(); speak(q.t, L);
+    };
+    const done = () => {
+      hush();
+      S.heard[id] = Math.max(S.heard[id] || 0, right); save();
+      app.innerHTML = `<main class="page"><div class="hero">${face(L, 'md')}<h1>${right === qs.length ? 'Perfect ear!' : right >= qs.length / 2 ? 'Good listening!' : 'Keep at it!'}</h1><p>You understood ${right} of ${qs.length}. +${right * 3} XP</p></div>
+        <a class="btn big" href="#/call/${id}">${I.phone}Now take the call</a>
+        <div class="two"><button class="btn ghost" id="relisten">Listen again</button><a class="btn ghost" href="#/prep/${id}">Back to the lesson</a></div></main>`;
+      document.getElementById('relisten').onclick = () => listenQuiz(L, sc);
+    };
+    ask();
+  }
+
+  /* ---------- lesson page: hear and try every phrase before the phone rings ---------- */
+  async function prep(L, sc) {
+    const here = location.hash;
+    if (sc.live && !S.lessons[L.code + '-' + sc.id]) {
+      app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="hero">${face(L, 'md')}<h1>${sc.emoji} ${esc(sc.title)}</h1><p class="think">${esc(L.who.name)} is preparing your lesson</p></div></main>`;
+      const got = await lessonPhrases(L, sc);
+      if (location.hash !== here) return;
+      if (!got) { app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="empty">${face(L, 'md')}<h2>Could not load this lesson</h2><p>It needs an internet connection. You can still take the call.</p><button class="btn" id="retry">Try again</button><a class="btn ghost" href="#/call/${L.code}-${sc.id}">Call ${esc(L.who.name)}</a></div></main>`; document.getElementById('retry').onclick = () => prep(L, sc); return; }
+    }
+    const sp = script(L, sc), w = L.who, id = L.code + '-' + sc.id, rep = sc.repeat || sc.live;
     const said = [];
     const row = (p, me) => { said.push({ p, me }); return `<div class="item"><div class="tx"><div class="es"${dirOf(L)}>${esc(p.t)}</div>${romLine(p)}<div class="en">${esc(p.en)}</div></div>
       <button class="play" data-say="${said.length - 1}" aria-label="Hear it">${I.play}</button><button class="play" data-slow="${said.length - 1}" aria-label="Hear it slowly">🐢</button></div>`; };
     app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a>
-      <div class="hero">${face(L, 'md')}<h1>Warm up</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}. Tap to listen, say each one out loud, then take the call.</p></div>
-      ${sp.turns.map((t, i) => `<div class="sect"><h2>${sc.repeat ? `Word ${i + 1}` : `${esc(w.name)} asks`}</h2><span>${i + 1} of ${sp.turns.length}</span></div>
-        <div class="list">${sc.repeat ? row(t.line, false) : row(t.line, false) + `<div class="item sub-h">You can answer</div>` + t.replies.map(r => row(r, true)).join('')}</div>`).join('')}
+      <div class="hero">${face(L, 'md')}<h1>${sc.emoji} ${esc(sc.title)}</h1><p>Step 1: tap to listen and say each one out loud. Step 2: test your ear. Step 3: take the call with ${esc(w.name)}.</p></div>
+      ${sp.turns.map((t, i) => `<div class="sect"><h2>${rep ? `Phrase ${i + 1}` : `${esc(w.name)} asks`}</h2><span>${i + 1} of ${sp.turns.length}</span></div>
+        <div class="list">${rep ? row(t.line, false) : row(t.line, false) + `<div class="item sub-h">You can answer</div>` + t.replies.map(r => row(r, true)).join('')}</div>`).join('')}
+      <a class="btn ghost wide" href="#/listen/${id}">🎧 Listening practice${S.heard[id] !== undefined ? ` · best ${S.heard[id]}` : ''}</a>
       <a class="btn big" href="#/call/${id}">${I.phone}I'm ready — call me</a>
     </main>`;
     const play = (i, slow) => speak(said[i].p.t, L, { me: said[i].me, slow });
@@ -362,7 +515,7 @@
     app.innerHTML = `<div class="call ringing">
       <div class="hd"><small>${scheduled ? 'Right on time' : 'Incoming call'}</small><h1>${esc(w.name)}</h1><p>${esc(w.city)} · ${esc(L.name)}</p></div>
       <div class="ringwrap">${face(L, 'xl')}</div>
-      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b>${CHAT_URL && S.settings.live && !sc.repeat ? '<em>✨ Live conversation — say anything</em>' : ''}</div>
+      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b>${CHAT_URL && (S.settings.live || sc.live) && !sc.repeat ? '<em>✨ Live conversation — say anything</em>' : ''}</div>
       <div class="answer"><button class="rb" data-go="#/"><i class="no">${I.hang}</i>Decline</button>
         <button class="rb" id="accept"><i class="yes">${I.phone}</i>Answer</button></div></div>`;
     document.getElementById('accept').onclick = () => { ring(false); runCall(L, sc); };
@@ -382,7 +535,7 @@
       <div class="live">${face(L, 'sm')}<div><div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.city)} · ${esc(L.name)}</div></div>
         <div class="tm" id="tm">2:00</div><button class="hang" id="hang" aria-label="End call">${I.hang}</button></div>
       <div class="steps" id="steps">${sp.turns.map(() => '<i></i>').join('')}</div>
-      <div class="log" id="log"><div class="note">${sc.emoji} ${esc(sc.title)} · tap a bubble to translate</div></div>
+      <div class="log" id="log"><div class="note">${sc.emoji} ${esc(sc.title)} · tap a word for its meaning</div></div>
       <div class="tray" id="tray"></div></div>`;
     const root = app.firstElementChild, log = document.getElementById('log'), tray = document.getElementById('tray');
     const portrait = root.querySelector('.face');
@@ -393,12 +546,13 @@
       if (el) { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; el.classList.toggle('over', !left); }
     }, 500);
     new MutationObserver(() => { log.scrollTop = log.scrollHeight; }).observe(tray, { childList: true }); // keep the newest bubble in view as the tray grows
-    log.onclick = e => { const c = e.target.closest('[data-clip]'); if (c) return playClip(c.dataset.clip); const b = e.target.closest('.bub'); if (b) b.classList.toggle('show'); };
+    log.onclick = e => { const c = e.target.closest('[data-clip]'); if (c) return playClip(c.dataset.clip); const wd = e.target.closest('.w'); if (wd) return wordSheet(root, wd.textContent, wd.closest('.bub').dataset.t, L); const b = e.target.closest('.bub'); if (b) b.classList.toggle('show'); };
 
     const bubble = (cls, p, extra = '') => {
       const d = document.createElement('button');
       d.className = 'bub ' + cls;
-      d.innerHTML = `<span${dirOf(L)}>${esc(p.t)}</span>${extra}${romLine(p)}<small>${esc(p.en)}</small>`;
+      d.dataset.t = p.t;
+      d.innerHTML = `<span${dirOf(L)}>${cls === 'them' ? wordsHtml(p.t, L) : esc(p.t)}</span>${extra}${romLine(p)}<small>${esc(p.en)}</small>`;
       if (S.settings.help === 'full' && cls === 'them') d.classList.add('show');
       log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
     };
@@ -465,10 +619,12 @@
     });
 
     /* ---------- live conversation: the character's lines come from the server ---------- */
-    const liveOn = CHAT_URL && S.settings.live && !sc.repeat;
+    const liveOn = CHAT_URL && (S.settings.live || sc.live) && !sc.repeat, liveHist = [];
+    const level = { full: 'beginner', meaning: 'normal', none: 'challenge' }[S.settings.help];
     const ask = async (history, last) => {
       const body = JSON.stringify({ language: L.name, character: w.name, city: w.city, gender: w.g, scene: `${sc.title}. ${fill(sc.desc, L)}`,
-        learner: S.name || '', level: { full: 'beginner', meaning: 'normal', none: 'challenge' }[S.settings.help], maxTurns: LIVE_TURNS, last, history });
+        learner: S.name || '', level, maxTurns: LIVE_TURNS, last, history,
+        goal: sc.goal || '', focus: sc.live ? (S.lessons[id] || []).map(p => p.t) : [], memory: S.memo[L.code] || '' });
       for (let go = 0; go < 2; go++) {
         const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
         try {
@@ -569,15 +725,15 @@
 
     /* Returns true when the call was held live, false when the scripted call should run instead. */
     const live = async () => {
-      const steps = document.getElementById('steps'), history = []; let lostTurns = 0;
-      const thinking = () => { tray.innerHTML = `<div class="lbl"><span class="dots">${esc(w.name)} is thinking</span></div>`; };
+      const steps = document.getElementById('steps'), history = liveHist; let lostTurns = 0;
+      const thinking = () => { tray.innerHTML = `<div class="lbl"><span class="think">${esc(w.name)} is thinking</span></div>`; };
       steps.innerHTML = '<i></i>'.repeat(LIVE_TURNS);
       thinking();
       let r = await ask(history, false);
       if (!alive()) return true;
       if (!r) return false;
       root.classList.add('is-live');
-      log.firstElementChild.textContent = `${sc.emoji} ${sc.title} · live conversation · tap a bubble to translate`;
+      log.firstElementChild.textContent = `${sc.emoji} ${sc.title} · live conversation · tap a word for its meaning`;
       for (let n = 1; ; n++) {
         const line = ph(r.reply);
         tray.innerHTML = `<div class="lbl"><span>${esc(w.name)} is talking…</span></div>`;
@@ -639,6 +795,7 @@
     await wait(500);
     const wasLive = liveOn ? await live() : false;
     if (!alive()) return;
+    if (!wasLive && sc.live && !sp.turns.length) { toast('This lesson needs an internet connection. Try again in a moment.'); leaveCall(); location.hash = '#/'; return; }
     if (liveOn && !wasLive) { toast(`Live conversation isn't reachable — ${w.name} is using the practice script.`); document.getElementById('steps').innerHTML = sp.turns.map(() => '<i></i>').join(''); }
     for (let i = 0; !wasLive && i < sp.turns.length; i++) {
       if (!alive()) return;
@@ -669,7 +826,7 @@
       if (!r.voice) await speak(r.o.t, L, { me: true }); else await wait(350); // model the pronunciation when the reply was tapped
     }
     if (!alive()) return;
-    if (!wasLive) { bubble('them', sp.closing); await theySay(sp.closing); }
+    if (!wasLive && sp.closing) { bubble('them', sp.closing); await theySay(sp.closing); }
     if (!alive()) return;
     await wait(wasLive ? 1200 : 500);
 
@@ -683,8 +840,20 @@
       else if (l.hard) { card.box = 0; card.due = Date.now(); }
     });
     if (wasLive && !st.lines.length) { run++; clearInterval(tick); save(); location.hash = '#/'; return; } // hung up before saying anything
+    // After a live call the coach reads the transcript: what went well, one thing to fix, a short drill.
+    let notes = null;
+    if (wasLive && liveHist.some(m => m.role === 'user')) {
+      tray.innerHTML = `<div class="lbl"><span class="think">${esc(w.name)} is writing your feedback</span></div>`;
+      const v = await post('/coach', { language: L.name, level, history: liveHist }, 30000);
+      if (!alive()) return;
+      if (v && Array.isArray(v.wins)) {
+        notes = { wins: v.wins.slice(0, 3), focus: v.focus || '', tip: v.tip || '', drill: (v.drill || []).map(ph).filter(x => x.t && x.en) };
+        if (v.remember) S.memo[L.code] = String(v.remember).slice(0, 240);
+        notes.drill.forEach(x => { const k = L.code + '|' + x.t; if (!S.deck[k]) S.deck[k] = { lang: L.code, t: x.t, en: x.en, rom: x.rom, box: 0, due: Date.now() }; });
+      }
+    }
     const newLevel = levelOf(S.xp);
-    S.recaps[id] = { at: Date.now(), live: wasLive, secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
+    S.recaps[id] = { at: Date.now(), live: wasLive, coach: notes, secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
     touchStreak(); scheduleNext(); run++;
     location.hash = '#/recap/' + id;
   }
@@ -699,6 +868,12 @@
         <div class="stat"><b>${Math.floor(r.secs / 60)}:${String(r.secs % 60).padStart(2, '0')}</b><span>Talk time</span></div>
         <div class="stat"><b>${r.voice}/${r.lines.length}</b><span>Spoken aloud</span></div></div>
       ${r.levelUp ? `<div class="banner">🎉 You reached level ${r.levelUp}!</div>` : ''}
+      ${r.coach ? `<div class="sect"><h2>Coach notes</h2><span>from this call</span></div>
+        <div class="card coach">${r.coach.wins.map(x => `<p class="win">${esc(x)}</p>`).join('')}
+          ${r.coach.focus ? `<div class="lbl">Work on next</div><h3>${esc(r.coach.focus)}</h3><p>${esc(r.coach.tip)}</p>` : ''}</div>
+        ${r.coach.drill.length ? `<div class="sect"><h2>30-second drill</h2><span>listen, then say it</span></div>
+          <div class="list">${r.coach.drill.map((d, i) => `<div class="item"><div class="tx"><div class="es"${dirOf(L)}>${esc(d.t)}</div>${romLine(d)}<div class="en">${esc(d.en)}</div><div class="res" id="dr${i}"></div></div>
+            <button class="play" data-dsay="${i}" aria-label="Hear it">${I.play}</button>${SR ? `<button class="play" data-dmic="${i}" aria-label="Say it">${I.mic}</button>` : ''}</div>`).join('')}</div>` : ''}` : ''}
       <div class="sect"><h2>What you said</h2><span>Saved to your phrases</span></div>
       <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? `<div class="tag">${l.note ? 'Polished · comes back first' : 'Needed a hint · comes back first'}</div>` : ''}<div class="es"${dirOf(L)}>${esc(l.t)}</div>${romLine(l)}<div class="en">${esc(l.en)}</div>${l.note ? `<div class="why">${esc(l.note)}</div>` : ''}</div>
         <button class="play" data-say="${i}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>
@@ -706,6 +881,22 @@
       <div class="two"><a class="btn ghost" href="#/">Home</a><a class="btn" href="#/call/${L.code}-${nx.id}">${nx.emoji} Next scene</a></div>
     </main>`;
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(r.lines[+b.dataset.say].t, L, { me: true }));
+    app.querySelectorAll('[data-dsay]').forEach(b => b.onclick = () => speak(r.coach.drill[+b.dataset.dsay].t, L));
+    let busy = false;
+    app.querySelectorAll('[data-dmic]').forEach(b => b.onclick = async () => {
+      if (busy) return stopListening();
+      const i = +b.dataset.dmic, d = r.coach.drill[i], out = document.getElementById('dr' + i);
+      busy = true; hush(); b.classList.add('on'); out.textContent = 'Listening…';
+      const h = await hear(L);
+      busy = false; b.classList.remove('on');
+      if (!out.isConnected) return;
+      if (h.text === '!denied') { out.textContent = 'Microphone is blocked.'; return; }
+      if (!h.text) { out.textContent = 'I didn’t catch that — try again.'; return; }
+      const x = similarity(h.text, d.t, L.code);
+      out.innerHTML = chip(x, h.clip);
+      if (tone(x) !== 'r') { S.xp += 5; spoke(); save(); }
+      const c = out.querySelector('[data-clip]'); if (c) c.onclick = () => playClip(c.dataset.clip);
+    });
   }
 
   async function review() {
@@ -763,7 +954,9 @@
         <div class="goalbar" style="margin:10px 0 0"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
         <p style="margin-top:8px">${b - S.xp} XP to level ${lv + 1}</p></div>
       <div class="card"><h3>Languages</h3>
-        ${LANGS.map(l => { const n = SCENES.filter(s => doneCount(l.code, s.id)).length; return `<div class="lrow"><span>${l.flag} ${esc(l.name)} <small>with ${esc(l.who.name)}</small></span><span class="dots">${SCENES.map(s => `<i class="${doneCount(l.code, s.id) ? 'on' : ''}"></i>`).join('')}</span><small>${n}/${SCENES.length}</small></div>`; }).join('')}</div>
+        ${LANGS.map(l => `<div class="lrow"><span>${l.flag} ${esc(l.name)} <small>with ${esc(l.who.name)}</small></span><small>${doneLessons(l.code)}/${ORDER.length} lessons</small></div>`).join('')}</div>
+      <div class="card"><div class="rowh"><h3>Unlock every lesson</h3><button class="switch ${S.settings.open ? 'on' : ''}" id="opensw" role="switch" aria-checked="${S.settings.open}" aria-label="Unlock every lesson"><i></i></button></div>
+        <p>Lessons open one after another. Turn this on if you already know some ${esc(L.name)} and want to jump around.</p></div>
       <div class="card"><h3>Your name</h3><p>Characters use it during calls.</p><input class="field" id="nm" maxlength="24" placeholder="Alex" value="${esc(S.name)}" autocomplete="given-name"></div>
       <div class="card"><h3>How your friends speak</h3><p>Sets the pace on calls.</p>
         ${seg('pace', [[0.8, 'Relaxed', 'slow'], [1, 'Normal', 'native pace'], [1.15, 'Challenge', 'fast']], S.settings.pace)}</div>
@@ -785,7 +978,7 @@
     document.getElementById('nm').oninput = e => { S.name = e.target.value.trim(); save(); };
     const vs = document.getElementById('voice');
     if (vs) {
-      vs.onchange = () => { if (vs.value) S.voice[L.code + L.who.g] = vs.value; else delete S.voice[L.code + L.who.g]; save(); speak(script(L, SCENES[0]).turns[0].line.t, L); };
+      vs.onchange = () => { if (vs.value) S.voice[L.code + L.who.g] = vs.value; else delete S.voice[L.code + L.who.g]; save(); phoneSpeak(script(L, SCENES[0]).turns[0].line.t, L); };
       document.getElementById('vtest').onclick = () => speak(script(L, SCENES[0]).turns[0].line.t, L);
     }
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
@@ -793,6 +986,7 @@
       if (k === 'goal') S.goal = +v; else S.settings[k] = k === 'pace' ? +v : v;
       save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
     });
+    document.getElementById('opensw').onclick = () => { S.settings.open = !S.settings.open; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     const recSw = document.getElementById('recsw');
     if (recSw) recSw.onclick = () => { S.settings.rec = !S.settings.rec; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     const liveSw = document.getElementById('live');
@@ -840,6 +1034,7 @@
     if (path === '/') return home();
     if ((x = path.match(/^\/call\/([\w-]+)$/))) { if (!(p = parts(x[1]))) return notFound(); inCall = true; const s = scheduledRing; scheduledRing = false; return incoming(p[0], p[1], s); }
     if ((x = path.match(/^\/prep\/([\w-]+)$/))) return (p = parts(x[1])) ? prep(p[0], p[1]) : notFound();
+    if ((x = path.match(/^\/listen\/([\w-]+)$/))) return (p = parts(x[1])) ? listenQuiz(p[0], p[1]) : notFound();
     if ((x = path.match(/^\/recap\/([\w-]+)$/))) return (p = parts(x[1])) ? recap(p[0], p[1]) : notFound();
     if (path === '/review/session') { inCall = true; return review(); }
     if (path === '/phrases' || path === '/lucia') return phrases();

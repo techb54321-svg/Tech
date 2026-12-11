@@ -47,6 +47,14 @@ note, and offers two ideas for what to say next. If the server cannot be
 reached, the call falls back to the script. In live calls the text of the
 conversation is sent to that server; nothing else leaves the device.
 
+Lessons follow a course (`COURSE` in `data.js`): five units of three lessons,
+each unlocking the next. Five lessons are scripted; the other ten are live-only
+and need the conversation server, which also writes their key phrases (cached on
+the device), explains any tapped word, and writes coach notes with a short
+drill after each live call. Every lesson has a phrase page and a listening quiz.
+If the server has an ElevenLabs key, lines are spoken by studio voices;
+otherwise the phone's own voices are used.
+
 Spoken replies get a green / yellow / red score and, where the phone can record
 while it listens, a "▶ You" button to hear yourself back. The score measures how
 much of the right sentence the phone's speech recogniser heard (blended with its

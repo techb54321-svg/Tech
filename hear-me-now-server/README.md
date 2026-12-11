@@ -18,7 +18,11 @@ Without this server the app still works: every call follows its built-in script.
 3. Put that address in `hear-me-now/config.js` as `chatUrl` and push. The app's
    deploy picks it up, and calls show "Live conversation".
 
-The key never reaches the browser; it is stored as a Worker secret.
+Optional: add an `ELEVENLABS_API_KEY` repository secret and run the workflow again
+to have characters speak with ElevenLabs studio voices. Voices are stock ones by
+default; set the `VOICES` variable in `wrangler.toml` to use others.
+
+The keys never reach the browser; they are stored as Worker secrets.
 
 ## Cost and limits
 
@@ -30,6 +34,10 @@ spend limit in the Claude Console as the firm ceiling.
 ## API
 
 - `GET /health` → `{ ok, configured }`
+- `POST /lesson` `{ language, title, goal }` → `{ phrases }` (six key phrases)
+- `POST /word` `{ language, word, sentence }` → `{ meaning, base, note }`
+- `POST /coach` `{ language, level, history }` → `{ wins, focus, tip, drill, remember }`
+- `GET /speak?l=<lang code>&g=<f|m>&t=<text>` → audio (needs the ElevenLabs key; cached)
 - `POST /chat` with `{ language, character, city, gender, scene, learner, level, maxTurns, last, history: [{ role: "assistant" | "user", text }] }`
   → `{ reply, you, note, suggestions, done }`, where `reply`, `you` and each suggestion are `{ text, romanization, translation }`.
 

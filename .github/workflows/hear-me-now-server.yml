@@ -3,6 +3,7 @@ name: Deploy Hear Me Now conversation server
 # Publishes hear-me-now-server/ to Cloudflare Workers. Needs three repository
 # secrets (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY
+# Optional: ELEVENLABS_API_KEY turns on studio voices.
 # Until they are added, this workflow just prints a reminder and stops.
 on:
   push:
@@ -73,5 +74,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY
+          if [ -n "$ELEVENLABS_API_KEY" ]; then
+            printf '%s' "$ELEVENLABS_API_KEY" | npx wrangler secret put ELEVENLABS_API_KEY
+          else
+            echo "::notice::ELEVENLABS_API_KEY is not set, so characters use the phone's built-in voices."
+          fi

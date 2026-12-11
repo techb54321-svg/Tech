@@ -189,7 +189,7 @@ select.field { appearance: none; }
 .fix span { display: block; color: var(--muted); } .fix .rom { font-size: 13px; }
 .goal em { display: block; margin-top: 8px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--a1); }
 .opt.idea { border-style: dashed; }
-.dots::after { content: '…'; animation: dots 1.2s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
+.think::after { content: '…'; animation: dots 1.2s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
 @keyframes dots { to { width: 1.2em; } }
 .item .why { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
@@ -202,3 +202,25 @@ select.field { appearance: none; }
 .bub.lost { opacity: .6; }
 .rnd.ghosted { visibility: hidden; }
 div.opt { cursor: default; }
+
+/* ---------- course, lessons, listening, word taps, coach ---------- */
+.lang .cnt { font-size: 11px; color: var(--muted); font-weight: 700; }
+.lesson-now { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin: 0 0 14px; color: var(--ink); }
+.lesson-now .em { font-size: 26px; } .lesson-now small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; } .lesson-now b { font-size: 17px; }
+.lesson-now .bar { flex-basis: 100%; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; } .lesson-now .bar i { display: block; height: 100%; background: var(--grad); border-radius: 99px; }
+.sheet { max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+.course .unit { margin: 16px 0 8px; } .course .unit:first-child { margin-top: 4px; }
+.scene.locked { opacity: .45; } .scene .em { flex: none; }
+.sheet-foot { position: sticky; bottom: -1px; background: var(--bg); padding: 10px 0 4px; margin-top: 6px; border-top: 1px solid var(--line); text-align: center; }
+.quizopts { margin: 16px 0; } .quizopts .scene { justify-content: center; text-align: center; }
+.scene.right { border-color: #4ade80; background: rgba(74, 222, 128, .14); } .scene.wrong { border-color: #f87171; background: rgba(248, 113, 113, .14); } .scene.dim { opacity: .45; }
+.bub .w { cursor: pointer; border-bottom: 1px dotted rgba(255, 255, 255, .35); }
+.wsheet { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: 0 auto; z-index: 40; background: var(--card2); border: 1px solid var(--a1); border-radius: 20px; padding: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); animation: rise .2s both; text-align: left; }
+.wsheet .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 26px; line-height: 1; padding: 4px 8px; }
+.wsheet .wd { font-size: 26px; font-weight: 800; padding-right: 36px; } .wsheet .mean { font-size: 17px; margin: 4px 0; } .wsheet .mean small { color: var(--muted); }
+.wsheet .why { font-size: 13.5px; color: var(--muted); margin-bottom: 4px; } .wsheet .two { margin-top: 12px; }
+.coach .win { margin: 0 0 8px; padding-left: 24px; position: relative; color: var(--ink); } .coach .win::before { content: '✓'; position: absolute; left: 0; color: #4ade80; font-weight: 800; }
+.coach .lbl { margin-top: 14px; } .coach h3 { margin: 4px 0; }
+.item .res { margin-top: 6px; font-size: 13px; color: var(--muted); } .item .res .score { margin-left: 0; }
+.play.on { background: var(--grad); color: #1a0d09; }
+p.think { color: var(--muted); }

@@ -1,11 +1,14 @@
 /* Hear Me Now conversation server (Cloudflare Worker).
  *
- * POST /chat — the character's next line in a practice call. The page sends the
- * language, character, scene and the conversation so far; the reply comes back
- * as JSON (see REPLY_SCHEMA). GET /health reports whether the key is set.
+ * POST /chat    the character's next line in a practice call (REPLY_SCHEMA)
+ * POST /lesson  six key phrases for a lesson (LESSON_SCHEMA)
+ * POST /word    what one word means in its sentence (WORD_SCHEMA)
+ * POST /coach   feedback on a finished call (COACH_SCHEMA)
+ * GET  /speak   a line spoken by a studio voice (audio, via ElevenLabs)
+ * GET  /health  which keys are set
  *
- * Secret (wrangler secret put): ANTHROPIC_API_KEY
- * Plain variables (wrangler.toml): ALLOWED_ORIGINS, MAX_TURNS_PER_HOUR
+ * Secrets (wrangler secret put): ANTHROPIC_API_KEY, ELEVENLABS_API_KEY (optional)
+ * Plain variables (wrangler.toml): ALLOWED_ORIGINS, MAX_TURNS_PER_HOUR, ELEVEN_MODEL, VOICES
  */
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -38,6 +41,31 @@ const REPLY_SCHEMA = {
   },
 };
 
+const LESSON_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["phrases"],
+  properties: { phrases: { type: "array", items: phrase, description: "Exactly six phrases, easiest first." } },
+};
+
+const WORD_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["meaning", "base", "note"],
+  properties: {
+    meaning: { type: "string", description: "The word's English meaning in this sentence, at most six words." },
+    base: { type: "string", description: "Dictionary form in the target language's script; the word itself if it already is one." },
+    note: { type: "string", description: "One short, plain-English tip a beginner would want (for example the tense or gender), or an empty string." },
+  },
+};
+
+const COACH_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["wins", "focus", "tip", "drill", "remember"],
+  properties: {
+    wins: { type: "array", items: { type: "string" }, description: "Exactly three short English sentences, each naming something specific the learner did well, quoting their words where possible." },
+    focus: { type: "string", description: "The learner's single most useful thing to fix, as a title of at most six English words. Empty if nothing stood out." },
+    tip: { type: "string", description: "Two plain-English sentences explaining the fix with one example in the target language." },
+    drill: { type: "array", items: phrase, description: "Exactly three short sentences that practise the focus, easiest first." },
+    remember: { type: "string", description: "One short English sentence of facts the learner shared about themselves in this call, for the character to recall next time. Empty if none." },
+  },
+};
+
 const LEVELS = {
   beginner: "The learner is a complete beginner. Use only the most common words, present tense where you can, and sentences of at most eight words. One idea per turn.",
   normal: "The learner knows the basics. Use everyday vocabulary and sentences of at most twelve words.",
@@ -48,7 +76,7 @@ function systemPrompt(b) {
   return `You are ${b.character}, a friendly native ${b.language} speaker from ${b.city}, on a short voice call with a language learner named ${b.learner}. You are a ${b.gender === "m" ? "man" : "woman"}; use the matching grammatical forms for yourself. The learner's gender is unknown, so avoid forms that assume it.
 
 The scene: ${b.scene}
-
+${b.goal ? `\nThis is a lesson. What the learner should practise: ${b.goal}\n` : ""}${b.focus.length ? `Phrases they studied just before the call; steer the talk so they get to use or hear them: ${b.focus.join(" / ")}\n` : ""}${b.memory ? `What you remember about the learner from earlier calls (mention it naturally at most once, if it fits): ${b.memory}\n` : ""}
 How to play it:
 - Stay in character and in the scene. You are a person on a call, not a teacher: react to what the learner says, then ask or say one thing that keeps the conversation moving.
 - Speak only ${b.language} in "reply". ${LEVELS[b.level] || LEVELS.beginner}
@@ -77,6 +105,8 @@ export function readRequest(body) {
     gender: body.gender === "m" ? "m" : "f", scene: clip(body.scene, 240), learner: clip(body.learner, 24) || "the learner",
     level: Object.hasOwn(LEVELS, body.level) ? body.level : "beginner",
     maxTurns: Math.min(12, Math.max(3, Number(body.maxTurns) || 6)), last: body.last === true,
+    goal: clip(body.goal, 240), memory: clip(body.memory, 240),
+    focus: (Array.isArray(body.focus) ? body.focus : []).slice(0, 8).map((x) => clip(x, 80)).filter(Boolean),
   };
   if (!b.language || !b.character || !b.scene || !Array.isArray(body.history)) return null;
   const history = body.history.slice(-MAX_HISTORY)
@@ -94,22 +124,100 @@ export function readRequest(body) {
   return { fields: b, messages };
 }
 
-async function nextLine(client, req) {
+/* One structured answer from the model, or null when it declined or ran out of room. */
+async function askJson(client, system, messages, schema) {
   const response = await client.beta.messages.create({
     model: MODEL,
     max_tokens: 3000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    system: systemPrompt(req.fields),
-    output_config: { effort: "low", format: { type: "json_schema", schema: REPLY_SCHEMA } },
-    messages: req.messages,
+    system,
+    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    messages,
   });
   if (response.stop_reason === "refusal" || response.stop_reason === "max_tokens") return null;
   const out = response.content.find((block) => block.type === "text");
-  if (!out) return null;
-  const v = JSON.parse(out.text);
-  v.suggestions = (v.suggestions || []).slice(0, 2);
+  return out ? JSON.parse(out.text) : null;
+}
+
+async function nextLine(client, req) {
+  const v = await askJson(client, systemPrompt(req.fields), req.messages, REPLY_SCHEMA);
+  if (v) v.suggestions = (v.suggestions || []).slice(0, 2);
   return v;
+}
+
+const ROMAN = "Give a romanization only when the language is not written in Latin letters; otherwise leave it empty.";
+
+async function lesson(client, body) {
+  const language = clip(body.language, 30), title = clip(body.title, 60), goal = clip(body.goal, 240);
+  if (!language || !title) return undefined;
+  const v = await askJson(client,
+    `You write material for a spoken-language course for absolute beginners learning ${language}. ${ROMAN} Keep every phrase short (at most seven words), natural, polite, and usable by a speaker of any gender.`,
+    [{ role: "user", content: `Lesson: ${title}\nWhat it should teach: ${goal}\n\nGive the six most useful phrases for this lesson: a mix of things the learner will say and things they need to understand when they hear them. Order them easiest first.` }],
+    LESSON_SCHEMA);
+  if (v) v.phrases = (v.phrases || []).filter((x) => x && x.text).slice(0, 6);
+  return v && v.phrases.length ? v : null;
+}
+
+async function word(client, body) {
+  const language = clip(body.language, 30), w = clip(body.word, 40), sentence = clip(body.sentence, MAX_TEXT);
+  if (!language || !w) return undefined;
+  return askJson(client,
+    `You are a pocket dictionary for a beginner learning ${language}. Answer about the one word given, as it is used in the sentence. Be brief and plain.`,
+    [{ role: "user", content: `Word: ${w}\nSentence: ${sentence || w}` }], WORD_SCHEMA);
+}
+
+async function coach(client, body) {
+  const language = clip(body.language, 30);
+  const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY)
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && clip(m.text, MAX_TEXT));
+  if (!language || !history.some((m) => m.role === "user")) return undefined;
+  const transcript = history.map((m) => `${m.role === "user" ? "Learner" : "Partner"}: ${clip(m.text, MAX_TEXT)}`).join("\n");
+  const v = await askJson(client,
+    `You are a warm, specific speaking coach for a ${Object.hasOwn(LEVELS, body.level) ? body.level : "beginner"}-level learner of ${language}. You are given the transcript of a short practice call. The learner's lines came through speech recognition, so ignore missing punctuation, capitals and accents. Write in plain English, address the learner as "you", and never scold. ${ROMAN}`,
+    [{ role: "user", content: `Transcript:\n${transcript}\n\nGive the feedback.` }], COACH_SCHEMA);
+  if (v) { v.wins = (v.wins || []).slice(0, 3); v.drill = (v.drill || []).filter((x) => x && x.text).slice(0, 3); }
+  return v;
+}
+
+/* ---------- studio voices (ElevenLabs) ---------- */
+// Stock voices that every ElevenLabs account can use. Each language gets its own pair so the
+// characters sound different; set the VOICES variable ({"es-f":"voice id", ...}) to swap in others.
+const STOCK = {
+  f: ["cgSgspJ2msm6clMCkdW9", "EXAVITQu4vr4xnSDxMaL", "FGY2WhTYpPnrIDTdsKH5", "Xb7hH8MSUJpSbSDYk0k2", "XrExE9yKIg1WjnnlVkGx"],
+  m: ["bIHbv24MWmeRgasZH58o", "CwhRBWXzGAHq8TQ4Fs17", "iP95p4xoKVk53GoZ742B", "cjVigY5qzO86Huf0OWal", "IKne3meq5aSn9XLyUdCD"],
+};
+const SPEAK_LANGS = ["es", "fr", "ja", "it", "de", "hi", "pt", "ar", "sv"];
+
+function voiceId(env, lang, g) {
+  let custom = {};
+  try { custom = JSON.parse(env.VOICES || "{}"); } catch { /* ignore a malformed variable */ }
+  const id = custom[`${lang}-${g}`];
+  if (typeof id === "string" && /^[A-Za-z0-9]{10,40}$/.test(id)) return id;
+  return STOCK[g][SPEAK_LANGS.indexOf(lang) % STOCK[g].length];
+}
+
+async function speakLine(request, env, ctx, cors) {
+  const q = new URL(request.url).searchParams;
+  const lang = q.get("l"), g = q.get("g") === "m" ? "m" : "f", text = clip(q.get("t"), 300);
+  if (!SPEAK_LANGS.includes(lang) || !text) return json({ error: "bad_request" }, 400, cors);
+  const model = env.ELEVEN_MODEL || "eleven_flash_v2_5", voice = voiceId(env, lang, g);
+  const cache = caches.default;
+  const key = new Request(`https://speak.cache/${model}/${voice}/${lang}/${encodeURIComponent(text)}`);
+  let audio = await cache.match(key);
+  if (!audio) {
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+      method: "POST",
+      headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, model_id: model, language_code: lang }),
+    });
+    if (!res.ok) return json({ error: "voice_upstream", status: res.status }, res.status === 401 || res.status === 429 ? 503 : 502, cors);
+    audio = new Response(res.body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000" } });
+    ctx.waitUntil(cache.put(key, audio.clone()));
+  }
+  const headers = new Headers(audio.headers);
+  for (const [k, v] of Object.entries(cors)) headers.set(k, v);
+  return new Response(audio.body, { status: 200, headers });
 }
 
 /* Best-effort limit per visitor. It lives in memory, so it resets when the worker restarts. */
@@ -123,24 +231,34 @@ function overLimit(ip, max) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-    if (url.pathname === "/health") return json({ ok: true, configured: !!env.ANTHROPIC_API_KEY }, 200, cors);
-    if (url.pathname !== "/chat" || request.method !== "POST") return json({ error: "not_found" }, 404, cors);
+    if (url.pathname === "/health") return json({ ok: true, configured: !!env.ANTHROPIC_API_KEY, voice: !!env.ELEVENLABS_API_KEY }, 200, cors);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown", max = Number(env.MAX_TURNS_PER_HOUR) || 120;
+    if (url.pathname === "/speak" && request.method === "GET") {
+      if (!cors["Access-Control-Allow-Origin"]) return json({ error: "origin_not_allowed" }, 403, cors);
+      if (!env.ELEVENLABS_API_KEY) return json({ error: "not_configured" }, 503, cors);
+      if (overLimit("speak " + ip, max * 4)) return json({ error: "slow_down" }, 429, cors);
+      try { return await speakLine(request, env, ctx, cors); } catch { return json({ error: "server" }, 500, cors); }
+    }
+    const jobs = { "/chat": null, "/lesson": lesson, "/word": word, "/coach": coach };
+    if (!Object.hasOwn(jobs, url.pathname) || request.method !== "POST") return json({ error: "not_found" }, 404, cors);
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "origin_not_allowed" }, 403, cors);
     if (!env.ANTHROPIC_API_KEY) return json({ error: "not_configured" }, 503, cors);
-    if (overLimit(request.headers.get("CF-Connecting-IP") || "unknown", Number(env.MAX_TURNS_PER_HOUR) || 120)) return json({ error: "slow_down" }, 429, cors);
+    if (overLimit(ip, max)) return json({ error: "slow_down" }, 429, cors);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400, cors); }
-    const req = readRequest(body);
-    if (!req) return json({ error: "bad_request" }, 400, cors);
+    const job = jobs[url.pathname];
+    const req = job ? null : readRequest(body);
+    if (!job && !req) return json({ error: "bad_request" }, 400, cors);
 
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
     try {
-      const line = await nextLine(client, req);
+      const line = job ? await job(client, body && typeof body === "object" ? body : {}) : await nextLine(client, req);
+      if (line === undefined) return json({ error: "bad_request" }, 400, cors);
       if (!line) return json({ error: "no_reply" }, 502, cors);
       return json(line, 200, cors);
     } catch (err) {
@@ -162,7 +280,7 @@ function corsHeaders(request, env) {
   const ok = allowed.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin);
   return ok ? {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
   } : { "Vary": "Origin" };

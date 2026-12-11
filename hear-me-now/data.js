@@ -175,3 +175,26 @@ window.LANGS = [
       story: ['Hej! Hur var din helg?', 'Mycket bra, tack.', 'Lugn. Inget särskilt.', 'Vad gjorde du i lördags?', 'Jag såg en film.', 'Jag åt middag med vänner.', 'Och var det roligt?', 'Ja, det var jättebra.', 'Ja, vi skrattade mycket.', 'Vad har du för planer nästa helg?', 'Jag vet inte än.', 'Kanske en utflykt till stranden.', 'Låter bra. Vi hörs snart!']
     } }
 ];
+
+/* ---------- the course ----------
+ * Live lessons have no script: the conversation server writes their key phrases
+ * and plays the character. `goal` tells it what the lesson should practise. */
+window.SCENES.push(
+  { id: 'hello', emoji: '🙋', title: 'Say hello', live: true, desc: '{char} rings to say hi. Greet them and say your name.', goal: 'Greetings, saying your name, asking "how are you?" and answering it, saying goodbye.' },
+  { id: 'numbers', emoji: '🔢', title: 'Numbers and prices', live: true, desc: '{char} runs a small shop in {city}. Ask what things cost.', goal: 'Numbers one to ten, "how much is it?", understanding a simple price, "that is all, thank you".' },
+  { id: 'market', emoji: '🍎', title: 'At the market', live: true, desc: '{char} sells fruit and bread at the market. Buy a few things.', goal: 'Buying food: "I would like…", one / two / three of something, "anything else?", paying and saying thanks.' },
+  { id: 'directions', emoji: '🧭', title: 'Ask the way', live: true, desc: 'You are lost in {city}. Ask {char} how to get to the station.', goal: '"Excuse me, where is…?", left, right, straight ahead, near and far, thanking someone.' },
+  { id: 'family', emoji: '🏡', title: 'Talk about family', live: true, desc: '{char} shows you a family photo and asks about yours.', goal: 'Mother, father, brother, sister, "I have…", "do you have…?", simple ages.' },
+  { id: 'likes', emoji: '🎵', title: 'What you like', live: true, desc: '{char} wants to know what you enjoy. Swap favourites.', goal: '"I like…", "I do not like…", food, music and sport words, "and you?".' },
+  { id: 'time', emoji: '🗓️', title: 'Make a plan', live: true, desc: '{char} wants to meet up this week. Agree on a day and time.', goal: 'Days of the week, today and tomorrow, times on the hour, "shall we meet at…?", agreeing or suggesting another time.' },
+  { id: 'help', emoji: '💊', title: 'Ask for help', live: true, desc: 'You feel unwell in {city}. {char} works at the pharmacy.', goal: '"I need…", "my head hurts", "do you have…?", understanding "twice a day", thanking.' },
+  { id: 'weekend', emoji: '🌤️', title: 'Your weekend', live: true, desc: '{char} asks what you did at the weekend.', goal: 'Simple past: "I went…", "I ate…", "I saw…", "it was good", asking "and you?".' },
+  { id: 'travel', emoji: '✈️', title: 'Travel plans', live: true, desc: '{char} is planning a trip and asks about yours.', goal: 'Talking about the future: "I am going to…", places, "with whom?", "for how long?".' }
+);
+window.COURSE = [
+  { title: 'First steps', ids: ['basics', 'hello', 'numbers'] },
+  { title: 'Out and about', ids: ['coffee', 'market', 'directions'] },
+  { title: 'People', ids: ['friend', 'family', 'likes'] },
+  { title: 'Getting things done', ids: ['time', 'work', 'help'] },
+  { title: 'Telling stories', ids: ['weekend', 'story', 'travel'] },
+];

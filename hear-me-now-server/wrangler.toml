@@ -8,3 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 ALLOWED_ORIGINS = "https://techb54321-svg.github.io"
 # Most replies one visitor can request per hour, to keep costs predictable.
 MAX_TURNS_PER_HOUR = "120"
+# ElevenLabs model for spoken lines, and optional voice overrides as JSON,
+# for example VOICES = '{"es-f":"<voice id>","es-m":"<voice id>"}'.
+ELEVEN_MODEL = "eleven_flash_v2_5"
+VOICES = "{}"

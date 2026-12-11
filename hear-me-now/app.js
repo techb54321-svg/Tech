@@ -13,8 +13,8 @@
   const CHAT_URL = ((window.HMN_CONFIG || {}).chatUrl || '').replace(/\/+$/, '');
   const LIVE_TURNS = 6;
   /* What the conversation server offers (studio voices need their own key there). */
-  const cloud = { voice: false };
-  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; }).catch(() => { /* offline: built-in voices */ });
+  const cloud = { voice: false, stt: false };
+  if (CHAT_URL) fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice; }).catch(() => { /* offline: built-in voices */ });
   async function post(path, body, ms = 25000) {
     if (!CHAT_URL) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
@@ -188,14 +188,62 @@
       try { rec.start(); } catch (e) { rec = null; done(''); }
     });
   }
-  const stopListening = () => { if (rec) try { rec.abort(); } catch (e) { /* already stopped */ } };
+  const stopListening = () => { if (stopRec) stopRec(); if (rec) try { rec.abort(); } catch (e) { /* already stopped */ } };
 
   /* Listen and, where the phone allows both at once, record the learner so they can hear themselves back. */
   let lastConf = 0, mic = null, recFails = 0;
   const dropMic = () => { if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; } };
+  /* Record one reply and have the server transcribe it. Used instead of the browser's own recogniser
+   * when the server can, because phones cannot reliably record and recognise at the same time.
+   * Stops by itself after a pause. Returns null if the server could not help. */
+  let stopRec = null;
+  async function cloudHear(L) {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { return e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? { text: '!denied', conf: 0, clip: '' } : null; }
+    const chunks = [], t0 = Date.now();
+    let mr, ac = null, timer = 0, voiced = false, quiet = 0;
+    try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); return null; }
+    mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const ended = new Promise(r => { mr.onstop = r; });
+    const stop = () => { if (mr.state !== 'inactive') mr.stop(); };
+    stopRec = stop;
+    try { // stop about a second after the learner stops talking
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ac.createAnalyser(), buf = new Uint8Array(1024);
+      an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+      timer = setInterval(() => {
+        an.getByteTimeDomainData(buf);
+        let sum = 0; for (let i = 0; i < buf.length; i++) sum += (buf[i] - 128) * (buf[i] - 128);
+        const loud = Math.sqrt(sum / buf.length) / 128 > 0.03, el = Date.now() - t0;
+        if (loud) { voiced = true; quiet = 0; } else quiet += 100;
+        if ((voiced && quiet >= 1300) || (!voiced && el > 7000) || el > 15000) stop();
+      }, 100);
+    } catch (e) { timer = setInterval(() => { if (Date.now() - t0 > 7000) stop(); }, 250); }
+    mr.start();
+    await ended;
+    clearInterval(timer); stopRec = null;
+    stream.getTracks().forEach(t => t.stop()); // let go of the microphone straight away so sound plays normally again
+    if (ac) ac.close().catch(() => { /* already closed */ });
+    const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+    if (blob.size < 1500) return { text: '', conf: 0, clip: '' };
+    const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const res = await fetch(`${CHAT_URL}/hear?l=${L.code}`, { method: 'POST', headers: { 'Content-Type': (blob.type || 'audio/webm').split(';')[0] }, body: blob, signal: ctl.signal });
+      if (!res.ok) { if (res.status !== 429) cloud.stt = false; return null; }
+      const v = await res.json();
+      return { text: String(v.text || '').trim(), conf: 0, clip: S.settings.rec ? URL.createObjectURL(blob) : '' };
+    } catch (e) { return null; } finally { clearTimeout(kill); }
+  }
+  const ANDROID = /Android/i.test(navigator.userAgent);
   async function hear(L) {
+    if (cloud.stt && window.MediaRecorder && navigator.mediaDevices && navigator.onLine) {
+      const r = await cloudHear(L);
+      if (r) return r;
+      toast('Switching to your phone’s own listening — say it once more.');
+    }
     let mr = null; const chunks = [];
-    if (S.settings.rec && window.MediaRecorder && navigator.mediaDevices) {
+    if (S.settings.rec && !ANDROID && window.MediaRecorder && navigator.mediaDevices) {
       try { mic = mic || await navigator.mediaDevices.getUserMedia({ audio: true }); mr = new MediaRecorder(mic); mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); }; mr.start(); } catch (e) { mr = null; }
     }
     lastConf = 0;
@@ -211,6 +259,7 @@
         toast('This phone can’t record and listen at the same time, so voice playback is now off. Scores still work — try again.');
       }
     }
+    dropMic();
     return { text, conf: lastConf, clip };
   }
   const playClip = url => { hush(); const a = new Audio(url); a.play().catch(() => toast('Could not play the recording.')); };
@@ -969,7 +1018,7 @@
       ${CHAT_URL ? `<div class="card"><div class="rowh"><h3>Live conversation</h3><button class="switch ${S.settings.live ? 'on' : ''}" id="live" role="switch" aria-checked="${S.settings.live}" aria-label="Live conversation"><i></i></button></div>
         <p>${esc(L.who.name)} listens to whatever you say, answers it, and gently polishes your sentences. Needs an internet connection; what you say in the call is sent to the conversation server. Off, or offline, calls follow the practice script. First words is always scripted.</p></div>` : ''}
       ${SR ? `<div class="card"><div class="rowh"><h3>Play back my voice</h3><button class="switch ${S.settings.rec ? 'on' : ''}" id="recsw" role="switch" aria-checked="${S.settings.rec}" aria-label="Play back my voice"><i></i></button></div>
-        <p>Records each reply so you can tap ▶ You and compare yourself with ${esc(L.who.name)}. Recordings stay on this phone and vanish when the call ends. Each spoken reply also gets a green, yellow or red score for how clearly the phone could hear the sentence — a guide, not a pronunciation exam.</p></div>` : ''}
+        <p>Records each reply so you can tap ▶ You and compare yourself with ${esc(L.who.name)}. The recording is sent to the conversation server only to be turned into text, and the copy on this phone vanishes when the call ends. Each spoken reply also gets a green, yellow or red score for how clearly the phone could hear the sentence — a guide, not a pronunciation exam.</p></div>` : ''}
       <div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
         <p>${canNotify ? 'A notification when a friend rings and the app is in the background. The app has to be open or installed and running — it cannot wake a closed phone.' : 'This browser does not support notifications.'}</p></div>
       <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>

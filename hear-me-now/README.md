@@ -60,7 +60,9 @@ while it listens, a "▶ You" button to hear yourself back. The score measures h
 much of the right sentence the phone's speech recogniser heard (blended with its
 confidence when the browser reports one); it is a guide to being understood, not
 a phoneme-level pronunciation test. A red score starts a short say-it-again
-drill. Recordings never leave the device.
+drill. When the server has an ElevenLabs key, each spoken reply is recorded and sent
+to the server to be transcribed (phones cannot reliably record and recognise at
+once); otherwise the browser's own speech recognition is used.
 
 Reminders only fire while the app is open. The Hindi and Arabic scripts
 have not been checked by a native speaker.

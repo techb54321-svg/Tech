@@ -5,6 +5,7 @@
  * POST /word    what one word means in its sentence (WORD_SCHEMA)
  * POST /coach   feedback on a finished call (COACH_SCHEMA)
  * GET  /speak   a line spoken by a studio voice (audio, via ElevenLabs)
+ * POST /hear    what the learner said, from a short recording (via ElevenLabs)
  * GET  /health  which keys are set
  *
  * Secrets (wrangler secret put): ANTHROPIC_API_KEY, ELEVENLABS_API_KEY (optional)
@@ -230,6 +231,24 @@ function overLimit(ip, max) {
   return hits.length > max;
 }
 
+/* Transcribe a short recording of the learner. The audio is passed through and not stored here. */
+async function hearClip(request, env, cors) {
+  const lang = new URL(request.url).searchParams.get("l");
+  if (!SPEAK_LANGS.includes(lang)) return json({ error: "bad_request" }, 400, cors);
+  const audio = await request.arrayBuffer();
+  if (audio.byteLength < 500 || audio.byteLength > 2_000_000) return json({ error: "bad_audio" }, 400, cors);
+  const type = (request.headers.get("Content-Type") || "audio/webm").split(";")[0];
+  const form = new FormData();
+  form.append("file", new Blob([audio], { type }), "clip." + (type.split("/")[1] || "webm"));
+  form.append("model_id", env.ELEVEN_STT_MODEL || "scribe_v1");
+  form.append("language_code", lang);
+  form.append("tag_audio_events", "false");
+  const res = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": env.ELEVENLABS_API_KEY }, body: form });
+  if (!res.ok) return json({ error: "hear_upstream", status: res.status }, res.status === 401 || res.status === 429 ? 503 : 502, cors);
+  const v = await res.json();
+  return json({ text: clip(String(v.text || "").replace(/\([^)]*\)|\[[^\]]*\]/g, " "), MAX_TEXT) }, 200, cors);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -242,6 +261,12 @@ export default {
       if (!env.ELEVENLABS_API_KEY) return json({ error: "not_configured" }, 503, cors);
       if (overLimit("speak " + ip, max * 4)) return json({ error: "slow_down" }, 429, cors);
       try { return await speakLine(request, env, ctx, cors); } catch { return json({ error: "server" }, 500, cors); }
+    }
+    if (url.pathname === "/hear" && request.method === "POST") {
+      if (!cors["Access-Control-Allow-Origin"]) return json({ error: "origin_not_allowed" }, 403, cors);
+      if (!env.ELEVENLABS_API_KEY) return json({ error: "not_configured" }, 503, cors);
+      if (overLimit("hear " + ip, max * 2)) return json({ error: "slow_down" }, 429, cors);
+      try { return await hearClip(request, env, cors); } catch { return json({ error: "server" }, 500, cors); }
     }
     const jobs = { "/chat": null, "/lesson": lesson, "/word": word, "/coach": coach };
     if (!Object.hasOwn(jobs, url.pathname) || request.method !== "POST") return json({ error: "not_found" }, 404, cors);

@@ -37,6 +37,7 @@ spend limit in the Claude Console as the firm ceiling.
 - `POST /lesson` `{ language, title, goal }` → `{ phrases }` (six key phrases)
 - `POST /word` `{ language, word, sentence }` → `{ meaning, base, note }`
 - `POST /coach` `{ language, level, history }` → `{ wins, focus, tip, drill, remember }`
+- `POST /hear?l=<lang code>` with a short audio recording as the body → `{ text }` (needs the ElevenLabs key; not stored)
 - `GET /speak?l=<lang code>&g=<f|m>&t=<text>` → audio (needs the ElevenLabs key; cached)
 - `POST /chat` with `{ language, character, city, gender, scene, learner, level, maxTurns, last, history: [{ role: "assistant" | "user", text }] }`
   → `{ reply, you, note, suggestions, done }`, where `reply`, `you` and each suggestion are `{ text, romanization, translation }`.

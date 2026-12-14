@@ -1,0 +1,68 @@
+{
+ "total": 58.268,
+ "scenes": [
+  {
+   "i": 0,
+   "text": "This is what happens inside your body when you drink too much sugar, every single day.",
+   "start": 0.0,
+   "speech": 4.792,
+   "end": 5.142
+  },
+  {
+   "i": 1,
+   "text": "Sugar gets broken down into glucose, which rushes straight into your bloodstream.",
+   "start": 5.142,
+   "speech": 4.52,
+   "end": 10.012
+  },
+  {
+   "i": 2,
+   "text": "To deal with it, your pancreas releases insulin, a hormone that works like a key.",
+   "start": 10.012,
+   "speech": 4.939,
+   "end": 15.3
+  },
+  {
+   "i": 3,
+   "text": "Insulin unlocks your cells, so glucose can get in and be used for energy.",
+   "start": 15.3,
+   "speech": 4.706,
+   "end": 20.357
+  },
+  {
+   "i": 4,
+   "text": "But when you take in more sugar and calories than you burn, day after day, the extra is stored as fat, including around your liver and organs.",
+   "start": 20.357,
+   "speech": 8.702,
+   "end": 29.409
+  },
+  {
+   "i": 5,
+   "text": "That fat makes your cells stop responding to insulin. This is called insulin resistance. The keys stop working.",
+   "start": 29.409,
+   "speech": 7.194,
+   "end": 36.953
+  },
+  {
+   "i": 6,
+   "text": "Your pancreas tries to keep up by making more and more insulin, until eventually, it can't.",
+   "start": 36.953,
+   "speech": 5.46,
+   "end": 42.763
+  },
+  {
+   "i": 7,
+   "text": "Sugar builds up in your blood, damaging your vessels, nerves, eyes and kidneys. That's type 2 diabetes.",
+   "start": 42.763,
+   "speech": 6.808,
+   "end": 49.921
+  },
+  {
+   "i": 8,
+   "text": "The good news? Moving more, cutting sugary drinks, and losing extra weight can help your cells start listening to insulin again.",
+   "start": 49.921,
+   "speech": 7.747,
+   "end": 58.268
+  }
+ ]
+}

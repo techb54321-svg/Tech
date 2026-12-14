@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Why too much sugar can lead to type 2 diabetes</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  #bg { position: absolute; inset: 0; }
+  canvas { position: absolute; inset: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #caption {
+    position: absolute; left: 60px; right: 60px; bottom: 330px; text-align: center;
+    font-family: "DejaVu Sans", Arial, sans-serif; font-weight: 800; font-size: 64px; line-height: 1.15;
+    color: #fff; letter-spacing: 0.5px;
+    text-shadow: 0 0 8px rgba(0,0,0,.85), 0 4px 0 rgba(0,0,0,.6), 3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
+  }
+  #caption .on { color: #ffd23f; }
+  #day {
+    position: absolute; top: 210px; left: 50%; transform: translateX(-50%);
+    background: #fff; border-radius: 28px; width: 300px; overflow: hidden; opacity: 0;
+    box-shadow: 0 16px 40px rgba(0,0,0,.25); font-family: "DejaVu Sans", Arial, sans-serif; text-align: center;
+  }
+  #day .top { background: #ef476f; color: #fff; font-weight: 800; font-size: 40px; padding: 14px 0; }
+  #day .num { font-weight: 800; font-size: 120px; color: #1d3557; padding: 6px 0 16px; }
+  #meter {
+    position: absolute; right: 90px; top: 260px; width: 330px; height: 520px; border-radius: 60px;
+    background: linear-gradient(#f1f5f9, #cbd5e1); box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 -10px 0 rgba(0,0,0,.08);
+    opacity: 0; font-family: "DejaVu Sans", Arial, sans-serif;
+  }
+  #meter .screen { position: absolute; left: 34px; right: 34px; top: 46px; height: 250px; border-radius: 26px;
+    background: #10261c; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #meter .val { font-size: 120px; font-weight: 800; color: #5cff9d; line-height: 1; }
+  #meter .unit { font-size: 34px; color: #9fd8b5; margin-top: 8px; font-weight: 700; }
+  #meter .btn { position: absolute; left: 50%; transform: translateX(-50%); bottom: 70px; width: 120px; height: 120px;
+    border-radius: 50%; background: #94a3b8; box-shadow: inset 0 -8px 0 rgba(0,0,0,.15); }
+</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="flash"></div>
+  <div id="day"><div class="top">DAY</div><div class="num">1</div></div>
+  <div id="meter"><div class="screen"><div class="val">95</div><div class="unit">mg/dL</div></div><div class="btn"></div></div>
+  <div id="caption"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1080, H = 1920;
+const timings = await (await fetch('./timings.json')).json();
+const SC = timings.scenes;
+const TOTAL = timings.total;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.getElementById('stage').insertBefore(renderer.domElement, document.getElementById('flash'));
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeOut = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.0, ...o });
+const dummy = new THREE.Object3D();
+
+function lights(scene, strength = 1) {
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7fc8d6, 1.4 * strength));
+  const d = new THREE.DirectionalLight(0xffffff, 2.0 * strength); d.position.set(3, 8, 6); scene.add(d);
+  const f = new THREE.DirectionalLight(0xbfefff, 0.6 * strength); f.position.set(-5, 2, -4); scene.add(f);
+}
+function cam(fov = 40) { return new THREE.PerspectiveCamera(fov, W / H, 0.05, 400); }
+
+// glucose: little hexagon "sugar" tiles
+const glucoseGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.09, 6); glucoseGeo.rotateX(Math.PI / 2);
+const glucoseMat = mat(0xfff4cc, { emissive: 0xffd76a, emissiveIntensity: 0.55, roughness: 0.35 });
+function glucoseMesh(n) { const m = new THREE.InstancedMesh(glucoseGeo, glucoseMat, n); m.frustumCulled = false; return m; }
+
+// red blood cell: biconcave disc via lathe
+const rbcGeo = (() => {
+  const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI; const r = Math.sin(a) * 0.5; const y = Math.cos(a) * (0.12 + 0.13 * Math.pow(Math.sin(a), 2) - 0.06); pts.push(new THREE.Vector2(Math.max(0.001, r), y)); }
+  return new THREE.LatheGeometry(pts, 28);
+})();
+const rbcMat = mat(0xe63946, { roughness: 0.45 });
+
+function makeKey(scale = 1) {
+  const g = new THREE.Group(); const gold = mat(0xf7b801, { metalness: 0.45, roughness: 0.3, emissive: 0x6b4a00, emissiveIntensity: 0.25 });
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.11, 14, 28), gold); bow.position.z = 0.0; g.add(bow);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.1), gold); shaft.position.z = -0.85; g.add(shaft);
+  bow.rotation.y = Math.PI / 2; bow.position.z = -0.12;
+  const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), gold); t1.position.set(0, -0.15, -1.25); g.add(t1);
+  const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.12), gold); t2.position.set(0, -0.12, -1.0); g.add(t2);
+  g.scale.setScalar(scale); return g;
+}
+
+function setBg(css) { const b = document.getElementById('bg'); if (b.dataset.css !== css) { b.style.background = css; b.dataset.css = css; } }
+
+// ---------- rigs ----------
+function cellRig(seed, opts = {}) {
+  const r = rng(seed); const g = new THREE.Group();
+  const cellMat = mat(0xff8fab, { emissive: 0xff5d8f, emissiveIntensity: 0.05, roughness: 0.6 });
+  const cell = new THREE.Mesh(new THREE.SphereGeometry(3, 64, 48), cellMat); g.add(cell);
+  // surface bumps
+  const bumpMat = mat(0xff9fb8, { roughness: 0.7 });
+  for (let i = 0; i < 40; i++) { const v = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(); if (v.z > 0.75) continue; const b = new THREE.Mesh(new THREE.SphereGeometry(0.25 + r() * 0.2, 16, 12), bumpMat); b.position.copy(v.multiplyScalar(2.92)); b.scale.set(1, 1, 0.4); b.lookAt(0, 0, 0); g.add(b); }
+  // lock (receptor)
+  const lockMat = mat(0x3a86ff, { roughness: 0.4 });
+  const lock = new THREE.Group(); lock.position.set(-0.75, 0, 2.95);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.55), lockMat); lock.add(body);
+  const shack = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.11, 12, 24, Math.PI), lockMat); shack.position.y = 0.65; lock.add(shack);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.1, 16), mat(0x14213d)); hole.rotation.x = Math.PI / 2; hole.position.set(0, 0.08, 0.28); lock.add(hole);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.1), mat(0x14213d)); slot.position.set(0, -0.1, 0.28); lock.add(slot);
+  g.add(lock);
+  // hatch (glucose door)
+  const hatchRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.12, 14, 32), mat(0x7b2cbf)); hatchRing.position.set(1.05, -0.1, 2.82); hatchRing.rotation.y = 0.35; g.add(hatchRing);
+  const hatchHole = new THREE.Mesh(new THREE.CircleGeometry(0.6, 32), new THREE.MeshBasicMaterial({ color: 0x3d0a24 })); hatchHole.position.set(1.04, -0.1, 2.8); hatchHole.rotation.y = 0.35; g.add(hatchHole);
+  const door = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 32), mat(0xc77dff)); door.rotation.x = Math.PI / 2; door.position.set(1.07, -0.1, 2.88); door.rotation.z = 0; g.add(door);
+  const doorPivot = { closedPos: door.position.clone() };
+  const key = makeKey(0.9); g.add(key);
+  // fat droplets around the lock
+  const fats = []; const fatMat = mat(0xffd166, { roughness: 0.35, emissive: 0x6b4f00, emissiveIntensity: 0.15 });
+  for (let i = 0; i < 26; i++) { const ang = r() * Math.PI * 2, rad = 0.5 + r() * 1.9; const p = new THREE.Vector3(Math.cos(ang) * rad * 1.1, Math.sin(ang) * rad, 0); p.z = Math.sqrt(Math.max(0.1, 9 - p.x * p.x - p.y * p.y)) + 0.05; const s = 0.14 + r() * 0.2; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), fatMat); m.position.copy(p); m.userData.s = s; m.scale.setScalar(s); g.add(m); fats.push(m); }
+  // glucose
+  const gl = glucoseMesh(70); g.add(gl);
+  const gd = []; for (let i = 0; i < 70; i++) gd.push({ x: (r() - 0.5) * 10, y: (r() - 0.5) * 10, z: 4.5 + r() * 2.5, s: r(), sp: r() * 6.28, rr: r() });
+  return { g, cell, cellMat, lock, lockMat, shack, door, doorPivot, key, fats, gl, gd, r };
+}
+
+function tunnelRig(seed, wall = 0xd1495b, ring = 0xe76f88) {
+  const r = rng(seed); const g = new THREE.Group();
+  const wallMat = mat(wall, { side: THREE.BackSide, roughness: 0.8, emissive: wall, emissiveIntensity: 0.25 });
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 120, 48, 1, true), wallMat); tube.rotation.x = Math.PI / 2; tube.position.z = -55; g.add(tube);
+  const ringMat = mat(ring, { roughness: 0.7, emissive: ring, emissiveIntensity: 0.2 });
+  for (let z = 5; z > -115; z -= 3.2) { const t = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.18, 10, 48), ringMat); t.position.z = z; g.add(t); }
+  const rbcs = new THREE.InstancedMesh(rbcGeo, rbcMat, 90); rbcs.frustumCulled = false; g.add(rbcs);
+  const rd = []; for (let i = 0; i < 90; i++) { const a = r() * 6.28, rad = 0.4 + r() * 2.2; rd.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: 4 - r() * 70, rx: r() * 6, ry: r() * 6, sp: 0.5 + r() }); }
+  const light = new THREE.PointLight(0xffffff, 40, 30, 1.5); g.add(light);
+  return { g, wallMat, rbcs, rd, light, r };
+}
+
+function pancreasRig(seed) {
+  const r = rng(seed); const g = new THREE.Group();
+  const orgMat = mat(0xf4a261, { roughness: 0.65, emissive: 0x7a3a10, emissiveIntensity: 0.1 });
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-2.6, -0.5, 0), new THREE.Vector3(-1.2, 0.2, 0.3), new THREE.Vector3(0.4, 0.35, 0), new THREE.Vector3(2.0, 0.9, -0.2), new THREE.Vector3(2.9, 1.5, -0.3)]);
+  const lobes = [];
+  for (let i = 0; i < 28; i++) { const t = i / 27; const p = curve.getPoint(t); const rad = lerp(1.05, 0.5, t) * (0.85 + r() * 0.3); const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 28, 20), orgMat); m.position.copy(p).add(new THREE.Vector3(0, (r() - 0.5) * 0.2, (r() - 0.5) * 0.2)); g.add(m); lobes.push(m); }
+  const clusters = [];
+  for (let i = 0; i < 7; i++) { const t = 0.08 + i / 7 * 0.85; const p = curve.getPoint(t); const rad = lerp(1.0, 0.5, t); const cm = mat(0xffd166, { emissive: 0xffb703, emissiveIntensity: 0.3, roughness: 0.4 }); const c = new THREE.Group(); for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), cm); s.position.set((r() - 0.5) * 0.35, (r() - 0.5) * 0.35, (r() - 0.5) * 0.2); c.add(s); } c.position.copy(p).add(new THREE.Vector3(0, 0.15, rad * 0.88)); c.userData.mat = cm; g.add(c); clusters.push(c); }
+  const keys = []; for (let i = 0; i < 40; i++) { const k = makeKey(0.42); k.visible = false; g.add(k); keys.push(k); }
+  const cracks = []; const crackMat = new THREE.MeshBasicMaterial({ color: 0x3b1f12 });
+  for (let i = 0; i < 9; i++) { const t = 0.05 + r() * 0.9; const p = curve.getPoint(t); const rad = lerp(1.0, 0.5, t); const c = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5 + r() * 0.4, 0.04), crackMat); c.position.copy(p).add(new THREE.Vector3((r() - 0.5) * 0.4, (r() - 0.5) * 0.3, rad * 0.97)); c.rotation.z = (r() - 0.5) * 1.6; c.visible = false; g.add(c); cracks.push(c); }
+  return { g, orgMat, clusters, keys, cracks, r };
+}
+
+// ---------- scenes ----------
+const scenes = [];
+
+// 0: soda can
+(() => {
+  const scene = new THREE.Scene(); lights(scene); const camera = cam(38);
+  const can = new THREE.Group(); scene.add(can);
+  const red = mat(0xe63946, { metalness: 0.35, roughness: 0.3 });
+  can.add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3.2, 48), red));
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(1.01, 1.01, 0.55, 48), mat(0xffffff, { roughness: 0.4 })); band.position.y = 0.2; can.add(band);
+  const silver = mat(0xd9dee4, { metalness: 0.7, roughness: 0.25 });
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1, 0.22, 48), silver); top.position.y = 1.71; can.add(top);
+  const bot = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.85, 0.2, 48), silver); bot.position.y = -1.7; can.add(bot);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.03, 48), mat(0xbfc6ce, { metalness: 0.6, roughness: 0.3 })); lid.position.y = 1.83; can.add(lid);
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 24), mat(0x1a1a1a)); hole.scale.set(1, 1, 0.7); hole.position.set(0, 1.84, 0.4); hole.visible = false; can.add(hole);
+  const tabPivot = new THREE.Group(); tabPivot.position.set(0, 1.86, 0.05); can.add(tabPivot);
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.6), silver); tab.position.z = 0.25; tabPivot.add(tab);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.12 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -1.81; ground.scale.set(0.4, 0.4, 1); scene.add(ground);
+  const gl = glucoseMesh(90); scene.add(gl); const r = rng(7);
+  const gd = []; for (let i = 0; i < 90; i++) gd.push({ s: 0.6 + r() * 3.6, vx: (r() - 0.5) * 1.6, vz: (r() - 0.5) * 1.6 + 0.3, vy: 1.6 + r() * 2.2, rot: r() * 6 });
+  scenes.push({ scene, camera, bg: 'linear-gradient(#bdf2ff, #5ccfe6)', update(u, d) {
+    tabPivot.rotation.x = -ease((u - 0.25) / 0.25) * 1.9; hole.visible = u > 0.35;
+    can.rotation.y = 0.35 + u * 0.12;
+    for (let i = 0; i < gd.length; i++) { const p = gd[i]; const a = u - p.s; if (a < 0) { dummy.scale.setScalar(0); } else { dummy.position.set(p.vx * a, 1.9 + p.vy * a - 0.25 * a * a, 0.4 + p.vz * a); dummy.rotation.set(p.rot + a * 3, p.rot * 2 + a * 2, 0); dummy.scale.setScalar(Math.min(1, a * 4) * 1.2); } dummy.updateMatrix(); gl.setMatrixAt(i, dummy.matrix); }
+    gl.instanceMatrix.needsUpdate = true;
+    const k = ease((u - 2.8) / (d - 2.8));
+    camera.position.set(lerp(0, 0, k), lerp(0.8, 2.6, k), lerp(9.5, 0.9, k)); camera.lookAt(0, lerp(0.6, 1.7, k), lerp(0, 0.3, k));
+  } });
+})();
+
+// 1: glucose into bloodstream
+(() => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7a1030); lights(scene, 0.7); const camera = cam(62);
+  const T = tunnelRig(11); scene.add(T.g);
+  const gl = glucoseMesh(160); scene.add(gl); const r = rng(12);
+  const gd = []; for (let i = 0; i < 160; i++) { const a = r() * 6.28; gd.push({ s: Math.pow(r(), 0.8) * 4.6, a, rad: 0.3 + r() * 2.3, zo: 3 + r() * 14, rot: r() * 6 }); }
+  const speed = 3.2;
+  scenes.push({ scene, camera, bg: '#7a1030', update(u, d) {
+    const cz = -speed * u; camera.position.set(Math.sin(u * 0.8) * 0.25, Math.cos(u * 0.6) * 0.2, cz); camera.lookAt(0, 0, cz - 10); camera.rotation.z = u * 0.06;
+    T.light.position.set(0, 0, cz + 0.5);
+    for (let i = 0; i < T.rd.length; i++) { const p = T.rd[i]; dummy.position.set(p.x, p.y, p.z - u * p.sp * 1.2); dummy.rotation.set(p.rx + u * p.sp, p.ry + u * 0.7, 0); dummy.scale.setScalar(dummy.position.z > cz - 1.6 ? 0 : 0.9); dummy.updateMatrix(); T.rbcs.setMatrixAt(i, dummy.matrix); }
+    T.rbcs.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < gd.length; i++) { const p = gd[i]; const a = u - p.s; if (a < 0) { dummy.scale.setScalar(0); } else { const rad = lerp(3.1, p.rad, easeOut(a / 0.7)); const z = -speed * p.s - p.zo - a * 1.0; dummy.position.set(Math.cos(p.a) * rad, Math.sin(p.a) * rad, z); if (z > cz - 2.2) dummy.scale.setScalar(0); dummy.rotation.set(p.rot + a * 2, p.rot + a * 1.5, 0); if (z <= cz - 2.2) dummy.scale.setScalar(Math.min(1, a * 3) * 1.1); } dummy.updateMatrix(); gl.setMatrixAt(i, dummy.matrix); }
+    gl.instanceMatrix.needsUpdate = true;
+  } });
+})();
+
+// 2: pancreas releases insulin keys
+function pancreasScene(seed, mode) {
+  const scene = new THREE.Scene(); lights(scene); const camera = cam(40);
+  const P = pancreasRig(seed); scene.add(P.g);
+  const base = new THREE.Color(0xf4a261), grey = new THREE.Color(0xb7a99a);
+  const spawns = [];
+  if (mode === 'release') { for (let t = 1.0; t < 5.4; t += 0.28) spawns.push(t); }
+  else { let t = 0.3, gap = 0.32; while (t < 3.9) { spawns.push(t); t += gap; gap = Math.max(0.07, gap * 0.86); } }
+  return { scene, camera, bg: 'radial-gradient(circle at 50% 40%, #ffe3ec, #ffb3c6 70%, #f08aa8)', update(u, d) {
+    const orbit = lerp(-0.35, 0.35, u / d);
+    const shake = mode === 'strain' ? Math.sin(u * 40) * 0.03 * ease(u / 3.5) * (u < 4 ? 1 : 0) : 0;
+    camera.position.set(Math.sin(orbit) * 13 + shake, 1.5 + shake, Math.cos(orbit) * 13); camera.lookAt(0.2, 0.6, 0);
+    const failT = mode === 'strain' ? 3.9 : 1e9;
+    P.clusters.forEach((c, i) => {
+      const dead = u > failT + i * 0.22;
+      let glow = 0.3;
+      spawns.forEach((s, k) => { if (k % P.clusters.length === i) glow = Math.max(glow, 1.6 * Math.max(0, 1 - Math.abs(u - s) / 0.18)); });
+      if (mode === 'strain') glow *= 1 + ease(u / 3.5);
+      c.userData.mat.emissiveIntensity = dead ? 0 : glow; c.userData.mat.color.set(dead ? 0x8d8d8d : 0xffd166);
+      c.scale.setScalar(dead ? 0.8 : 1 + 0.15 * Math.sin(u * (mode === 'strain' ? 22 : 8) + i));
+    });
+    const k = mode === 'strain' ? ease((u - failT) / 1.6) : 0;
+    P.orgMat.color.copy(base).lerp(grey, k);
+    P.cracks.forEach((c, i) => { c.visible = u > failT + 0.15 + i * 0.12; });
+    P.keys.forEach(kk => kk.visible = false);
+    spawns.forEach((s, j) => {
+      const a = u - s; if (a < 0 || a > 2.2 || j >= P.keys.length) return; const key = P.keys[j]; const c = P.clusters[j % P.clusters.length];
+      key.visible = true; const dir = new THREE.Vector3(Math.sin(j * 2.3) * 0.9, 0.9 + Math.cos(j * 1.7) * 0.5, 1.3).normalize();
+      key.position.copy(c.position).addScaledVector(dir, a * 3.2); key.rotation.set(a * 3 + j, a * 4 + j, a * 2);
+      key.scale.setScalar(0.6 * Math.min(1, a * 5));
+    });
+  } };
+}
+scenes.push(pancreasScene(21, 'release'));
+
+// cell scenes
+function cellScene(seed, mode) {
+  const scene = new THREE.Scene(); lights(scene); const camera = cam(40);
+  const C = cellRig(seed); scene.add(C.g);
+  const blue = new THREE.Color(0x3a86ff), rust = new THREE.Color(0x8d5a3b);
+  const extraKeys = []; if (mode === 'resist') for (let i = 0; i < 3; i++) { const k = makeKey(0.9); scene.add(k); extraKeys.push(k); }
+  const lockTarget = new THREE.Vector3(-0.75, 0.08, 3.25 + 1.25 * 0.9);
+  return { scene, camera, C, bg: 'radial-gradient(circle at 50% 45%, #e0fbff, #9be7f5 60%, #5bc8e0)', update(u, d, extra = {}) {
+    const fat = mode === 'resist' ? 1 : mode === 'recover' ? 1 - ease((u - 0.0) / 1.2) : 0;
+    C.fats.forEach(f => { f.visible = fat > 0.01; f.scale.setScalar(f.userData.s * fat); });
+    C.lockMat.color.copy(blue).lerp(rust, mode === 'resist' ? 1 : mode === 'recover' ? 1 - ease(u / 1.2) : 0);
+    const off = mode === 'recover' ? -0.8 : 0;
+    if (mode === 'resist') {
+      C.key.visible = false;
+      camera.position.set(Math.sin(u * 0.15) * 1.5, 0.6, lerp(13, 11.5, u / d)); camera.lookAt(0, 0, 1.6);
+      extraKeys.forEach((k, i) => {
+        const s = 0.2 + i * 1.9; const a = u - s; if (a < 0) { k.visible = false; return; } k.visible = true;
+        const start = new THREE.Vector3(-4 + i * 3.5, 3 - i * 1.5, 9); const hitT = 0.7;
+        if (a < hitT) { k.position.lerpVectors(start, lockTarget, easeOut(a / hitT)); k.rotation.set(0, 0, 0); }
+        else { const b = a - hitT; k.position.set(lockTarget.x + (i - 1) * 1.2 * b, lockTarget.y + 2.2 * b - 4.5 * b * b, lockTarget.z + 2.5 * b); k.rotation.set(b * 6, b * 4, b * 5); }
+      });
+      // glucose piles up outside
+      const n = Math.floor(C.gd.length * ease(u / (d * 0.8)));
+      for (let i = 0; i < C.gd.length; i++) { const p = C.gd[i]; if (i >= n) dummy.scale.setScalar(0); else { const settle = ease((u - i / C.gd.length * d * 0.8) / 0.8); dummy.position.set(p.x * 0.6, p.y * 0.5 + Math.sin(u * 2 + p.sp) * 0.08, lerp(p.z + 4, 3.5 + p.rr * 1.8, settle)); dummy.rotation.set(p.sp + u, p.sp * 2 + u * 0.7, 0); dummy.scale.setScalar(1.1); } dummy.updateMatrix(); C.gl.setMatrixAt(i, dummy.matrix); }
+      C.gl.instanceMatrix.needsUpdate = true;
+      C.cellMat.emissiveIntensity = 0.0; C.cellMat.color.set(0xd98ea0);
+      C.door.position.copy(C.doorPivot.closedPos);
+      return;
+    }
+    // normal / recover: key in, turn, door opens, glucose flows in, cell glows
+    const tIn = 1.4 + off * 0.0 + (mode === 'recover' ? 0.6 : 0), tTurn = tIn + 0.5, tOpen = tTurn + 0.25;
+    const start = new THREE.Vector3(-4.5, 3.5, 9);
+    C.key.visible = true;
+    C.key.position.lerpVectors(start, lockTarget, easeOut(u / tIn)); C.key.position.z -= 0.35 * ease((u - tIn + 0.15) / 0.25);
+    C.key.rotation.set(0, 0, ease((u - tIn) / 0.4) * Math.PI / 2);
+    const open = ease((u - tOpen) / 0.4);
+    C.door.position.copy(C.doorPivot.closedPos).add(new THREE.Vector3(0.95 * open, 0.55 * open, 0.15 * open));
+    C.door.rotation.z = open * 0.9;
+    const doorP = new THREE.Vector3(1.05, -0.1, 2.85);
+    for (let i = 0; i < C.gd.length; i++) { const p = C.gd[i]; const s = tOpen + 0.2 + p.s * (d - tOpen - 0.6); const a = (u - s) / 1.1; if (a < 0 || a > 1) dummy.scale.setScalar(0); else { const from = new THREE.Vector3(p.x, p.y * 0.8, p.z); dummy.position.lerpVectors(from, doorP, ease(a)); if (a > 0.85) dummy.position.z -= (a - 0.85) * 6; dummy.rotation.set(p.sp + u * 2, p.sp + u, 0); dummy.scale.setScalar(1.1 * (a > 0.85 ? 1 - (a - 0.85) / 0.15 : 1)); } dummy.updateMatrix(); C.gl.setMatrixAt(i, dummy.matrix); }
+    C.gl.instanceMatrix.needsUpdate = true;
+    C.cellMat.color.set(0xff8fab);
+    C.cellMat.emissiveIntensity = 0.05 + 0.55 * ease((u - tOpen - 0.4) / 1.5);
+    camera.position.set(lerp(1.8, 0.3, u / d), lerp(1.5, 0.4, u / d), lerp(15, 11, ease(u / d))); camera.lookAt(0.1, 0, 1.6);
+  } };
+}
+scenes.push(cellScene(31, 'normal'));
+
+// 4: fat storage, day after day
+(() => {
+  const scene = new THREE.Scene(); lights(scene); const camera = cam(42); const r = rng(41);
+  const liverMat = mat(0xb5523b, { roughness: 0.6 }); const liver = new THREE.Group(); scene.add(liver);
+  [[0, 0, 0, 1.9, 1.2, 1.3], [-1.3, -0.3, 0.1, 1.3, 0.95, 1.0], [1.2, 0.2, -0.1, 1.1, 0.9, 0.9]].forEach(([x, y, z, a, b, c]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), liverMat); m.position.set(x, y, z); m.scale.set(a, b, c); liver.add(m); });
+  const fatMat = mat(0xffd166, { roughness: 0.35, emissive: 0x6b4f00, emissiveIntensity: 0.12 });
+  const fats = []; for (let i = 0; i < 46; i++) { const v = new THREE.Vector3(r() * 2 - 1, (r() * 2 - 1) * 0.8, r() * 2 - 1).normalize(); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), fatMat); m.position.set(v.x * (2.2 + r() * 0.9), v.y * (1.6 + r() * 0.8), v.z * (1.8 + r() * 0.8)); m.userData = { t: r(), s: 0.25 + r() * 0.35 }; scene.add(m); fats.push(m); }
+  // falling treats: cans & candy
+  const treats = []; const canMat = mat(0xe63946, { metalness: 0.3, roughness: 0.35 }), candyMat = mat(0x9b5de5, { roughness: 0.35 }), candy2 = mat(0x00bbf9, { roughness: 0.35 });
+  for (let i = 0; i < 12; i++) { const g = new THREE.Group(); if (i % 2 === 0) { g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.95, 24), canMat)); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.18, 24), mat(0xffffff)); g.add(b); } else { const cm = i % 4 === 1 ? candyMat : candy2; g.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), cm)); const l = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.35, 12), cm); l.rotation.z = Math.PI / 2; l.position.x = 0.42; g.add(l); const rr = l.clone(); rr.rotation.z = -Math.PI / 2; rr.position.x = -0.42; g.add(rr); } g.userData = { x: (r() - 0.5) * 5, z: 1 + r() * 2.5, s: r() * 3.2, rot: r() * 6 }; scene.add(g); treats.push(g); }
+  const gl = glucoseMesh(80); scene.add(gl); const gd = []; for (let i = 0; i < 80; i++) gd.push({ s: r() * 7.5, target: Math.floor(r() * 46), x: (r() - 0.5) * 6, rot: r() * 6 });
+  const healthy = new THREE.Color(0xb5523b), fatty = new THREE.Color(0xd09a5b);
+  const dayEl = document.getElementById('day'), dayNum = dayEl.querySelector('.num');
+  scenes.push({ scene, camera, bg: 'linear-gradient(#fff1e6, #ffd6c2)', overlays: ['day'], update(u, d) {
+    const k = u / d; const a = lerp(-0.5, 0.6, k);
+    camera.position.set(Math.sin(a) * lerp(10, 12.5, k), lerp(2.5, 1.5, k), Math.cos(a) * lerp(10, 12.5, k)); camera.lookAt(0, -0.3, 0);
+    treats.forEach(t => { const p = t.userData; const b = u - p.s; t.visible = b > 0 && b < 2.6; t.position.set(p.x, 6 - b * 4.2, p.z); t.rotation.set(p.rot + b * 2, p.rot + b * 3, 0); });
+    fats.forEach(f => { const g = ease((k - f.userData.t * 0.75) / 0.25); f.visible = g > 0.01; f.scale.setScalar(f.userData.s * g * (1 + 0.6 * ease((k - 0.6) / 0.4))); });
+    liverMat.color.copy(healthy).lerp(fatty, ease((k - 0.35) / 0.6));
+    for (let i = 0; i < gd.length; i++) { const p = gd[i]; const b = (u - p.s) / 1.2; if (b < 0 || b > 1) dummy.scale.setScalar(0); else { const tgt = fats[p.target].position; dummy.position.set(lerp(p.x, tgt.x, ease(b)), lerp(5.5, tgt.y, ease(b)), lerp(2, tgt.z, ease(b))); dummy.rotation.set(p.rot + u * 2, p.rot, 0); dummy.scale.setScalar(1 - b * 0.7); } dummy.updateMatrix(); gl.setMatrixAt(i, dummy.matrix); }
+    gl.instanceMatrix.needsUpdate = true;
+    dayEl.style.opacity = String(ease(u / 0.3) * (1 - ease((u - d + 0.4) / 0.3)));
+    dayNum.textContent = String(Math.max(1, Math.round(Math.pow(ease(u / (d - 0.6)), 1.6) * 365)));
+  } });
+})();
+
+scenes.push(cellScene(51, 'resist'));
+scenes.push(pancreasScene(21, 'strain'));
+
+// 7: high blood sugar
+(() => {
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x4a0a24); lights(scene, 0.6); const camera = cam(62);
+  const T = tunnelRig(71, 0xa4133c, 0xc9184a); scene.add(T.g);
+  const gl = glucoseMesh(420); scene.add(gl); const r = rng(72);
+  const gd = []; for (let i = 0; i < 420; i++) { const a = r() * 6.28, rad = Math.sqrt(r()) * 2.9; gd.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad, z: 4 - r() * 40, rot: r() * 6, sp: 0.2 + r() * 0.5 }); }
+  const spots = []; const spotMat = new THREE.MeshBasicMaterial({ color: 0x2b0010 });
+  for (let i = 0; i < 40; i++) { const a = r() * 6.28; const m = new THREE.Mesh(new THREE.CircleGeometry(0.2 + r() * 0.35, 16), spotMat); const z = 2 - r() * 30; m.position.set(Math.cos(a) * 3.0, Math.sin(a) * 3.0, z); m.lookAt(0, 0, z); m.userData.t = r(); scene.add(m); spots.push(m); }
+  const wallA = new THREE.Color(0xa4133c), wallB = new THREE.Color(0x5c0a2e);
+  const meter = document.getElementById('meter'), val = meter.querySelector('.val');
+  scenes.push({ scene, camera, bg: '#4a0a24', overlays: ['meter'], update(u, d) {
+    const cz = -1.2 * u; camera.position.set(0, 0, cz); camera.lookAt(Math.sin(u * 0.4) * 0.5, 0, cz - 10);
+    T.light.position.set(0, 0, cz + 0.5);
+    for (let i = 0; i < T.rd.length; i++) { const p = T.rd[i]; dummy.position.set(p.x, p.y, p.z * 0.5 - u * p.sp * 0.4); dummy.rotation.set(p.rx + u * p.sp * 0.4, p.ry, 0); dummy.scale.setScalar(dummy.position.z > cz - 1.6 ? 0 : 0.9); dummy.updateMatrix(); T.rbcs.setMatrixAt(i, dummy.matrix); }
+    T.rbcs.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < gd.length; i++) { const p = gd[i]; dummy.position.set(p.x, p.y, p.z - u * p.sp); dummy.rotation.set(p.rot + u * p.sp * 2, p.rot + u, 0); dummy.scale.setScalar(dummy.position.z > cz - 1.8 ? 0 : 1.1); dummy.updateMatrix(); gl.setMatrixAt(i, dummy.matrix); }
+    gl.instanceMatrix.needsUpdate = true;
+    const k = ease(u / d); T.wallMat.color.copy(wallA).lerp(wallB, k); T.wallMat.emissive.copy(T.wallMat.color);
+    spots.forEach(s => s.visible = k > s.userData.t);
+    const mo = ease((u - 0.3) / 0.4); meter.style.opacity = String(mo); meter.style.transform = `translateY(${(1 - mo) * 60}px) rotate(-4deg)`;
+    const v = Math.round(lerp(110, 287, ease((u - 0.6) / (d - 1.6)))); val.textContent = String(v);
+    val.style.color = v > 180 ? '#ff4d4d' : v > 140 ? '#ffd23f' : '#5cff9d';
+  } });
+})();
+
+// 8: the good news — walk, water, then the cell recovers
+(() => {
+  const scene = new THREE.Scene(); lights(scene); const camera = cam(36);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), mat(0x8fd694, { roughness: 0.9 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(200, 2.2), mat(0xf1e3c8, { roughness: 0.9 })); path.rotation.x = -Math.PI / 2; path.position.y = 0.01; scene.add(path);
+  const r = rng(81); const trees = [];
+  for (let i = 0; i < 26; i++) { const t = new THREE.Group(); const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.2, 12), mat(0x8d6346)); trunk.position.y = 0.6; t.add(trunk); const top = new THREE.Mesh(new THREE.SphereGeometry(0.9 + r() * 0.4, 20, 14), mat(0x52b788)); top.position.y = 1.8; t.add(top); t.position.set(-30 + i * 3.2 + r(), 0, -3 - r() * 4); scene.add(t); trees.push(t); }
+  // person
+  const P = new THREE.Group(); scene.add(P);
+  const skin = mat(0xe0ac85), shirt = mat(0x2a9d8f), pants = mat(0x264653), shoe = mat(0xffffff), hair = mat(0x3d2817);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.75, 8, 16), shirt); torso.position.y = 1.75; P.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 28, 20), skin); head.position.y = 2.65; P.add(head);
+  const eyeM = mat(0x1d1d1d); [0.11, -0.11].forEach(z => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), eyeM); e.position.set(0.29, 2.7, z); P.add(e); }); const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), skin); nose.position.set(0.32, 2.62, 0); P.add(nose);
+  const hr = new THREE.Mesh(new THREE.SphereGeometry(0.335, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), hair); hr.position.y = 2.68; hr.rotation.x = -0.25; P.add(hr);
+  function limb(m, len, w) { const g = new THREE.Group(); const l = new THREE.Mesh(new THREE.CapsuleGeometry(w, len, 6, 12), m); l.position.y = -len / 2 - w * 0.4; g.add(l); return g; }
+  const legL = limb(pants, 0.85, 0.15), legR = limb(pants, 0.85, 0.15); legL.position.set(0, 1.25, 0.16); legR.position.set(0, 1.25, -0.16); P.add(legL, legR);
+  [legL, legR].forEach(l => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.2), shoe); s.position.set(0.08, -1.18, 0); l.add(s); });
+  const armL = limb(shirt, 0.6, 0.11), armR = limb(skin, 0.6, 0.11); armL.position.set(0, 2.15, 0.45); armR.position.set(0, 2.15, -0.45); P.add(armL, armR);
+  const bottle = new THREE.Group(); const bb = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.45, 20), new THREE.MeshStandardMaterial({ color: 0x8ecae6, transparent: true, opacity: 0.8, roughness: 0.15 })); bottle.add(bb); const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 16), mat(0x1d4ed8)); cap.position.y = 0.27; bottle.add(cap); bottle.position.set(0.05, -0.85, 0.08); armL.add(bottle);
+  const cellPart = cellScene(81, 'recover');
+  const split = 3.7;
+  scenes.push({ scene, camera, bgFn: u => u < split ? 'linear-gradient(#a8e8ff, #e6faff)' : cellPart.bg, update(u, d) {
+    if (u >= split) { this.activeScene = cellPart.scene; this.activeCamera = cellPart.camera; cellPart.update(u - split, d - split); return; }
+    this.activeScene = scene; this.activeCamera = camera;
+    const x = u * 1.6; P.position.x = x; const ph = u * 7.5;
+    legL.rotation.z = Math.sin(ph) * 0.55; legR.rotation.z = -Math.sin(ph) * 0.55; armL.rotation.z = -Math.sin(ph) * 0.4; armR.rotation.z = Math.sin(ph) * 0.5; P.position.y = Math.abs(Math.cos(ph)) * 0.06;
+    camera.position.set(x + 2.2, 2.6, 11); camera.lookAt(x + 0.6, 1.4, 0); P.rotation.y = 0.25;
+  } });
+})();
+
+// ---------- timeline / captions / flashes ----------
+const capEl = document.getElementById('caption');
+const capChunks = [];
+SC.forEach(s => {
+  const words = s.text.split(' '); const lens = words.map(w => w.length + 2); const tot = lens.reduce((a, b) => a + b, 0);
+  let acc = 0; const wt = words.map((w, i) => { const st = s.start + acc / tot * s.speech; acc += lens[i]; return { w, st, en: s.start + acc / tot * s.speech }; });
+  for (let i = 0; i < wt.length; ) { let j = i + 1; while (j < wt.length && j - i < 4 && !/[.,?!]$/.test(wt[j - 1].w)) j++; capChunks.push({ words: wt.slice(i, j), st: wt[i].st, en: j < wt.length ? wt[j].st : s.start + s.speech + 0.25 }); i = j; }
+});
+function captionAt(t) {
+  const c = capChunks.find(c => t >= c.st && t < c.en); if (!c) return '';
+  return c.words.map(w => `<span class="${t >= w.st && t < w.en ? 'on' : ''}">${w.w}</span>`).join(' ');
+}
+const overlayIds = ['day', 'meter'];
+window.renderAt = function (t) {
+  let idx = SC.findIndex((s, i) => t >= s.start && t < s.end); if (idx < 0) idx = t < 0 ? 0 : SC.length - 1;
+  const s = SC[idx], S = scenes[idx]; const u = t - s.start, d = s.end - s.start;
+  S.activeScene = null; S.activeCamera = null;
+  S.update(u, d);
+  setBg(S.bgFn ? S.bgFn(u) : S.bg);
+  overlayIds.forEach(id => { if (!(S.overlays || []).includes(id)) document.getElementById(id).style.opacity = '0'; });
+  renderer.render(S.activeScene || S.scene, S.activeCamera || S.camera);
+  let fl = 0; SC.forEach((x, i) => { if (i > 0) fl = Math.max(fl, 1 - Math.abs(t - x.start) / 0.14); }); fl = Math.max(fl, 1 - Math.abs(t - (SC[8].start + 3.7)) / 0.14);
+  document.getElementById('flash').style.opacity = String(clamp(fl) * 0.75);
+  const html = captionAt(t); if (capEl.innerHTML !== html) capEl.innerHTML = html;
+};
+window.TOTAL = TOTAL;
+window.ready = true;
+if (!navigator.webdriver) { const t0 = performance.now(); const loop = () => { const t = ((performance.now() - t0) / 1000) % TOTAL; window.renderAt(t); requestAnimationFrame(loop); }; loop(); }
+</script>
+</body>
+</html>

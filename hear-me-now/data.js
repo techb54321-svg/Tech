@@ -54,8 +54,8 @@ window.LANGS = [
 
   { code: 'fr', tts: 'fr-FR', flag: '🇫🇷', name: 'French',
     chars: [
-      { g: 'f', name: 'Léa', city: 'Paris', look: { skin: '#f0c9a8', hair: '#8a5a2b', style: 'bob', top: '#27386b', bg: ['#8fb8ff', '#5b4bd6'] } },
-      { g: 'm', name: 'Hugo', city: 'Paris', look: { skin: '#eec4a2', hair: '#5a3a1e', style: 'short', top: '#e8e2d2', bg: ['#8fb8ff', '#5b4bd6'] }, swap: [['Léa', 'Hugo'], ['Enchantée', 'Enchanté']] }],
+      { g: 'f', name: 'Léa', city: 'Paris', look: { eye: '#6b5232', freckles: true, skin: '#f0c9a8', hair: '#8a5a2b', style: 'bob', top: '#27386b', bg: ['#8fb8ff', '#5b4bd6'] } },
+      { g: 'm', name: 'Hugo', city: 'Paris', look: { eye: '#5b6e4a', beard: 'stubble', skin: '#eec4a2', hair: '#5a3a1e', style: 'short', top: '#e8e2d2', bg: ['#8fb8ff', '#5b4bd6'] }, swap: [['Léa', 'Hugo'], ['Enchantée', 'Enchanté']] }],
     enx: { basics: { 0: 'Hi!', 1: 'Hello. / Good morning.' }, friend: { 2: "I'm {name}. What a pleasure!" } },
     s: {
       basics: ['Salut !', 'Bonjour.', 'S’il vous plaît.', 'Merci.', 'Je ne comprends pas.', 'Au revoir !', 'Très bien ! À bientôt.'],
@@ -67,8 +67,8 @@ window.LANGS = [
 
   { code: 'ja', tts: 'ja-JP', flag: '🇯🇵', name: 'Japanese',
     chars: [
-      { g: 'f', name: 'Yuki', city: 'Tokyo', look: { skin: '#f3d2b3', hair: '#15131a', style: 'bob', top: '#e9e4f5', bg: ['#ffc2d9', '#8b6cf0'] } },
-      { g: 'm', name: 'Haruto', city: 'Tokyo', look: { skin: '#f0cfae', hair: '#15131a', style: 'short', glasses: true, top: '#2b3350', bg: ['#ffc2d9', '#8b6cf0'] }, swap: [['ゆき', 'はると'], ['Yuki', 'Haruto']] }],
+      { g: 'f', name: 'Yuki', city: 'Tokyo', look: { eye: '#2e1d14', skin: '#f3d2b3', hair: '#15131a', style: 'bob', top: '#e9e4f5', bg: ['#ffc2d9', '#8b6cf0'] } },
+      { g: 'm', name: 'Haruto', city: 'Tokyo', look: { eye: '#2e1d14', skin: '#f0cfae', hair: '#15131a', style: 'short', glasses: true, top: '#2b3350', bg: ['#ffc2d9', '#8b6cf0'] }, swap: [['ゆき', 'はると'], ['Yuki', 'Haruto']] }],
     enx: { coffee: { 8: "No, I'm fine. That's all." }, work: { 1: "I'm well. And you, {char}?", 2: "I'm well. Today is my first day.", 4: "I'm in charge of design.", 5: "I look after customers.", 11: 'Today is a bit difficult… How about tomorrow?' }, story: { 11: "Maybe I'll go to the sea." } },
     s: {
       basics: ['こんにちは！', 'おはようございます。', 'お願いします。', 'ありがとうございます。', '分かりません。', 'さようなら！', 'とてもいいですね！またね。'],
@@ -88,7 +88,7 @@ window.LANGS = [
   { code: 'it', tts: 'it-IT', flag: '🇮🇹', name: 'Italian',
     chars: [
       { g: 'f', name: 'Giulia', city: 'Rome', look: { skin: '#e2b08a', hair: '#3b2416', style: 'long', top: '#c23b3b', bg: ['#ffd27a', '#e86f4f'] } },
-      { g: 'm', name: 'Marco', city: 'Rome', look: { skin: '#dba981', hair: '#2e1c12', style: 'short', beard: true, top: '#2e5d46', bg: ['#ffd27a', '#e86f4f'] }, swap: [['Giulia', 'Marco']] }],
+      { g: 'm', name: 'Marco', city: 'Rome', look: { skin: '#dba981', hair: '#2e1c12', style: 'short', beard: 'stubble', top: '#2e5d46', bg: ['#ffd27a', '#e86f4f'] }, swap: [['Giulia', 'Marco']] }],
     s: {
       basics: ['Ciao!', 'Buongiorno.', 'Per favore.', 'Grazie.', 'Non capisco.', 'Arrivederci!', 'Molto bene! A presto.'],
       coffee: ['Ciao! Cosa ti porto?', 'Un caffellatte, per favore.', 'Un tè, per favore.', 'Da bere qui o da portare via?', 'Da portare via, per favore.', 'Qui, grazie.', 'Vuoi qualcosa da mangiare?', 'Sì, un cornetto, per favore.', 'No, grazie. È tutto.', 'Va bene. Come vuoi pagare?', 'Con la carta, per favore.', 'In contanti. Ecco.', 'Perfetto. Buona giornata!'],
@@ -99,8 +99,8 @@ window.LANGS = [
 
   { code: 'de', tts: 'de-DE', flag: '🇩🇪', name: 'German',
     chars: [
-      { g: 'm', name: 'Lukas', city: 'Berlin', look: { skin: '#f1cdb0', hair: '#b98f4a', style: 'short', glasses: true, top: '#2f4f4a', bg: ['#9be0c9', '#2f7fa6'] } },
-      { g: 'f', name: 'Lena', city: 'Berlin', look: { skin: '#f3d0b5', hair: '#d9b45f', style: 'bob', top: '#7a3f6b', bg: ['#9be0c9', '#2f7fa6'] }, swap: [['Lukas', 'Lena']] }],
+      { g: 'm', name: 'Lukas', city: 'Berlin', look: { eye: '#5f7a8c', skin: '#f1cdb0', hair: '#b98f4a', style: 'short', glasses: true, top: '#2f4f4a', bg: ['#9be0c9', '#2f7fa6'] } },
+      { g: 'f', name: 'Lena', city: 'Berlin', look: { eye: '#4f7aa6', skin: '#f3d0b5', hair: '#d9b45f', style: 'bob', top: '#7a3f6b', bg: ['#9be0c9', '#2f7fa6'] }, swap: [['Lukas', 'Lena']] }],
     s: {
       basics: ['Hallo!', 'Guten Morgen.', 'Bitte.', 'Danke.', 'Ich verstehe nicht.', 'Auf Wiedersehen!', 'Sehr gut! Bis bald.'],
       coffee: ['Hallo! Was darf es sein?', 'Einen Milchkaffee, bitte.', 'Einen Tee, bitte.', 'Zum Hiertrinken oder zum Mitnehmen?', 'Zum Mitnehmen, bitte.', 'Für hier, danke.', 'Möchtest du etwas essen?', 'Ja, ein Croissant, bitte.', 'Nein, danke. Das ist alles.', 'Alles klar. Wie möchtest du zahlen?', 'Mit Karte, bitte.', 'Bar. Bitte schön.', 'Perfekt. Schönen Tag noch!'],
@@ -131,7 +131,7 @@ window.LANGS = [
 
   { code: 'pt', tts: 'pt-PT', flag: '🇵🇹', name: 'Portuguese',
     chars: [
-      { g: 'm', name: 'Rafael', city: 'Lisbon', look: { skin: '#c98f66', hair: '#2b1b12', style: 'short', beard: true, top: '#f2efe6', bg: ['#7fd6e8', '#2c62c9'] } },
+      { g: 'm', name: 'Rafael', city: 'Lisbon', look: { skin: '#c98f66', hair: '#2b1b12', style: 'short', beard: 'stubble', top: '#f2efe6', bg: ['#7fd6e8', '#2c62c9'] } },
       { g: 'f', name: 'Inês', city: 'Lisbon', look: { skin: '#d09a72', hair: '#3a2417', style: 'long', top: '#e9c46a', bg: ['#7fd6e8', '#2c62c9'] }, swap: [['o Rafael', 'a Inês']] }],
     enx: { basics: { 3: 'Excuse me.' }, coffee: { 5: 'For here, please.', 8: "No, that's all." }, work: { 1: 'Very well. And you?', 2: "All good. It's my first day.", 8: 'Not yet.' }, story: { 1: 'It was very good.' } },
     s: {
@@ -165,8 +165,8 @@ window.LANGS = [
   { code: 'sv', tts: 'sv-SE', flag: '🇸🇪', name: 'Swedish',
     enx: { basics: { 2: 'Excuse me.' } },
     chars: [
-      { g: 'f', name: 'Elsa', city: 'Stockholm', look: { skin: '#f6d6bd', hair: '#e2bf62', style: 'long', top: '#3d6fb0', bg: ['#bfe6ff', '#4f8fe0'] } },
-      { g: 'm', name: 'Oscar', city: 'Stockholm', look: { skin: '#f4d2b8', hair: '#d2ad55', style: 'short', top: '#2f4f4a', bg: ['#bfe6ff', '#4f8fe0'] }, swap: [['Elsa', 'Oscar']] }],
+      { g: 'f', name: 'Elsa', city: 'Stockholm', look: { eye: '#4a7fb5', freckles: true, skin: '#f6d6bd', hair: '#e2bf62', style: 'long', top: '#3d6fb0', bg: ['#bfe6ff', '#4f8fe0'] } },
+      { g: 'm', name: 'Oscar', city: 'Stockholm', look: { eye: '#5a87a8', beard: 'stubble', skin: '#f4d2b8', hair: '#d2ad55', style: 'short', top: '#2f4f4a', bg: ['#bfe6ff', '#4f8fe0'] }, swap: [['Elsa', 'Oscar']] }],
     s: {
       basics: ['Hej!', 'God morgon.', 'Ursäkta.', 'Tack.', 'Jag förstår inte.', 'Hej då!', 'Mycket bra! Vi ses snart.'],
       coffee: ['Hej! Vad får det lov att vara?', 'En kaffe med mjölk, tack.', 'En kopp te, tack.', 'Här eller ta med?', 'Ta med, tack.', 'Här, tack.', 'Vill du ha något att äta?', 'Ja, en croissant, tack.', 'Nej tack. Det var allt.', 'Okej. Hur vill du betala?', 'Med kort, tack.', 'Kontant. Varsågod.', 'Perfekt. Ha en bra dag!'],
@@ -213,4 +213,18 @@ window.VOICES = {
   pt: { f: [['MTAejQCmgXMzsj4Dgq5O', 'Sofia'], ['Fcg9ByV62Oba8WIA7k11', 'Clara']], m: [['mREO3VSDrzW88JRCf1xt', 'Miguel'], ['A6CfBSp8JazAJyTxRmON', 'Rodrigo']] },
   ar: { f: [['UAemOXnchXgppLMPEdEe', 'Walaa'], ['KtHC522NQs3BSaoerGyP', 'Fardous']], m: [['tYUrGoiVArPdvYiX83a0', 'Masri']] },
   sv: { f: [['cLAH1kXlkAivJHxCW601', 'Olivia'], ['kPdGSxhZAqy4bmPAf9iJ', 'Evelina']], m: [['GQpJntYFtxTvvviYnfFj', 'Niklas']] },
+};
+
+/* The voicemail a character leaves when you miss their call: [line, romanization, English].
+ * Written with each language's first character; the usual name swaps make it the second's. */
+window.VOICEMAIL = {
+  es: ['¡Hola, {name}! Soy Sofía. Te he llamado, pero no estabas. ¡Llámame cuando puedas! Un beso.', '', 'Hi {name}! It’s Sofía. I called you, but you weren’t there. Call me when you can! Hugs.'],
+  fr: ['Coucou {name} ! C’est Léa. J’ai essayé de t’appeler. Rappelle-moi quand tu peux ! Bisous.', '', 'Hi {name}! It’s Léa. I tried to call you. Call me back when you can! Hugs.'],
+  ja: ['{name}さん、ゆきです。さっき電話しましたが、出ませんでしたね。時間があるときに、かけ直してください。じゃあね！', '{name}-san, Yuki desu. Sakki denwa shimashita ga, demasen deshita ne. Jikan ga aru toki ni, kakenaoshite kudasai. Jā ne!', '{name}, it’s Yuki. I called just now, but you didn’t pick up. Please call me back when you have time. Bye!'],
+  it: ['Ciao {name}, sono Giulia! Ti ho chiamato, ma non c’eri. Richiamami quando puoi! A presto.', '', 'Hi {name}, it’s Giulia! I called you, but you weren’t there. Call me back when you can! Talk soon.'],
+  de: ['Hallo {name}, hier ist Lukas! Ich habe versucht, dich anzurufen. Ruf mich zurück, wenn du Zeit hast! Tschüss.', '', 'Hi {name}, it’s Lukas! I tried to call you. Call me back when you have time! Bye.'],
+  hi: ['नमस्ते {name}, मैं प्रिया हूँ! मैंने आपको फ़ोन किया था। जब समय मिले, मुझे वापस फ़ोन कीजिए। बाय!', 'Namaste {name}, main Priya hoon! Maine aapko phone kiya tha. Jab samay mile, mujhe vaapas phone kijiye. Bye!', 'Hello {name}, it’s Priya! I called you. When you get time, please call me back. Bye!'],
+  pt: ['Olá, {name}! Sou eu, o Rafael. Liguei-te, mas não atendeste. Liga-me quando puderes! Beijinhos.', '', 'Hi {name}! It’s me. I called you, but you didn’t answer. Call me when you can! Hugs.'],
+  ar: ['مرحبا {name}، أنا عمر! اتصلت بك قبل قليل. أتمنى أن نتحدث قريباً! مع السلامة.', 'Marhaban {name}, ana Omar! Ittasalt bik qabla qalil. Atamanna an natahaddath qariban! Ma‘a as-salama.', 'Hi {name}, it’s Omar! I called you a little while ago. I hope we talk soon! Bye.'],
+  sv: ['Hej {name}, det är Elsa! Jag försökte ringa dig. Ring mig när du kan! Hej då.', '', 'Hi {name}, it’s Elsa! I tried to call you. Call me when you can! Bye.'],
 };

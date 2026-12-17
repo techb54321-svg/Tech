@@ -77,3 +77,12 @@ have not been checked by a native speaker.
 `data.js` holds languages, characters and scripts (add a language by appending
 to `LANGS`). `app.js` is the app, `styles.css` the look, `sw.js` the offline
 cache (bump `CACHE` when you change files).
+
+## December 2026 update
+
+- **A real call screen.** The caller's portrait is now big and in the middle, with rings that pulse while they talk, a green glow while you speak, and a line underneath that says what is happening ("Sofía is speaking…", "Your turn", "Listening…").
+- **Missed calls and voicemail.** If the daily call time passes while the app is closed, you find a missed call waiting, with a short voicemail in the language (and its translation). Tap Call back to start the call.
+- **Calls stay at the time you chose.** Before, the reminder time crept later after every call. Now it stays at your chosen time each day.
+- **A welcome for new people.** Pick a language, your name, how much you know and a daily time, then the character rings straight away.
+- **This week and Recent calls.** Home shows a seven-day chart of how much you spoke; Stats shows a call log, like a phone's.
+- **Works as a Claude page.** When opened inside Claude, the conversation, word look-ups and coach notes come from Claude (claude-brain.js), voices fall back to Claude's voice, and pop-up boxes are replaced by in-page ones.

@@ -10,12 +10,47 @@
   const app = document.getElementById('app');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = 'speechSynthesis' in window;
-  const CHAT_URL = ((window.HMN_CONFIG || {}).chatUrl || '').replace(/\/+$/, '');
+  /* Inside Claude the page cannot reach its own server, the microphone or pop-up boxes,
+   * so Claude lends it a brain (for the conversation), dictation (to hear you) and a voice. */
+  const ON_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+  const CHAT_URL = ON_CLAUDE ? '' : ((window.HMN_CONFIG || {}).chatUrl || '').replace(/\/+$/, '');
+  const ai = { sample: null, dictation: null, tts: null };
+  const aiReady = !ON_CLAUDE ? Promise.resolve() : Promise.all(['sample', 'dictation', 'tts'].map(k =>
+    Promise.resolve().then(() => window.claude.use(k)).then(v => { ai[k] = v || null; }, () => { /* not offered here */ })));
+  const brainOn = () => (ON_CLAUDE ? !!ai.sample : !!CHAT_URL);
+  let canHear = !ON_CLAUDE && !!SR;
+  /* Where the app is. Outside Claude this is the address's #; inside Claude it is kept here. */
+  let curPath = location.hash || '#/';
+  function go(path) {
+    if (!ON_CLAUDE) { location.hash = path; return; }
+    curPath = path; picking = false; editTime = false; vmOpen = false; route();
+  }
+  /* A yes/no box drawn in the page (pop-up boxes do not work everywhere). */
+  function sure(msg, yes = 'Yes', no = 'Cancel') {
+    return new Promise(done => {
+      const el = document.createElement('div'); el.className = 'scrim sure';
+      el.innerHTML = `<div class="sheet small" role="alertdialog" aria-modal="true" aria-label="${esc(msg)}"><p>${esc(msg)}</p>
+        <div class="two"><button class="btn ghost" data-s="0">${esc(no)}</button><button class="btn bad" data-s="1">${esc(yes)}</button></div></div>`;
+      el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b && e.target !== el) return; el.remove(); done(!!b && b.dataset.s === '1'); };
+      document.body.appendChild(el); el.querySelector('[data-s="0"]').focus();
+    });
+  }
   const LIVE_TURNS = 6;
   /* What the conversation server offers (studio voices need their own key there). */
   const cloud = { voice: false, stt: false };
   const cloudReady = !CHAT_URL ? Promise.resolve() : Promise.race([new Promise(r => setTimeout(r, 2500)), fetch(CHAT_URL + '/health').then(r => r.json()).then(h => { cloud.voice = !!h.voice; cloud.stt = !!h.voice && !(S.sttOff > Date.now() - 36e5); }).catch(() => { /* offline: built-in voices */ })]);
   async function post(path, body, ms = 25000) {
+    if (ON_CLAUDE) {
+      await aiReady;
+      const job = (window.HMN_BRAIN || {})[path];
+      if (!ai.sample || !job) return null;
+      const askClaude = (input, opts) => ai.sample.json(input, opts).catch(e => {
+        if (e && e.code === 'not_granted') { ai.sample = null; toast('Live conversation is switched off for this page.'); }
+        return null;
+      });
+      // Generous wait: the very first request asks you for permission.
+      return Promise.race([job(askClaude, body).catch(() => null), wait(ms + 30000).then(() => null)]);
+    }
     if (!CHAT_URL) return null;
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
     try {
@@ -27,7 +62,7 @@
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, studio: {}, lessons: {}, memo: {}, words: {}, heard: {}, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, studio: {}, lessons: {}, memo: {}, words: {}, heard: {}, days: {}, log: [], callAt: null, missed: null, welcomed: false, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -51,7 +86,7 @@
 
   /* The course: lessons in order. A live lesson needs the conversation server. */
   const ORDER = COURSE.flatMap(u => u.ids).map(id => SCENES.find(x => x.id === id));
-  const usable = sc => !sc.live || !!CHAT_URL;
+  const usable = sc => !sc.live || brainOn();
   const unlocked = (code, id) => {
     if (S.settings.open || doneCount(code, id)) return true;
     for (const x of ORDER) { if (x.id === id) return usable(x); if (usable(x) && !doneCount(code, x.id)) return false; }
@@ -75,7 +110,12 @@
     S.streak.last = t; S.streak.best = Math.max(S.streak.best, S.streak.n);
   }
   const liveStreak = () => (S.streak.last === today() || S.streak.last === today(new Date(Date.now() - DAY))) ? S.streak.n : 0;
-  function spoke() { if (S.day.d !== today()) S.day = { d: today(), n: 0 }; S.day.n++; touchStreak(); }
+  function spoke() {
+    if (S.day.d !== today()) S.day = { d: today(), n: 0 };
+    S.day.n++; touchStreak();
+    S.days[today()] = (S.days[today()] || 0) + 1; // for the week chart
+    const keys = Object.keys(S.days).sort(); while (keys.length > 60) delete S.days[keys.shift()];
+  }
 
   function grade(card, ok) {
     card.box = ok ? Math.min(card.box + 1, 5) : 0;
@@ -93,7 +133,7 @@
 
   /* ---------- speech ---------- */
   let voices = [];
-  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices() : []; if (voices.length && location.hash.replace('#', '') in { '': 1, '/': 1 } && !inCall) home(); };
+  const loadVoices = () => { voices = TTS ? speechSynthesis.getVoices() : []; if (voices.length && curPath in { '': 1, '#/': 1 } && !inCall) home(); };
   if (TTS) speechSynthesis.addEventListener('voiceschanged', loadVoices);
 
   /* Browsers do not say whether a voice is male or female, so recognise the common ones by name. */
@@ -110,14 +150,23 @@
     const same = list.find(v => voiceGender(v) === ch.g);
     if (same) return { v: same, pitch: 1 };
     const unknown = list.find(v => !voiceGender(v));
-    if (unknown) return { v: unknown, pitch: ch.g === 'm' ? 0.75 : 1.15 };
+    if (unknown) return { v: unknown, pitch: ch.g === 'm' ? 0.7 : 1.15 };
     return { v: list[0], pitch: ch.g === 'm' ? 0.55 : 1.5 };
   }
+  /* True when the voice the caller will speak with is known to match their face. */
+  const voiceSure = L => {
+    if (cloud.voice && studioList(L).length) return true; // studio voices are chosen per man and woman
+    const p = voiceFor(L); if (!p.v) return false;
+    return p.pitch === 1 && (S.voice[L.code + L.who.g] === p.v.voiceURI || voiceGender(p.v) === L.who.g);
+  };
   /* Which of a language's two characters calls: the learner's pick, else whichever this device has a matching voice for. */
   function charFor(L) {
     const pick = S.who[L.code];
     if (pick === 0 || pick === 1) return L.chars[pick];
     const known = voicesFor(L).map(voiceGender).filter(Boolean);
+    /* In the Claude app with no phone voice for this language, Claude's own voice speaks it, and in other
+     * languages that voice tends to sound female (an Arabic male caller sounded female), so a woman calls. */
+    if (!known.length && ON_CLAUDE && ai.tts && !voicesFor(L).length) return L.chars.find(c => c.g === 'f') || L.chars[0];
     return L.chars.find(c => known.includes(c.g)) || L.chars[0];
   }
   LANGS.forEach(L => Object.defineProperty(L, 'who', { get: () => charFor(L) }));
@@ -166,7 +215,13 @@
     if (await cloudSpeak(text, L, opts)) return;
     return phoneSpeak(text, L, opts);
   }
+  const hasVoice = () => !ON_CLAUDE || !!ai.tts || (TTS && speechSynthesis.getVoices().length > 0);
+  function claudeSpeak(text, L, opts) {
+    const rate = Math.max(0.7, Math.min(1.5, S.settings.pace * (opts.slow ? 0.75 : 1)));
+    return ai.tts.speak(text, { voice: L.who.g === 'm' ? 'rounded' : 'airy', rate, language: L.tts }).then(() => {}, () => {});
+  }
   function phoneSpeak(text, L, opts = {}) {
+    if (ON_CLAUDE && ai.tts && !voicesFor(L).length) return claudeSpeak(text, L, opts);
     return new Promise(done => {
       const rate = S.settings.pace * (opts.slow ? 0.7 : 1);
       const guess = Math.max(1200, text.length * (L.code === 'ja' ? 190 : 85) / rate);
@@ -183,10 +238,43 @@
       speechSynthesis.speak(u);
     });
   }
-  const hush = () => { speakNo++; if (playerDone) playerDone(); if (TTS) speechSynthesis.cancel(); };
+  const hush = () => { speakNo++; if (playerDone) playerDone(); if (TTS) speechSynthesis.cancel(); if (ai.tts) try { ai.tts.stop(); } catch (e) { /* not speaking */ } };
 
+  /* Claude's dictation: stops by itself a moment after you stop talking. Must start straight from a tap. */
+  let dict = null, heardHook = null;
+  aiReady.then(() => {
+    const d = ai.dictation; if (!d) return;
+    d.onPartial(x => dict && dict.partial(x.text || ''));
+    d.onFinal(x => dict && dict.final(x.text || ''));
+    d.onState(x => dict && dict.state(x.state, x.reason));
+  });
+  function claudeHear() {
+    return new Promise(done => {
+      const d = ai.dictation;
+      if (!d) return done({ text: '', conf: 0, clip: '' });
+      let text = '', part = '', over = false, quiet = 0, on = false;
+      const show = () => { if (heardHook) heardHook((text + ' ' + part).trim()); };
+      const end = async (denied, already) => {
+        if (over) return; over = true; clearTimeout(quiet); clearTimeout(cap); stopRec = null;
+        if (!denied && !already) try { await d.stop(); } catch (e) { /* already stopped */ }
+        dict = null;
+        done({ text: denied ? '!denied' : (text + ' ' + part).trim(), conf: 0, clip: '' });
+      };
+      const settle = ms => { clearTimeout(quiet); quiet = setTimeout(() => end(), ms); };
+      const cap = setTimeout(() => end(), 15000);
+      settle(8000);
+      dict = { partial: t => { part = t; show(); settle(1500); }, final: t => { text = (text + ' ' + t).trim(); part = ''; show(); settle(1200); },
+        state: s => { if (s === 'listening') on = true; else if (s === 'idle' && on) end(false, true); } };
+      stopRec = () => end();
+      d.start().catch(e => {
+        if (e && e.code === 'not_granted') { ai.dictation = null; canHear = false; return end(true, true); }
+        end(false, true);
+      });
+    });
+  }
   let rec = null;
   function listen(L) {
+    if (ON_CLAUDE) return claudeHear().then(h => h.text);
     return new Promise(done => {
       if (!SR) return done('');
       let out = '';
@@ -246,6 +334,7 @@
   }
   const ANDROID = /Android/i.test(navigator.userAgent);
   async function hear(L) {
+    if (ON_CLAUDE) return claudeHear();
     if (cloud.stt && window.MediaRecorder && navigator.mediaDevices && navigator.onLine) {
       const r = await cloudHear(L);
       if (r) return r;
@@ -332,32 +421,81 @@
     logo: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 10v4M9 6v12M13 9v6M17 4v16M21 10v4"/></svg>'
   };
 
-  /* Each character is a small drawn portrait: it blinks, and its mouth moves while it speaks. */
+  /* Each caller is a drawn portrait with soft shading: it blinks, and its mouth moves while it speaks. */
   let faceN = 0;
+  const shade = (h, p) => { // lighten (p > 0) or darken (p < 0) a #rrggbb colour
+    const n = parseInt(h.slice(1), 16), t = p < 0 ? 0 : 255, a = Math.abs(p);
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round((t - v) * a + v));
+    return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  };
+  // Real-looking still photo of the caller (made-up people). The drawn face is kept only as a fallback.
+  const photoOf = w => 'callers/' + w.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() + '.jpg';
   function face(L, cls = '') {
-    const k = L.who.look, id = 'f' + (++faceN);
-    const back = k.style === 'long' ? `<path d="M27 46C24 16 76 16 73 46c4 20 3 34 0 46H27c-3-12-4-26 0-46z" fill="${k.hair}"/>`
-      : k.style === 'bob' ? `<path d="M28 46C25 17 75 17 72 46c2 10 1 17-2 22H30c-3-5-4-12-2-22z" fill="${k.hair}"/>` : '';
-    const top = k.style === 'bob' ? `<path d="M31 45c-2-25 40-25 38 0-1-5-3-8-5-9-8 3-20 3-28 0-3 2-4 5-5 9z" fill="${k.hair}"/>`
-      : k.style === 'short' ? `<path d="M31 42c-4-26 42-26 38 0-2-7-6-11-10-12-7 2-14 2-20 0-4 2-6 6-8 12z" fill="${k.hair}"/>`
-      : `<path d="M31 46c-3-26 41-26 38 0-3-9-9-14-17-15-8 1-17 5-21 15z" fill="${k.hair}"/>`;
+    const w = L.who, bg = (w.look && w.look.bg) || ['#ffb36b', '#e0567a'];
+    return `<span class="face photo ${cls}" role="img" aria-label="${esc(w.name)}" style="background:linear-gradient(135deg,${bg[0]},${bg[1]})"><b>${esc(w.name[0])}</b><img src="${photoOf(w)}" alt="" decoding="async" onerror="this.remove()"></span>`;
+  }
+  function drawnFace(L, cls = '') {
+    const k = L.who.look, id = 'f' + (++faceN), f = L.who.g === 'f';
+    const sk = k.skin, hr = k.hair, eye = k.eye || '#4a2f1d', top = k.top;
+    const lip = f ? shade('#b8485c', -0.05) : shade(sk, -0.28), hl = shade(hr, 0.28);
+    const hairBack = {
+      long: `<path d="M28.5 44C26 21 74 21 71.5 44c2.5 16 4 34 2.5 56H26c-1.5-22 0-40 2.5-56z" fill="url(#${id}h)"/>`,
+      bob: `<path d="M29 45C27 21 73 21 71 45c1.5 8 1 15-1 21-3 2-6 2-8 1V52H38v15c-2 1-5 1-8-1-2-6-2.5-13-1-21z" fill="url(#${id}h)"/>`,
+      short: ''
+    }[k.style] || '';
+    const hairFront = {
+      long: `<path d="M31.4 48C29 25 40 20.5 51 20.5c12 0 20 7 17.6 27.5-1.6-8-4.6-13.5-9.6-16.5-6 5-15.5 8-25.5 8.5-1.2 2.5-1.8 5-2.1 8z" fill="url(#${id}h)"/>
+        <path d="M45 24c-5 2-9 6-10.5 11M58 23.5c4 2 7.5 5.5 9 10" stroke="${hl}" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>`,
+      bob: `<path d="M31.4 47C30 13 70 13 68.6 47c-.6-4.5-2-8.5-4-11-8 3-20 3-29 0-2 2.5-3.5 6.5-4.2 11z" fill="url(#${id}h)"/>
+        <path d="M40 27c-3 2-5 5-6 8M52 25.5v9M62 28c2 2 3.5 4.5 4 7" stroke="${hl}" stroke-width=".9" fill="none" opacity=".5" stroke-linecap="round"/>`,
+      short: `<path d="M31.6 46C29.5 27 38 20.5 50 20.5S70.5 27 68.4 46c-1-6-3-10.5-5.6-12.8-7 2.3-18 2.3-25.4.3-2.6 2.5-4.6 6.5-5.8 12.5z" fill="url(#${id}h)"/>
+        <path d="M38 27.5c4-2.5 9-3.5 14-3.3M55 24.5c3.5.6 6.5 2 8.5 4" stroke="${hl}" stroke-width=".9" fill="none" opacity=".5" stroke-linecap="round"/>`
+    }[k.style] || '';
+    const eyeAt = (x, n) => `<clipPath id="${id}e${n}"><path d="M${x - 4.6} 47.2Q${x} 43.4 ${x + 4.6} 47.2Q${x} 50 ${x - 4.6} 47.2z"/></clipPath>
+      <path d="M${x - 4.6} 47.2Q${x} 43.4 ${x + 4.6} 47.2Q${x} 50 ${x - 4.6} 47.2z" fill="#fbf7f3"/>
+      <g clip-path="url(#${id}e${n})"><circle cx="${x}" cy="46.9" r="2.35" fill="${eye}"/><circle cx="${x}" cy="46.9" r="2.35" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".4"/>
+        <circle cx="${x}" cy="46.9" r="1.05" fill="#120d0b"/><circle cx="${x + 0.8}" cy="46.1" r=".6" fill="#fff"/>
+        <path d="M${x - 5} 45.5Q${x} 42.6 ${x + 5} 45.5V44H${x - 5}z" fill="#000" opacity=".16"/></g>
+      <path d="M${x - 4.8} 47.3Q${x} 43.1 ${x + 4.8} 47.1" stroke="#2a1d18" stroke-width="${f ? 1.25 : 0.95}" fill="none" stroke-linecap="round"/>
+      ${f ? `<path d="M${x + (n === 1 ? -4.6 : 4.6)} 47.1l${n === 1 ? -1.1 : 1.1} -1" stroke="#2a1d18" stroke-width=".8" stroke-linecap="round"/>` : ''}`;
+    const brow = (x, n) => { const d = n === 1 ? 1 : -1; return `<path d="M${x + 5 * d} 41.6Q${x + 1 * d} 39 ${x - 4.5 * d} 40.4" stroke="${shade(hr, 0.05)}" stroke-width="${f ? 1.3 : 2.1}" fill="none" stroke-linecap="round"/>`; };
     return `<span class="face ${cls}" role="img" aria-label="${esc(L.who.name)}"><svg viewBox="0 0 100 100">
       <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${k.bg[0]}"/><stop offset="1" stop-color="${k.bg[1]}"/></linearGradient>
-      <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath></defs>
-      <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id})"/>${back}
-      <ellipse cx="50" cy="106" rx="36" ry="26" fill="${k.top}"/>
-      <path d="M43 62h14v14c-4 5-10 5-14 0z" fill="${k.skin}"/><path d="M43 66c4 4 10 4 14 0v-4H43z" fill="#000" opacity=".12"/>
-      <ellipse cx="31" cy="48" rx="3" ry="4.5" fill="${k.skin}"/><ellipse cx="69" cy="48" rx="3" ry="4.5" fill="${k.skin}"/>
-      <ellipse cx="50" cy="46" rx="19" ry="23" fill="${k.skin}"/>
-      ${k.beard ? `<path d="M32 50c1 16 9 21 18 21s17-5 18-21c-3 8-8 11-18 11s-15-3-18-11z" fill="${k.hair}" opacity=".85"/>` : ''}
-      ${top}
-      <ellipse cx="38" cy="54" rx="4" ry="2.4" fill="#e2566b" opacity=".22"/><ellipse cx="62" cy="54" rx="4" ry="2.4" fill="#e2566b" opacity=".22"/>
-      <path d="M38 41q4-2.5 8 0M54 41q4-2.5 8 0" stroke="${k.hair}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <g class="eyes"><ellipse cx="42" cy="47" rx="2.1" ry="2.6" fill="#221815"/><ellipse cx="58" cy="47" rx="2.1" ry="2.6" fill="#221815"/></g>
-      ${k.glasses ? '<g fill="none" stroke="#2a2a33" stroke-width="1.5"><circle cx="42" cy="47" r="6"/><circle cx="58" cy="47" r="6"/><path d="M48 47h4"/></g>' : ''}
-      ${k.bindi ? '<circle cx="50" cy="38" r="1.3" fill="#c21f3a"/>' : ''}
-      <path class="smile" d="M43.5 57q6.5 6 13 0" stroke="#7a2e2e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-      <ellipse class="talk" cx="50" cy="59" rx="4.2" ry="3.4" fill="#6e2430"/></g></svg></span>`;
+        <radialGradient id="${id}s" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="${shade(sk, 0.14)}"/><stop offset=".6" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk, -0.16)}"/></radialGradient>
+        <linearGradient id="${id}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(hr, 0.12)}"/><stop offset="1" stop-color="${shade(hr, -0.18)}"/></linearGradient>
+        <linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(top, 0.08)}"/><stop offset="1" stop-color="${shade(top, -0.25)}"/></linearGradient>
+        <radialGradient id="${id}g" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${id}b" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e0606f" stop-opacity="${f ? 0.32 : 0.16}"/><stop offset="1" stop-color="#e0606f" stop-opacity="0"/></radialGradient>
+        <clipPath id="${id}c"><circle cx="50" cy="50" r="50"/></clipPath><clipPath id="${id}j"><path d="M32.6 44C32.6 30 40.5 23.5 50 23.5S67.4 30 67.4 44c0 12-4.6 21.5-11.6 25.2-3.6 1.9-8 1.9-11.6 0C37.2 65.5 32.6 56 32.6 44z"/></clipPath></defs>
+      <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id})"/><circle cx="50" cy="44" r="40" fill="url(#${id}g)"/>
+      <g transform="translate(50 53) scale(1.16) translate(-50 -50)">
+      ${hairBack}
+      <path d="M12 100c2-14 14-22 30-24.5 3 2.6 13 2.6 16 0C74 78 86 86 88 100z" fill="url(#${id}t)"/>
+      ${f ? `<path d="M40.5 76.2c3 4.5 16 4.5 19 0" stroke="${shade(top, -0.3)}" stroke-width="1.2" fill="none"/>`
+        : `<path d="M41 75.5l6 7.5-4.5 3-5-8.8zM59 75.5l-6 7.5 4.5 3 5-8.8z" fill="${shade(top, 0.22)}"/>`}
+      <path d="M43.5 60h13v15.5c-3.5 3.2-9.5 3.2-13 0z" fill="${shade(sk, -0.08)}"/>
+      <path d="M43.5 63.5c4 3.8 9 3.8 13 0V60h-13z" fill="#000" opacity=".16"/>
+      <ellipse cx="32" cy="48.5" rx="3.1" ry="4.6" fill="${shade(sk, -0.06)}"/><ellipse cx="68" cy="48.5" rx="3.1" ry="4.6" fill="${shade(sk, -0.06)}"/>
+      <path d="M31.8 46.5q1.2 2 0 4M68.2 46.5q-1.2 2 0 4" stroke="${shade(sk, -0.3)}" stroke-width=".7" fill="none" opacity=".6"/>
+      ${f && k.style !== 'long' ? `<circle cx="32.3" cy="54" r="1.3" fill="#f2c94c"/><circle cx="67.7" cy="54" r="1.3" fill="#f2c94c"/>` : ''}
+      <path d="M32.6 44C32.6 30 40.5 23.5 50 23.5S67.4 30 67.4 44c0 12-4.6 21.5-11.6 25.2-3.6 1.9-8 1.9-11.6 0C37.2 65.5 32.6 56 32.6 44z" fill="url(#${id}s)"/>
+      ${k.beard ? `<g clip-path="url(#${id}j)"><path d="M33.2 49c.6 11 6 19.5 11 21.6 3.6 1.5 8 1.5 11.6 0 5-2.1 10.4-10.6 11-21.6-1.6 6-4.6 10-8.4 11.7-2.6-1.4-5.4-2-8.4-2s-5.8.6-8.4 2C37.8 59 34.8 55 33.2 49z" fill="${hr}" opacity="${k.beard === 'stubble' ? 0.2 : 0.82}"/>
+        <path d="M43.6 58.3c2.2-1.6 4.4-2 6.4-1.2 2-.8 4.2-.4 6.4 1.2-2 .9-4.2 1-6.4.6-2.2.4-4.4.3-6.4-.6z" fill="${hr}" opacity="${k.beard === 'stubble' ? 0.35 : 0.9}"/></g>` : ''}
+      <circle cx="39" cy="55" r="5" fill="url(#${id}b)"/><circle cx="61" cy="55" r="5" fill="url(#${id}b)"/>
+      ${k.freckles ? '<g fill="#a0603c" opacity=".35"><circle cx="40" cy="52.5" r=".5"/><circle cx="42.5" cy="54" r=".45"/><circle cx="38.5" cy="54.5" r=".4"/><circle cx="60" cy="52.5" r=".5"/><circle cx="57.5" cy="54" r=".45"/><circle cx="61.5" cy="54.5" r=".4"/></g>' : ''}
+      ${hairFront}
+      ${brow(43, 1)}${brow(57, 2)}
+      <g class="eyes">${eyeAt(43, 1)}${eyeAt(57, 2)}</g>
+      ${k.glasses ? `<g fill="#cfe3ff" fill-opacity=".12" stroke="#23232b" stroke-width="1.2"><rect x="36.6" y="42.6" width="12.4" height="9" rx="3.4"/><rect x="51" y="42.6" width="12.4" height="9" rx="3.4"/><path d="M49 46.2q1-1 2 0M36.6 46l-3.6-1M63.4 46l3.6-1" fill="none"/></g>` : ''}
+      <path d="M50.2 48.5c-.4 2.6-1.3 4.8-2.6 6.4 1.4 1 3.4 1 4.8 0" stroke="${shade(sk, -0.3)}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M50.8 49.5c.3 1.8.9 3.4 1.6 4.6" stroke="#fff" stroke-width=".7" fill="none" opacity=".35" stroke-linecap="round"/>
+      ${k.bindi ? '<circle cx="50" cy="40.5" r="1.25" fill="#c21f3a"/>' : ''}
+      <g class="smile"><path d="M44.2 59.6q5.8 1.6 11.6 0-2.4 4.2-5.8 4.2t-5.8-4.2z" fill="${lip}"/>
+        <path d="M44.2 59.6q2.6-1.9 4.4-1.4 1.4.5 2.8 0 1.8-.5 4.4 1.4-5.8 1-11.6 0z" fill="${shade(lip, -0.12)}"/>
+        <path d="M44 59.6q6 1.4 12 0" stroke="${shade(lip, -0.45)}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+        <path d="M48 62.3q2 .6 4 0" stroke="#fff" stroke-width=".6" opacity=".3" fill="none" stroke-linecap="round"/></g>
+      <g class="talk"><ellipse cx="50" cy="60.6" rx="4.4" ry="3.2" fill="${shade(lip, -0.4)}"/><path d="M46.6 58.8q3.4-1 6.8 0v.8h-6.8z" fill="#fff" opacity=".85"/></g>
+      </g></g></svg></span>`;
   }
 
   const tabs = on => `<nav class="tabs" aria-label="Main">
@@ -377,7 +515,7 @@
     const draw = () => {
       const saved = info && S.deck[L.code + '|' + info.base];
       el.innerHTML = `<button class="x" data-w="close" aria-label="Close">×</button><div class="wd"${dirOf(L)}>${esc(wd)}</div>
-        <div class="mean">${info ? `${esc(info.meaning)}${info.base && info.base.toLowerCase() !== wd.toLowerCase() ? ` <small>· from <b${dirOf(L)}>${esc(info.base)}</b></small>` : ''}` : failed ? 'Could not look that up just now.' : CHAT_URL ? '<span class="think">Looking it up</span>' : 'Word meanings need an internet connection to the conversation server.'}</div>
+        <div class="mean">${info ? `${esc(info.meaning)}${info.base && info.base.toLowerCase() !== wd.toLowerCase() ? ` <small>· from <b${dirOf(L)}>${esc(info.base)}</b></small>` : ''}` : failed ? 'Could not look that up just now.' : brainOn() ? '<span class="think">Looking it up</span>' : 'Word meanings need an internet connection to the conversation server.'}</div>
         ${info && info.note ? `<div class="why">${esc(info.note)}</div>` : ''}
         <div class="two"><button class="btn ghost sm" data-w="say">${I.play}Hear it</button>${info ? `<button class="btn sm" data-w="save" ${saved ? 'disabled' : ''}>${saved ? '✓ Saved' : '＋ Save word'}</button>` : ''}</div>`;
     };
@@ -388,7 +526,7 @@
       else if (info) { S.deck[L.code + '|' + info.base] = { lang: L.code, t: info.base, en: info.meaning, rom: '', box: 0, due: Date.now() }; save(); draw(); toast('Saved to your phrases.'); }
     };
     draw(); speak(wd, L);
-    if (!info && CHAT_URL) {
+    if (!info && brainOn()) {
       const v = await post('/word', { language: L.name, word: wd, sentence }, 15000);
       if (!el.isConnected) return;
       if (v && v.meaning) { info = S.words[k] = { meaning: v.meaning, base: v.base || wd, note: v.note || '' }; save(); } else failed = true;
@@ -403,7 +541,17 @@
     const day = today(d) === today() ? 'Today' : today(d) === today(new Date(Date.now() + DAY)) ? 'Tomorrow' : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
     return `${day} · ${time}`;
   }
-  function scheduleNext(ts) { S.next = ts || Date.now() + DAY; save(); }
+  /* The daily call keeps the time of day you chose. After a call, the next one is tomorrow at that time
+   * (or later today, if that is still a good while away). */
+  function nextAt(min, from) { const d = new Date(from); d.setHours(Math.floor(min / 60), min % 60, 0, 0); if (d.getTime() <= from) d.setDate(d.getDate() + 1); return d.getTime(); }
+  function scheduleNext(ts) {
+    if (ts) { const d = new Date(ts); S.callAt = d.getHours() * 60 + d.getMinutes(); S.next = ts; }
+    else {
+      if (S.callAt == null) { const d = new Date(S.next || Date.now()); S.callAt = d.getHours() * 60 + Math.round(d.getMinutes() / 15) * 15; if (S.callAt >= 1440) S.callAt = 1425; }
+      S.next = nextAt(S.callAt, Date.now() + 3 * 36e5);
+    }
+    save();
+  }
   const nextScene = (code = S.lang) => ORDER.find(x => usable(x) && !doneCount(code, x.id)) || ORDER.filter(usable).sort((a, b) => doneCount(code, a.id) - doneCount(code, b.id))[0];
 
   /* ---------- quiz card (used in calls and in review sessions) ---------- */
@@ -418,7 +566,7 @@
           ${shown ? `<div class="a"${dirOf(L)}>${esc(card.t)}${romLine(card)}</div>` : ''}
           <div class="acts">${shown
             ? (auto ? '' : `<button class="btn bad" data-q="miss">Missed it</button><button class="btn ghost" data-q="hear" aria-label="Hear it">${I.play}</button><button class="btn good" data-q="got">Got it</button>`)
-            : `${SR ? `<button class="btn" data-q="say">${I.mic}<span>Say it</span></button>` : ''}<button class="btn ghost" data-q="show">Show answer</button>`}
+            : `${canHear ? `<button class="btn" data-q="say">${I.mic}<span>Say it</span></button>` : ''}<button class="btn ghost" data-q="show">Show answer</button>`}
           </div></div>`;
       };
       const finish = ok => { hush(); grade(card, ok); done(ok); };
@@ -442,9 +590,76 @@
     });
   }
 
+  /* ---------- first visit: pick a language and a time, then the phone rings ---------- */
+  let wStep = 0;
+  function welcome() {
+    const L = lang(), w = L.who;
+    const lvls = [['full', 'Brand new', 'I know almost nothing'], ['meaning', 'A little', 'I know some basics'], ['none', 'I can chat', 'Give me a challenge']];
+    const hh = String(Math.floor((S.callAt == null ? 1080 : S.callAt) / 60)).padStart(2, '0'), mm = String((S.callAt == null ? 1080 : S.callAt) % 60).padStart(2, '0');
+    app.innerHTML = `<main class="page welcome">
+      <header class="bar"><span class="logo">${I.logo}</span><span class="pill">${wStep + 1} of 2</span></header>
+      ${wStep === 0 ? `
+      <h1 class="hero-t">Who should <em>call you?</em></h1>
+      <p class="hero-s">Pick a language. A native speaker will ring you for two minutes a day.</p>
+      <div class="wlangs">${LANGS.map(l => `<button class="lang ${l.code === L.code ? 'on' : ''}" data-wlang="${l.code}" aria-pressed="${l.code === L.code}"><span class="fl">${l.flag}</span>${esc(l.name)}</button>`).join('')}</div>
+      <div class="caller">${face(L, 'lg')}</div>
+      <h2 class="who-t"><em>${esc(w.name)}</em> from ${esc(w.city)}</h2>
+      <label class="lbl" for="wname" style="display:block;margin:18px 0 8px">What should ${esc(w.name)} call you?</label>
+      <input class="field" id="wname" maxlength="24" placeholder="Your first name" value="${esc(S.name)}" autocomplete="given-name">
+      <button class="btn big" data-wnext style="margin-top:16px">Next</button>`
+      : `
+      <h1 class="hero-t">How much <em>${esc(L.name)}</em> do you know?</h1>
+      <div class="list wl">${lvls.map(([v, t, d]) => `<button class="scene ${S.settings.help === v ? 'on' : ''}" data-wlvl="${v}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+      <label class="lbl" for="wtime" style="display:block;margin:20px 0 8px">When should ${esc(w.name)} ring each day?</label>
+      <input class="field" id="wtime" type="time" value="${hh}:${mm}">
+      <p class="fine" style="text-align:left">Miss it and you'll find a voicemail waiting.</p>
+      <button class="btn big" data-wgo style="margin-top:16px">${I.phone}Have ${esc(w.name)} call me now</button>
+      <button class="link" data-wlater>I'll explore first</button>`}
+    </main>`;
+    const nm = document.getElementById('wname'); if (nm) nm.oninput = () => { S.name = nm.value.trim(); save(); };
+    const tm = document.getElementById('wtime');
+    if (tm) tm.onchange = () => { const [h, m] = tm.value.split(':').map(Number); if (!isNaN(h)) { S.callAt = h * 60 + (m || 0); S.next = nextAt(S.callAt, Date.now() + 36e5); save(); } };
+    app.onclick = null;
+  }
+  function finishWelcome(callNow) {
+    if (S.callAt == null) S.callAt = 1080;
+    S.next = nextAt(S.callAt, Date.now() + (callNow ? 3 * 36e5 : 6e4)); S.welcomed = true; save(); wStep = 0;
+    if (callNow) { const L = lang(); go(`#/call/${L.code}-${nextScene().id}`); } else home();
+  }
+
+  /* The last seven days, a dot per day: how much you spoke. */
+  function weekStrip() {
+    const cells = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * DAY), n = S.days[today(d)] || 0;
+      cells.push(`<div class="day ${n >= S.goal ? 'full' : n ? 'some' : ''} ${i === 0 ? 'now' : ''}" title="${n} phrase${n === 1 ? '' : 's'}"><i style="--h:${Math.min(100, Math.round(n / S.goal * 100))}%"></i><span>${d.toLocaleDateString([], { weekday: 'narrow' })}</span></div>`);
+    }
+    const active = Object.keys(S.days).filter(k => k > today(new Date(Date.now() - 7 * DAY))).length;
+    return `<div class="card week"><div class="rowh"><h3>This week</h3><span>${active} of 7 days</span></div><div class="days">${cells.join('')}</div></div>`;
+  }
+
+  /* A call you missed: who rang, and the voicemail they left. */
+  let vmOpen = false;
+  function missedCard() {
+    const m = S.missed; if (!m) return '';
+    const L = lang(m.lang), w = L.who, v = voicemail(L);
+    return `<div class="card missed"><div class="mrow"><span class="mi">${I.phone}</span><div><b>Missed call · ${esc(w.name)}</b><small>${fmtWhen(m.at)} · left you a voicemail</small></div>
+        <button class="x" data-act="vmx" aria-label="Dismiss">×</button></div>
+      ${vmOpen ? `<div class="vm"><div class="es"${dirOf(L)}>${esc(v.t)}</div>${romLine(v)}<div class="en">${esc(v.en)}</div></div>` : ''}
+      <div class="two"><button class="btn ghost sm" data-act="vm">${I.play}${vmOpen ? 'Play again' : 'Voicemail'}</button><button class="btn sm good" data-act="callback">${I.phone}Call back</button></div></div>`;
+  }
+  /* Inside the Claude phone app the page can't use the microphone, so say how to speak replies. */
+  function micNote() {
+    if (!ON_CLAUDE || canHear || S.micNote) return '';
+    return `<div class="card note"><div class="mrow"><span class="mi">${I.mic}</span><div><b>Want to speak your replies?</b><small>The microphone doesn’t work in this view, so tap or type your answers here. To speak them, open this page in Chrome${hasVoice() ? '' : ', where you’ll hear the caller too'}.</small></div>
+        <button class="x" data-act="micx" aria-label="Dismiss">×</button></div></div>`;
+  }
+  const voicemail = L => { const x = (window.VOICEMAIL || {})[L.code] || ['', '', '']; return { t: fill(x[0], L), rom: fill(x[1], L), en: fill(x[2], L) }; };
+
   /* ---------- home ---------- */
   let picking = false, pickScene = null, editTime = false;
   function home() {
+    if (!S.welcomed) return welcome();
     const L = lang(), w = L.who, due = dueCards().length, first = !Object.keys(S.done).length;
     const said = dayCount(), pct = Math.min(100, Math.round(said / S.goal * 100));
     if (!S.next) scheduleNext();
@@ -453,8 +668,10 @@
     app.innerHTML = `<main class="page home">
       <header class="bar"><span class="logo">${I.logo}</span>
         <span class="chips"><span class="pill" title="Day streak">🔥 ${liveStreak()}</span><span class="pill" title="Phrases spoken today">${said}/${S.goal} today</span></span></header>
-      <h1 class="hero-t">Talk like a local.<br><em>Two minutes a day.</em></h1>
-      <p class="hero-s">A native speaker calls. You pick up, chat, hang up — fluent a little sooner than yesterday.</p>
+      ${missedCard()}
+      ${micNote()}
+      ${first ? `<h1 class="hero-t">Talk like a local.<br><em>Two minutes a day.</em></h1>
+      <p class="hero-s">A native speaker calls. You pick up, chat, hang up — fluent a little sooner than yesterday.</p>` : `<h1 class="hero-t greet">${greeting()}${S.name ? `, <em>${esc(S.name)}</em>` : ''}.</h1>`}
       <div class="lbl">Pick your language</div>
       <div class="langs" role="listbox" aria-label="Language">${LANGS.map(l => `<button role="option" aria-selected="${l.code === L.code}" class="lang ${l.code === L.code ? 'on' : ''}" data-lang="${l.code}">
         <span class="fl">${l.flag}</span>${esc(l.name)}<span class="cnt">${doneLessons(l.code)}/${ORDER.length}</span></button>`).join('')}</div>
@@ -469,8 +686,10 @@
         <button class="btn ghost sm" data-act="time">${editTime ? 'Done' : 'Change time'}</button>
         ${editTime ? `<input class="field" id="when" type="datetime-local" value="${local}" aria-label="Next call time">
           <p class="fine" style="margin:8px 0 0;text-align:left">Calls ring while the app is open${S.remind ? ', with a notification if it is in the background' : ''}.</p>` : ''}</div>
+      ${first ? '' : weekStrip()}
       ${due ? `<div class="card due"><span><b>${due} phrase${due > 1 ? 's' : ''} to refresh.</b><br>${esc(w.name)} will bring them up in your next call.</span><a class="btn ghost sm" href="#/review/session">Review now</a></div>` : ''}
       <div class="goalbar" aria-label="Daily goal"><i style="width:${pct}%"></i></div>
+      <p class="fine">${said >= S.goal ? 'Daily goal reached — lovely work.' : `${S.goal - said} more phrase${S.goal - said === 1 ? '' : 's'} to reach today's goal.`}</p>
     </main>${tabs('home')}
     ${picking ? `<div class="scrim" data-close><div class="sheet" role="dialog" aria-label="Choose a scene">
         <div class="caller sm">${face(L, 'md')}</div>
@@ -484,8 +703,9 @@
         ${S.recaps[L.code + '-' + sc.id] ? `<a class="link" href="#/recap/${L.code}-${sc.id}">See your last recap of this scene</a>` : ''}
         <button class="link" data-close>Back</button></div></div></div>` : ''}`;
     const w2 = document.getElementById('when');
-    if (w2) w2.onchange = () => { const t = new Date(w2.value).getTime(); if (t > Date.now()) { scheduleNext(t); toast(`${w.name} will call ${fmtWhen(t)}.`); } else toast('Pick a time in the future.'); };
+    if (w2) w2.onchange = () => { const t = new Date(w2.value).getTime(); if (t > Date.now()) { scheduleNext(t); toast(`${w.name} will call ${fmtWhen(t)}, then at that time each day.`); } else toast('Pick a time in the future.'); };
   }
+  const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 
   /* The phrases a lesson teaches: from its script, or written by the server for a live lesson (then kept). */
   async function lessonPhrases(L, sc) {
@@ -500,10 +720,10 @@
 
   /* ---------- listening practice: hear a phrase, pick what it means ---------- */
   async function listenQuiz(L, sc) {
-    const id = L.code + '-' + sc.id, here = location.hash, w = L.who;
+    const id = L.code + '-' + sc.id, here = curPath, w = L.who;
     app.innerHTML = `<main class="page"><a class="back" href="#/prep/${id}">← Back</a><div class="hero">${face(L, 'md')}<h1>Listening practice</h1><p class="think">Getting ready</p></div></main>`;
     const all = await lessonPhrases(L, sc);
-    if (location.hash !== here) return;
+    if (curPath !== here) return;
     const pool = (all || []).filter((x, i, a) => x.en && a.findIndex(y => y.en === x.en) === i);
     if (pool.length < 3) { app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="empty">${face(L, 'md')}<h2>Could not load this lesson</h2><p>Listening practice for this lesson needs an internet connection.</p><a class="btn" href="#/">Home</a></div></main>`; return; }
     const qs = shuffle(pool).slice(0, Math.min(6, pool.length));
@@ -544,11 +764,11 @@
 
   /* ---------- lesson page: hear and try every phrase before the phone rings ---------- */
   async function prep(L, sc) {
-    const here = location.hash;
+    const here = curPath;
     if (sc.live && !S.lessons[L.code + '-' + sc.id]) {
       app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="hero">${face(L, 'md')}<h1>${sc.emoji} ${esc(sc.title)}</h1><p class="think">${esc(L.who.name)} is preparing your lesson</p></div></main>`;
       const got = await lessonPhrases(L, sc);
-      if (location.hash !== here) return;
+      if (curPath !== here) return;
       if (!got) { app.innerHTML = `<main class="page"><a class="back" href="#/">← Back</a><div class="empty">${face(L, 'md')}<h2>Could not load this lesson</h2><p>It needs an internet connection. You can still take the call.</p><button class="btn" id="retry">Try again</button><a class="btn ghost" href="#/call/${L.code}-${sc.id}">Call ${esc(L.who.name)}</a></div></main>`; document.getElementById('retry').onclick = () => prep(L, sc); return; }
     }
     const sp = script(L, sc), w = L.who, id = L.code + '-' + sc.id, rep = sc.repeat || sc.live;
@@ -573,7 +793,7 @@
     app.innerHTML = `<div class="call ringing">
       <div class="hd"><small>${scheduled ? 'Right on time' : 'Incoming call'}</small><h1>${esc(w.name)}</h1><p>${esc(w.city)} · ${esc(L.name)}</p></div>
       <div class="ringwrap">${face(L, 'xl')}</div>
-      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b>${CHAT_URL && (S.settings.live || sc.live) && !sc.repeat ? '<em>✨ Live conversation — say anything</em>' : ''}</div>
+      <div class="goal">${sc.emoji} ${esc(sc.title)}<b>${esc(fill(sc.desc, L))}</b>${brainOn() && (S.settings.live || sc.live) && !sc.repeat ? '<em>✨ Live conversation — say anything</em>' : ''}</div>
       <div class="answer"><button class="rb" data-go="#/"><i class="no">${I.hang}</i>Decline</button>
         <button class="rb" id="accept"><i class="yes">${I.phone}</i>Answer</button></div></div>`;
     document.getElementById('accept').onclick = () => { ring(false); runCall(L, sc); };
@@ -582,7 +802,8 @@
   }
 
   let run = 0, tick = null;
-  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); dropMic(); ring(false); }
+  function leaveCall() { run++; clearInterval(tick); hush(); stopListening(); dropMic(); ring(false); heardHook = null; }
+  function logCall(x) { S.log.unshift(Object.assign({ at: Date.now() }, x)); S.log = S.log.slice(0, 40); save(); }
 
   async function runCall(L, sc) {
     const me = ++run, alive = () => me === run;
@@ -590,14 +811,26 @@
     const t0 = Date.now(), startLevel = levelOf(S.xp);
     const st = { xp: 0, lines: [], voice: 0 };
     app.innerHTML = `<div class="call">
-      <div class="live">${face(L, 'sm')}<div><div class="nm">${esc(w.name)}</div><div class="sub">${esc(w.city)} · ${esc(L.name)}</div></div>
-        <div class="tm" id="tm">2:00</div><button class="hang" id="hang" aria-label="End call">${I.hang}</button></div>
-      <div class="steps" id="steps">${sp.turns.map(() => '<i></i>').join('')}</div>
+      <div class="live stage" id="stage" data-s="think">
+        <div class="stagetop"><span class="onair"><i></i><span class="tm" id="tm">2:00</span></span><span class="where">${esc(w.city)} · ${esc(L.name)}</span>
+          <button class="hang" id="hang" aria-label="End call">${I.hang}</button></div>
+        <div class="ava"><i class="wave w1"></i><i class="wave w2"></i><i class="wave w3"></i>${face(L, 'lg')}</div>
+        <div class="nm">${esc(w.name)}</div>${voiceSure(L) || !hasVoice() ? '' : `<button class="inl swapv" id="swapv">Voice doesn’t match? Talk to ${esc(otherChar(L).name)}</button>`}<div class="cap" id="cap" aria-live="polite">Connecting…</div>
+        <div class="steps" id="steps">${sp.turns.map(() => '<i></i>').join('')}</div></div>
       <div class="log" id="log"><div class="note">${sc.emoji} ${esc(sc.title)} · tap a word for its meaning</div></div>
       <div class="tray" id="tray"></div></div>`;
     const root = app.firstElementChild, log = document.getElementById('log'), tray = document.getElementById('tray');
-    const portrait = root.querySelector('.face');
-    document.getElementById('hang').onclick = () => { if (confirm('End this call? Progress in it will be lost.')) { leaveCall(); location.hash = '#/'; } };
+    const portrait = root.querySelector('.face'), stage = document.getElementById('stage'), cap = document.getElementById('cap');
+    /* What the call is doing right now, shown under the big portrait like a real call screen. */
+    const mood = (s, t) => { if (!alive()) return; stage.dataset.s = s; cap.textContent = t; };
+    /* No voice in this view (some phone app views have none): show what the caller says in English too, so you can read along. */
+    const voiced = hasVoice();
+    if (!voiced) { log.querySelector('.note').textContent = `${sc.emoji} ${sc.title} · there’s no sound in this view, so read along`; }
+    heardHook = t => { if (alive() && t) cap.textContent = `“${t}”`; };
+    const hearIt = () => { mood('listen', 'Listening… speak now'); return hear(L).then(h => { mood('you', 'Your turn'); return h; }); };
+    const sv = document.getElementById('swapv');
+    if (sv) sv.onclick = () => { leaveCall(); S.who[L.code] = L.chars.indexOf(otherChar(L)); save(); runCall(L, sc); };
+    document.getElementById('hang').onclick = async () => { if (await sure('End this call? What you said in it won’t be saved.', 'End call', 'Keep talking')) { if (alive()) { leaveCall(); go('#/'); } } };
     clearInterval(tick);
     tick = setInterval(() => {
       const left = Math.max(0, CALL_SECS - Math.floor((Date.now() - t0) / 1000)), el = document.getElementById('tm');
@@ -611,24 +844,28 @@
       d.className = 'bub ' + cls;
       d.dataset.t = p.t;
       d.innerHTML = `<span${dirOf(L)}>${cls === 'them' ? wordsHtml(p.t, L) : esc(p.t)}</span>${extra}${romLine(p)}<small>${esc(p.en)}</small>`;
-      if (S.settings.help === 'full' && cls === 'them') d.classList.add('show');
+      if ((S.settings.help === 'full' || !voiced) && cls === 'them') d.classList.add('show');
       log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
     };
-    const theySay = async (p, slow) => { portrait.classList.add('talking'); await speak(p.t, L, { slow }); portrait.classList.remove('talking'); };
+    const theySay = async (p, slow) => {
+      mood('talk', `${w.name} is speaking…`); portrait.classList.add('talking');
+      await speak(p.t, L, { slow });
+      portrait.classList.remove('talking'); mood('you', 'Your turn');
+    };
 
     /* Ask for the learner's reply to one turn. */
     const reply = turn => new Promise(done => {
       const opts = turn.replies.map(r => Object.assign({ seen: false }, r));
-      let mode = S.settings.help === 'none' && !SR ? 'meaning' : S.settings.help;
+      let mode = S.settings.help === 'none' && !canHear ? 'meaning' : S.settings.help;
       let tries = 0, helped = mode === 'full', typing = false, heard = '', listening = false, near = null, clip = '';
       const again = opts.length === 1;
       const pick = (o, voice, score) => done({ o, voice, score, clip, clean: !helped && tries <= 1 });
       const draw = () => {
-        tray.innerHTML = `<div class="lbl"><span>${again ? `Repeat after ${esc(w.name)}` : 'Your turn'}${SR ? ' — say it out loud' : ''}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
+        tray.innerHTML = `<div class="lbl"><span>${again ? `Repeat after ${esc(w.name)}` : 'Your turn'}${canHear ? ' — say it out loud' : ' — tap your reply'}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${near && near.o === o ? near.html : esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this reply">${I.play}</button>`}</div>`; }).join('')}
           <div class="heard">${listening ? 'Listening…' : heard ? `<span class="score r">Hard to hear</span> I heard “${esc(heard)}”. ${clip ? '<span class="clip" data-clip-t role="button">▶ You</span> ' : ''}${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply first, then say it.' : ''}</div>
           <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
-            ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
+            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
             <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
           ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
         if (typing) document.getElementById('typed').focus();
@@ -665,7 +902,7 @@
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; heard = ''; draw();
-          const h = await hear(L), text = h.text;
+          const h = await hearIt(), text = h.text;
           listening = false; clip = h.clip;
           if (!alive()) return;
           if (text === '!denied') { toast('Microphone is blocked — tap a reply or type instead.'); return draw(); }
@@ -677,20 +914,16 @@
     });
 
     /* ---------- live conversation: the character's lines come from the server ---------- */
-    const liveOn = CHAT_URL && (S.settings.live || sc.live) && !sc.repeat, liveHist = [];
+    const liveOn = brainOn() && (S.settings.live || sc.live) && !sc.repeat, liveHist = [];
     const level = { full: 'beginner', meaning: 'normal', none: 'challenge' }[S.settings.help];
     const ask = async (history, last) => {
-      const body = JSON.stringify({ language: L.name, character: w.name, city: w.city, gender: w.g, scene: `${sc.title}. ${fill(sc.desc, L)}`,
-        learner: S.name || '', level, maxTurns: LIVE_TURNS, last, history,
-        goal: sc.goal || '', focus: sc.live ? (S.lessons[id] || []).map(p => p.t) : [], memory: S.memo[L.code] || '' });
-      for (let go = 0; go < 2; go++) {
-        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
-        try {
-          const res = await fetch(CHAT_URL + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal });
-          if (res.ok) { const v = await res.json(); if (v && v.reply && v.reply.text) return v; }
-          else if (res.status < 500 && res.status !== 429) return null;
-        } catch (e) { /* offline or timed out: try once more */ } finally { clearTimeout(timer); }
-        if (!alive()) return null;
+      const body = { language: L.name, character: w.name, city: w.city, gender: w.g, scene: `${sc.title}. ${fill(sc.desc, L)}`,
+        learner: S.name || '', level, maxTurns: LIVE_TURNS, last, history: history.slice(),
+        goal: sc.goal || '', focus: sc.live ? (S.lessons[id] || []).map(p => p.t) : [], memory: S.memo[L.code] || '' };
+      for (let n = 0; n < 2; n++) {
+        const v = await post('/chat', body, 25000);
+        if (v && v.reply && v.reply.text) return v;
+        if (!alive() || !brainOn()) return null;
         await wait(800);
       }
       return null;
@@ -700,16 +933,16 @@
     /* The learner says anything they like; suggestions are there if they get stuck. */
     const free = (line, ideas) => new Promise(done => {
       const opts = ideas.map(o => Object.assign({ seen: false }, o));
-      let mode = S.settings.help, typing = !SR, listening = false, msg = '', lost = 0;
+      let mode = S.settings.help, typing = !canHear, listening = false, msg = '', lost = 0;
       const draw = () => {
-        tray.innerHTML = `<div class="lbl"><span>Your turn — ${SR ? 'say anything' : 'type anything'}</span>${mode === 'none' && opts.length ? '<button class="link" data-t="hint">Stuck?</button>' : ''}</div>
+        tray.innerHTML = `<div class="lbl"><span>Your turn — ${canHear ? 'say anything' : 'type anything'}</span>${mode === 'none' && opts.length ? '<button class="link" data-t="hint">Stuck?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt idea ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this idea">${I.play}</button>`}</div>`; }).join('')}
           <div class="heard">${listening ? 'Listening…' : msg || (mode === 'none' || !opts.length ? '' : 'Ideas, not rules — say whatever you want.')}</div>
           <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
-            ${SR ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
+            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
             <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
           ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" maxlength="300" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
-        if (typing && SR) document.getElementById('typed').focus();
+        if (typing && canHear) document.getElementById('typed').focus();
       };
       tray.onsubmit = e => { e.preventDefault(); const v = document.getElementById('typed').value.trim(); if (v) done({ text: v, voice: false }); };
       tray.onclick = async e => {
@@ -730,7 +963,7 @@
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; msg = ''; draw();
-          const h = await hear(L), text = h.text;
+          const h = await hearIt(), text = h.text;
           listening = false;
           if (!alive()) return;
           if (text === '!denied') { typing = true; msg = 'Microphone is blocked — type your reply instead.'; return draw(); }
@@ -766,7 +999,7 @@
         if (t === 'skip') { hush(); return done(''); }
         if (t === 'model' || t === 'slow') return theySay(target, t === 'slow');
         hush(); listening = true; draw();
-        const h = await hear(L);
+        const h = await hearIt();
         listening = false;
         if (!alive()) return;
         if (h.text === '!denied') return done('');
@@ -784,7 +1017,7 @@
     /* Returns true when the call was held live, false when the scripted call should run instead. */
     const live = async () => {
       const steps = document.getElementById('steps'), history = liveHist; let lostTurns = 0;
-      const thinking = () => { tray.innerHTML = `<div class="lbl"><span class="think">${esc(w.name)} is thinking</span></div>`; };
+      const thinking = () => { mood('think', `${w.name} is thinking…`); tray.innerHTML = `<div class="lbl"><span class="think">${esc(w.name)} is thinking</span></div>`; };
       steps.innerHTML = '<i></i>'.repeat(LIVE_TURNS);
       thinking();
       let r = await ask(history, false);
@@ -840,7 +1073,7 @@
           mine.after(f); log.scrollTop = log.scrollHeight;
         }
         steps.children[n - 1].classList.add('on');
-        if (score !== null && tone(score) === 'r' && you.t && SR) {
+        if (score !== null && tone(score) === 'r' && you.t && canHear) {
           const c = await drill(you);
           if (!alive()) return true;
           if (c === 'g' || c === 'y') st.xp += 5;
@@ -853,7 +1086,7 @@
     await wait(500);
     const wasLive = liveOn ? await live() : false;
     if (!alive()) return;
-    if (!wasLive && sc.live && !sp.turns.length) { toast('This lesson needs an internet connection. Try again in a moment.'); leaveCall(); location.hash = '#/'; return; }
+    if (!wasLive && sc.live && !sp.turns.length) { toast('This lesson needs an internet connection. Try again in a moment.'); leaveCall(); go('#/'); return; }
     if (liveOn && !wasLive) { toast(`Live conversation isn't reachable — ${w.name} is using the practice script.`); document.getElementById('steps').innerHTML = sp.turns.map(() => '<i></i>').join(''); }
     for (let i = 0; !wasLive && i < sp.turns.length; i++) {
       if (!alive()) return;
@@ -897,7 +1130,7 @@
       if (!card) S.deck[k] = { lang: L.code, t: l.t, en: l.en, rom: l.rom, box: l.hard ? 0 : 1, due: Date.now() + (l.hard ? 0 : DAY) };
       else if (l.hard) { card.box = 0; card.due = Date.now(); }
     });
-    if (wasLive && !st.lines.length) { run++; clearInterval(tick); save(); location.hash = '#/'; return; } // hung up before saying anything
+    if (wasLive && !st.lines.length) { run++; clearInterval(tick); save(); go('#/'); return; } // hung up before saying anything
     // After a live call the coach reads the transcript: what went well, one thing to fix, a short drill.
     let notes = null;
     if (wasLive && liveHist.some(m => m.role === 'user')) {
@@ -911,14 +1144,15 @@
       }
     }
     const newLevel = levelOf(S.xp);
+    logCall({ lang: L.code, scene: sc.id, xp: st.xp, live: wasLive, secs: Math.round((Date.now() - t0) / 1000) });
     S.recaps[id] = { at: Date.now(), live: wasLive, coach: notes, secs: Math.round((Date.now() - t0) / 1000), xp: st.xp, voice: st.voice, lines: st.lines, levelUp: newLevel > startLevel ? newLevel : 0 };
     touchStreak(); scheduleNext(); run++;
-    location.hash = '#/recap/' + id;
+    go('#/recap/' + id);
   }
 
   function recap(L, sc) {
     const id = L.code + '-' + sc.id, r = S.recaps[id], w = L.who;
-    if (!r) { location.hash = '#/call/' + id; return; }
+    if (!r) { go('#/call/' + id); return; }
     const nx = nextScene(L.code);
     app.innerHTML = `<main class="page">
       <div class="hero">${face(L, 'md')}<h1>Nice call!</h1><p>${sc.emoji} ${esc(sc.title)} with ${esc(w.name)}${r.live ? ' · live conversation' : ''}</p></div>
@@ -931,7 +1165,7 @@
           ${r.coach.focus ? `<div class="lbl">Work on next</div><h3>${esc(r.coach.focus)}</h3><p>${esc(r.coach.tip)}</p>` : ''}</div>
         ${r.coach.drill.length ? `<div class="sect"><h2>30-second drill</h2><span>listen, then say it</span></div>
           <div class="list">${r.coach.drill.map((d, i) => `<div class="item"><div class="tx"><div class="es"${dirOf(L)}>${esc(d.t)}</div>${romLine(d)}<div class="en">${esc(d.en)}</div><div class="res" id="dr${i}"></div></div>
-            <button class="play" data-dsay="${i}" aria-label="Hear it">${I.play}</button>${SR ? `<button class="play" data-dmic="${i}" aria-label="Say it">${I.mic}</button>` : ''}</div>`).join('')}</div>` : ''}` : ''}
+            <button class="play" data-dsay="${i}" aria-label="Hear it">${I.play}</button>${canHear ? `<button class="play" data-dmic="${i}" aria-label="Say it">${I.mic}</button>` : ''}</div>`).join('')}</div>` : ''}` : ''}
       <div class="sect"><h2>What you said</h2><span>Saved to your phrases</span></div>
       <div class="list">${r.lines.map((l, i) => `<div class="item"><div class="tx">${l.hard ? `<div class="tag">${l.note ? 'Polished · comes back first' : 'Needed a hint · comes back first'}</div>` : ''}<div class="es"${dirOf(L)}>${esc(l.t)}</div>${romLine(l)}<div class="en">${esc(l.en)}</div>${l.note ? `<div class="why">${esc(l.note)}</div>` : ''}</div>
         <button class="play" data-say="${i}" aria-label="Hear it">${I.play}</button></div>`).join('')}</div>
@@ -995,6 +1229,15 @@
     if (f) f.oninput = () => { phraseFilter = f.value; phrases(); const n = document.getElementById('find'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   }
 
+  /* Your recent calls, newest first, like a phone's call log. */
+  function recentCalls() {
+    if (!S.log.length) return '';
+    return `<div class="card recents"><div class="rowh"><h3>Recent calls</h3><span>${S.log.filter(x => !x.missed).length} answered</span></div>
+      ${S.log.slice(0, 8).map(x => { const L = lang(x.lang), sc = scene(x.scene) || ORDER[0];
+        return `<div class="rc ${x.missed ? 'miss' : ''}"><span class="ri">${x.missed ? '↙' : '↗'}</span><span class="rt"><b>${L.flag} ${esc(sc.title)}</b><small>${x.missed ? 'Missed' : `${Math.floor((x.secs || 0) / 60)}:${String((x.secs || 0) % 60).padStart(2, '0')} · +${x.xp || 0} XP${x.live ? ' · live' : ''}`} · ${fmtWhen(x.at)}</small></span>
+          <a class="play" href="#/call/${L.code}-${sc.id}" aria-label="Call again">${I.phone}</a></div>`; }).join('')}</div>`;
+  }
+
   /* ---------- stats & settings ---------- */
   function profile() {
     const L = lang(), lv = levelOf(S.xp), a = levelStart(lv), b = levelStart(lv + 1), said = dayCount();
@@ -1011,6 +1254,7 @@
       <div class="card"><div class="rowh"><h3>${S.xp} XP</h3><span>Level ${lv} · ${calls} call${calls === 1 ? '' : 's'}</span></div>
         <div class="goalbar" style="margin:10px 0 0"><i style="width:${Math.round((S.xp - a) / (b - a) * 100)}%"></i></div>
         <p style="margin-top:8px">${b - S.xp} XP to level ${lv + 1}</p></div>
+      ${recentCalls()}
       <div class="card"><h3>Languages</h3>
         ${LANGS.map(l => `<div class="lrow"><span>${l.flag} ${esc(l.name)} <small>with ${esc(l.who.name)}</small></span><small>${doneLessons(l.code)}/${ORDER.length} lessons</small></div>`).join('')}</div>
       <div class="card"><div class="rowh"><h3>Unlock every lesson</h3><button class="switch ${S.settings.open ? 'on' : ''}" id="opensw" role="switch" aria-checked="${S.settings.open}" aria-label="Unlock every lesson"><i></i></button></div>
@@ -1021,19 +1265,19 @@
       ${cloud.voice && studioList(L).length ? `<div class="card"><h3>${esc(L.who.name)}'s studio voice</h3><p>A native ${esc(L.name)} speaker's voice. If it doesn't suit ${esc(L.who.name)}, try the other one.</p>
         ${studioList(L).length > 1 ? `<select class="field" id="studio" aria-label="Studio voice">${studioList(L).map(x => `<option value="${x[0]}" ${studioVoice(L) === x[0] ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>` : ''}
         <button class="btn ghost sm" id="stest" style="margin-top:10px">${I.play}Hear ${esc(L.who.name)}</button></div>` : ''}
-      <div class="card"><h3>${esc(L.who.name)}'s ${cloud.voice ? 'backup (phone) ' : ''}voice</h3><p>${cloud.voice ? 'Used only when the studio voice cannot be reached. ' : ''}${vlist.length ? `Phones don't tell apps which voices are male or female. ${esc(L.who.name)} gets a ${L.who.g === 'm' ? 'male' : 'female'} voice when one can be recognised; if it sounds wrong, pick another.` : `This device has no ${esc(L.name)} voice installed, so calls are silent. Add one in your phone's text-to-speech settings.`}</p>
+      <div class="card"><h3>${esc(L.who.name)}'s ${cloud.voice ? 'backup (phone) ' : ''}voice</h3><p>${cloud.voice ? 'Used only when the studio voice cannot be reached. ' : ''}${vlist.length ? `Phones don't tell apps which voices are male or female. ${esc(L.who.name)} gets a ${L.who.g === 'm' ? 'male' : 'female'} voice when one can be recognised; if it sounds wrong, pick another.` : `${ON_CLAUDE && ai.tts ? `${esc(L.who.name)} speaks with Claude's voice here.` : `This device has no ${esc(L.name)} voice installed, so calls are silent. Add one in your phone's text-to-speech settings.`}`}</p>
         ${vlist.length ? `<select class="field" id="voice" aria-label="Voice"><option value="">Automatic${auto.v ? ` (${esc(auto.v.name)})` : ''}</option>${vlist.map(v => `<option value="${esc(v.voiceURI)}" ${S.voice[L.code + L.who.g] === v.voiceURI ? 'selected' : ''}>${esc(v.name)}${voiceGender(v) ? (voiceGender(v) === 'm' ? ' · male' : ' · female') : ''}</option>`).join('')}</select>
         <button class="btn ghost sm" id="vtest" style="margin-top:10px">${I.play}Hear ${esc(L.who.name)}</button>` : ''}</div>
       <div class="card"><h3>English ↔ ${esc(L.name)} mix</h3><p>How much help you get when it's your turn.</p>
         ${seg('help', [['full', 'Guided', 'see replies'], ['meaning', 'Meaning', 'English only'], ['none', 'Immersion', 'no hints']], S.settings.help)}
-        ${!SR ? '<p style="margin-top:10px;font-size:13px">This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.</p>' : ''}</div>
-      ${CHAT_URL ? `<div class="card"><div class="rowh"><h3>Live conversation</h3><button class="switch ${S.settings.live ? 'on' : ''}" id="live" role="switch" aria-checked="${S.settings.live}" aria-label="Live conversation"><i></i></button></div>
-        <p>${esc(L.who.name)} listens to whatever you say, answers it, and gently polishes your sentences. Needs an internet connection; what you say in the call is sent to the conversation server. Off, or offline, calls follow the practice script. First words is always scripted.</p></div>` : ''}
-      ${SR ? `<div class="card"><div class="rowh"><h3>Play back my voice</h3><button class="switch ${S.settings.rec ? 'on' : ''}" id="recsw" role="switch" aria-checked="${S.settings.rec}" aria-label="Play back my voice"><i></i></button></div>
+        ${!canHear ? `<p style="margin-top:10px;font-size:13px">${ON_CLAUDE ? 'Listening isn’t available in this view, so you tap or type replies. Open the page in Chrome on a computer to speak your replies.' : 'This browser has no speech recognition, so you tap or type replies. Chrome, Edge and Safari can listen to you.'}</p>` : ''}</div>
+      ${brainOn() ? `<div class="card"><div class="rowh"><h3>Live conversation</h3><button class="switch ${S.settings.live ? 'on' : ''}" id="live" role="switch" aria-checked="${S.settings.live}" aria-label="Live conversation"><i></i></button></div>
+        <p>${esc(L.who.name)} listens to whatever you say, answers it, and gently polishes your sentences. Needs an internet connection; what you say in the call is sent ${ON_CLAUDE ? 'to Claude' : 'to the conversation server'}. Off, or offline, calls follow the practice script. First words is always scripted.</p></div>` : ''}
+      ${canHear && !ON_CLAUDE ? `<div class="card"><div class="rowh"><h3>Play back my voice</h3><button class="switch ${S.settings.rec ? 'on' : ''}" id="recsw" role="switch" aria-checked="${S.settings.rec}" aria-label="Play back my voice"><i></i></button></div>
         <p>Records each reply so you can tap ▶ You and compare yourself with ${esc(L.who.name)}. The recording is sent to the conversation server only to be turned into text, and the copy on this phone vanishes when the call ends. Each spoken reply also gets a green, yellow or red score for how clearly the phone could hear the sentence — a guide, not a pronunciation exam.</p></div>` : ''}
-      <div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
+      ${ON_CLAUDE ? '' : `<div class="card"><div class="rowh"><h3>Call reminders</h3><button class="switch ${S.remind ? 'on' : ''}" id="remind" role="switch" aria-checked="${S.remind}" aria-label="Call reminders"><i></i></button></div>
         <p>${canNotify ? 'A notification when a friend rings and the app is in the background. The app has to be open or installed and running — it cannot wake a closed phone.' : 'This browser does not support notifications.'}</p></div>
-      <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>
+      <a class="card linkcard" href="#/install"><h3>Install app →</h3><p>Add Hear Me Now to your home screen. It works offline.</p></a>`}
       <div class="card"><h3>Progress</h3><p>${Object.keys(S.deck).length} phrases saved across all languages.</p><button class="danger" id="reset">Reset all progress</button></div>
     </main>${tabs('profile')}`;
     document.getElementById('nm').oninput = e => { S.name = e.target.value.trim(); save(); };
@@ -1056,7 +1300,8 @@
     if (recSw) recSw.onclick = () => { S.settings.rec = !S.settings.rec; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
     const liveSw = document.getElementById('live');
     if (liveSw) liveSw.onclick = () => { S.settings.live = !S.settings.live; save(); const y = window.scrollY; profile(); window.scrollTo(0, y); };
-    document.getElementById('remind').onclick = async () => {
+    const remSw = document.getElementById('remind');
+    if (remSw) remSw.onclick = async () => {
       if (!S.remind && canNotify) {
         const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
         if (p !== 'granted') return toast('Notifications are blocked in your browser settings.');
@@ -1064,11 +1309,11 @@
       } else S.remind = false;
       save(); const y = window.scrollY; profile(); window.scrollTo(0, y);
     };
-    document.getElementById('reset').onclick = () => { if (confirm('Delete all progress, phrases and settings on this device?')) { S = fresh(); save(); toast('Progress reset.'); location.hash = '#/'; } };
+    document.getElementById('reset').onclick = async () => { if (await sure('Delete all progress, phrases and settings on this device?', 'Delete everything', 'Keep them')) { S = fresh(); save(); toast('Progress reset.'); go('#/'); } };
   }
 
   let installEvt = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (location.hash === '#/install') install(); });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (curPath === '#/install') install(); });
   function install() {
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     app.innerHTML = `<main class="page"><a class="back" href="#/profile">← Back</a>
@@ -1091,7 +1336,7 @@
   let inCall = false, scheduledRing = false;
   function route() {
     leaveCall();
-    const path = (location.hash.replace(/^#/, '') || '/').split('?')[0];
+    const path = (curPath.replace(/^#/, '') || '/').split('?')[0];
     const parts = id => { const m = id.match(/^([a-z]{2})-(\w+)$/); const L = m && LANGS.find(l => l.code === m[1]), sc = m && scene(m[2]); return L && sc ? [L, sc] : null; };
     let x, p;
     inCall = false;
@@ -1107,19 +1352,36 @@
     if (path === '/install') return install();
     notFound();
   }
-  window.addEventListener('hashchange', () => { picking = false; editTime = false; route(); });
-  cloudReady.then(() => { if (cloud.voice && location.hash === '#/profile') profile(); }); // show the studio voice card once the server has answered
+  window.addEventListener('hashchange', () => { curPath = location.hash || '#/'; picking = false; editTime = false; vmOpen = false; route(); });
+  /* Inside Claude, follow the app's own links without touching the page address. */
+  if (ON_CLAUDE) document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#/"]'); if (!a) return;
+    e.preventDefault(); go(a.getAttribute('href'));
+  }, true);
+  aiReady.then(() => { if (!ON_CLAUDE) return; canHear = !!ai.dictation; if (curPath in { '': 1, '#/': 1 } || curPath === '#/profile') route(); });
+  cloudReady.then(() => { if (cloud.voice && curPath === '#/profile') profile(); }); // show the studio voice card once the server has answered
 
   app.addEventListener('click', e => {
-    const go = e.target.closest('[data-go]');
-    if (go) { picking = false; location.hash = go.dataset.go; return; }
+    const dg = e.target.closest('[data-go]');
+    if (dg) { picking = false; go(dg.dataset.go); return; }
     const lg = e.target.closest('[data-lang]');
     if (lg) { S.lang = lg.dataset.lang; pickScene = null; save(); const x = app.querySelector('.langs').scrollLeft; home(); app.querySelector('.langs').scrollLeft = x; return; }
     const sc = e.target.closest('[data-scene]');
     if (sc) { pickScene = sc.dataset.scene; return home(); }
+    const wl = e.target.closest('[data-wlang]');
+    if (wl) { S.lang = wl.dataset.wlang; save(); return welcome(); }
+    const wv = e.target.closest('[data-wlvl]');
+    if (wv) { S.settings.help = wv.dataset.wlvl; S.settings.open = wv.dataset.wlvl === 'none'; save(); return welcome(); }
+    if (e.target.closest('[data-wnext]')) { wStep = 1; window.scrollTo(0, 0); return welcome(); }
+    if (e.target.closest('[data-wgo]')) return finishWelcome(true);
+    if (e.target.closest('[data-wlater]')) return finishWelcome(false);
     const act = e.target.closest('[data-act]');
     if (act) {
       const a = act.dataset.act;
+      if (a === 'vm') { vmOpen = true; home(); const m = S.missed; if (m) speak(voicemail(lang(m.lang)).t, lang(m.lang)); return; }
+      if (a === 'micx') { S.micNote = true; save(); return home(); }
+      if (a === 'vmx') { S.missed = null; vmOpen = false; save(); return home(); }
+      if (a === 'callback') { const m = S.missed; S.missed = null; vmOpen = false; save(); S.lang = m.lang; return go(`#/call/${m.lang}-${scene(m.scene) ? m.scene : nextScene(m.lang).id}`); }
       if (a === 'pick') picking = true;
       else if (a === 'swap') { const L = lang(); S.who[L.code] = L.chars.indexOf(otherChar(L)); save(); }
       else editTime = !editTime;
@@ -1131,17 +1393,26 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
   /* The scheduled call: when its time comes and the app is open, the character rings. */
-  setInterval(() => {
-    if (!S.next || Date.now() < S.next || inCall) return;
+  const checkCall = () => {
+    if (!S.next || Date.now() < S.next || inCall || !S.welcomed) return;
     const L = lang(), sc = nextScene();
+    // Rang a while ago while the app was closed: a missed call, with a voicemail, like a real phone.
+    if (Date.now() - S.next > 10 * 6e4) {
+      S.missed = { at: S.next, lang: L.code, scene: sc.id, g: L.who.g };
+      logCall({ lang: L.code, scene: sc.id, missed: true, at: S.next });
+      scheduleNext(); if (curPath in { '': 1, '#/': 1 }) home(); return;
+    }
     scheduleNext();
     if (S.remind && document.hidden && 'Notification' in window && Notification.permission === 'granted') {
       try { new Notification(`${L.who.name} is calling`, { body: `${sc.emoji} ${sc.title} · two minutes of ${L.name}`, icon: 'icons/icon-192.png', tag: 'call' }); } catch (e) { /* some browsers need a service worker for this */ }
     }
-    scheduledRing = true; location.hash = `#/call/${L.code}-${sc.id}`;
-  }, 15000);
+    scheduledRing = true; go(`#/call/${L.code}-${sc.id}`);
+  };
+  setInterval(checkCall, 15000);
+  setTimeout(checkCall, 1500);
 
+  if (!S.welcomed && (Object.keys(S.done).length || S.xp)) { S.welcomed = true; save(); }
   if (TTS) voices = speechSynthesis.getVoices();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!ON_CLAUDE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   route();
 })();

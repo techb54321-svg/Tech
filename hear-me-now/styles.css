@@ -28,10 +28,13 @@ em { font-style: italic; color: var(--a1); }
 /* portraits */
 .face { display: inline-block; width: 64px; height: 64px; border-radius: 50%; flex: none; overflow: hidden; line-height: 0; }
 .face svg { width: 100%; height: 100%; display: block; }
+.face.photo { position: relative; }
+.face.photo b { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px; line-height: 1; }
+.face.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .face.sm { width: 48px; height: 48px; } .face.md { width: 92px; height: 92px; } .face.lg { width: 128px; height: 128px; } .face.xl { width: 156px; height: 156px; }
-.face .eyes { transform-origin: 50px 47px; animation: blink 4.6s infinite; }
+.face .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
 @keyframes blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
-.face .talk { opacity: 0; transform-origin: 50px 58px; }
+.face .talk { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .face.talking .smile { opacity: 0; }
 .face.talking .talk { opacity: 1; animation: chat .34s ease-in-out infinite alternate; }
 @keyframes chat { from { transform: scale(.7, .25); } to { transform: scale(1.05, 1.1); } }
@@ -224,3 +227,75 @@ div.opt { cursor: default; }
 .item .res { margin-top: 6px; font-size: 13px; color: var(--muted); } .item .res .score { margin-left: 0; }
 .play.on { background: var(--grad); color: #1a0d09; }
 p.think { color: var(--muted); }
+
+/* ---------- 2026-12 additions ---------- */
+/* The call screen: a big portrait that "speaks", like a real phone call */
+.live.stage { display: flex; flex-direction: column; align-items: center; gap: 0; padding: calc(10px + env(safe-area-inset-top)) 16px 6px; border-bottom: 1px solid var(--line);
+  background: radial-gradient(80% 90% at 50% 40%, rgba(240, 67, 127, .18), transparent 70%); transition: background .4s; }
+.stage[data-s="listen"] { background: radial-gradient(80% 90% at 50% 40%, rgba(53, 200, 135, .2), transparent 70%); }
+.stagetop { display: flex; align-items: center; width: 100%; gap: 10px; }
+.onair { display: inline-flex; align-items: center; gap: 7px; } .onair i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: blinkdot 1.4s infinite; }
+@keyframes blinkdot { 50% { opacity: .3; } }
+.stagetop .tm { font: 500 15px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); } .stagetop .tm.over { color: var(--a1); }
+.stagetop .where { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+.ava { position: relative; display: grid; place-items: center; margin: 6px 0 8px; }
+.ava .face { position: relative; z-index: 1; box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px rgba(255, 138, 61, .55); transition: transform .3s, box-shadow .3s; }
+.stage .face.lg { width: 112px; height: 112px; }
+.ava .wave { position: absolute; width: 112px; height: 112px; border-radius: 50%; border: 2px solid rgba(255, 138, 61, .55); opacity: 0; }
+.stage[data-s="talk"] .wave { animation: pulse 1.8s ease-out infinite; } .stage[data-s="talk"] .w2 { animation-delay: .6s; } .stage[data-s="talk"] .w3 { animation-delay: 1.2s; }
+.stage[data-s="talk"] .face { transform: scale(1.04); box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--a1), 0 0 40px 4px rgba(255, 138, 61, .55); }
+.stage[data-s="listen"] .wave { border-color: rgba(53, 200, 135, .6); animation: pulse 1.4s ease-out infinite; } .stage[data-s="listen"] .w2 { animation-delay: .45s; } .stage[data-s="listen"] .w3 { animation-delay: .9s; }
+.stage[data-s="listen"] .face { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--good); }
+.stage[data-s="think"] .face { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(.97); opacity: .85; } }
+.stage .nm { font-size: 24px; font-weight: 600; line-height: 1.15; }
+.stage .cap { min-height: 1.45em; color: var(--muted); font-size: 14px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage[data-s="talk"] .cap { color: var(--a1); } .stage[data-s="listen"] .cap { color: var(--good); } .stage[data-s="you"] .cap { color: var(--ink); font-weight: 600; }
+.stage .steps { width: 100%; padding: 8px 0 2px; }
+.stage .hang { margin-left: 8px; }
+@media (max-height: 640px) { .stage .face.lg, .ava .wave { width: 76px; height: 76px; } .stage .nm { font-size: 19px; } }
+
+/* yes/no box */
+.scrim.sure { align-items: center; z-index: 60; padding: 20px; }
+.sheet.small { border-radius: 22px; border-bottom: 1px solid var(--line); max-width: 360px; padding: 22px 18px; text-align: center; }
+.sheet.small p { font-size: 17px; margin: 0 0 18px; }
+
+/* the week */
+.card.week { text-align: left; }
+.days { display: flex; gap: 8px; margin-top: 12px; }
+.day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.day i { width: 100%; height: 44px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.day i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); background: var(--grad); opacity: .85; }
+.day.full i { box-shadow: 0 0 14px -2px rgba(255, 138, 61, .7); }
+.day.now span { color: var(--ink); font-weight: 700; }
+.hero-t.greet { font-size: 30px; margin: 6px 0 14px; }
+
+/* missed call + voicemail */
+.card.missed { text-align: left; border-color: rgba(239, 90, 95, .55); background: linear-gradient(100deg, rgba(239, 90, 95, .14), rgba(20, 19, 29, 1) 70%); animation: rise .35s ease both; }
+.mrow { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.mrow b { display: block; } .mrow small { color: var(--muted); font-size: 13px; }
+.mi { width: 40px; height: 40px; border-radius: 50%; background: var(--bad); color: #fff; display: grid; place-items: center; flex: none; transform: rotate(135deg); } .mi .ic { width: 20px; height: 20px; }
+.mrow .x { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 24px; padding: 2px 8px; }
+.vm { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.vm .es { font-size: 16px; } .vm .en { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* call log */
+.recents .rc { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.recents .rc:first-of-type { margin-top: 8px; }
+.recents .ri { width: 22px; color: var(--good); font-weight: 700; text-align: center; } .recents .miss .ri, .recents .miss b { color: var(--bad); }
+.recents .rt { flex: 1; min-width: 0; } .recents .rt b { display: block; font-weight: 600; font-size: 15px; } .recents .rt small { color: var(--muted); font-size: 12.5px; }
+
+/* first visit */
+.welcome { text-align: center; }
+.wlangs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.wlangs .lang { width: auto; }
+.welcome .wl { text-align: left; }
+.welcome .field { text-align: center; font-size: 17px; }
+/* hint about speaking replies in the Claude app */
+.card.note { text-align: left; border-color: rgba(255, 138, 61, .45); background: linear-gradient(100deg, rgba(255, 138, 61, .12), rgba(20, 19, 29, 1) 70%); }
+.card.note .mrow { margin-bottom: 0; align-items: flex-start; }
+.card.note .mi { background: var(--a1); transform: none; }
+.card.note small { display: block; margin-top: 2px; line-height: 1.45; }
+
+/* "Voice doesn't match?" link under the caller's name on the call screen */
+.swapv { display: block; margin: 2px auto 0; font-size: 12.5px; color: var(--muted); text-decoration: underline; background: none; border: 0; }

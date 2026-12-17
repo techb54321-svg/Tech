@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the pancreas works</title>
+<meta name="claude:search" content="An illustrated, interactive explainer of the pancreas. Tap parts of an anatomical drawing to learn what each does, follow digestive enzymes from the gland into the gut, and run a blood-sugar simulator where meals, exercise and missing insulin change glucose, insulin and glucagon in real time. Like a biology textbook figure crossed with a physiology lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#170c10);--ink:light-dark(#2a1219,#f7e9ec);--mute:light-dark(#6d5359,#c4a9b0);
+--panc:#ec8a6e;--pancd:light-dark(#c9603f,#f2a088);--duo:light-dark(#e9c9a5,#6b5340);
+--band:light-dark(#3a1420,#2a0f18);--bandink:#fbeef1;
+--ins:#4c8cf0;--glu:#f3a62b;--sug:#e5487b;--line:light-dark(#ecdade,#3d2229)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(40px,6vw,72px) 0}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,.hot:focus-visible{outline:3px solid var(--sug);outline-offset:3px}
+button.on{background:var(--bandink);color:var(--band)}
+small,.note{font-size:14px;color:var(--mute)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center;padding-top:32px}
+.lede{font-size:19px}
+.two{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.two a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:600;color:#fff}
+.two a:first-child{background:var(--pancd)}.two a:last-child{background:var(--band)}
+#info{border-left:4px solid var(--panc);padding:6px 0 6px 16px;min-height:120px}
+#info h3{margin-bottom:.25em}
+#anat{width:100%;height:auto;display:block}
+.hot{cursor:pointer;outline:none}.hot:hover .shape,.hot.sel .shape{filter:brightness(1.1) drop-shadow(0 0 6px rgba(236,138,110,.8))}
+.lbl{font:600 13px Figtree,sans-serif;fill:currentColor}
+.flow{stroke-dasharray:4 10;animation:f 1.2s linear infinite}
+@keyframes f{to{stroke-dashoffset:-28}}
+
+/* exocrine */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin:28px 0;background:var(--line)}
+.steps div{background:var(--bg);padding:18px}
+.steps b{display:block;font-family:Sora,sans-serif;font-size:15px;color:var(--pancd);margin-bottom:4px}
+.enz{display:grid;gap:12px;margin-top:8px}
+.enz .row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:16px;align-items:center}
+.enz .bar{height:44px;border-radius:8px;background:var(--panc);display:flex;align-items:center;padding:0 14px;color:#2a1219;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enz .name{font-family:Sora,sans-serif;font-weight:700}
+.figs{display:flex;flex-wrap:wrap;gap:12px 48px;margin:32px 0 0}
+.figs div{font-size:15px;color:var(--mute)}.figs b{display:block;font:700 40px/1 Sora,sans-serif;color:var(--ink)}
+
+/* endocrine band */
+.band{background:var(--band);color:var(--bandink)}
+.band .note,.band small{color:#d9b9c1}
+.sim{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px;align-items:start;margin-top:24px}
+#islet{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 16px}
+.reads div{font-size:14px}.reads b{display:block;font:700 30px/1.1 Sora,sans-serif}
+#chart{width:100%;height:320px;display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#say{min-height:3.2em;font-size:17px;border-left:4px solid var(--glu);padding-left:14px}
+
+/* wrong */
+.wrong{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:24px}
+.wrong div{border-top:4px solid var(--panc);padding-top:12px}
+footer{padding:24px 0 48px;font-size:14px;color:var(--mute)}
+
+@media(max-width:860px){.hero,.sim{grid-template-columns:minmax(0,1fr)}.hero svg{order:-1}}
+@media(max-width:600px){.enz .row{grid-template-columns:minmax(0,1fr)}.enz .row{gap:4px}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div>
+    <h1>The pancreas is two organs in one</h1>
+    <p class="lede">A 15 cm gland tucked behind the stomach. Most of it makes digestive juice for the gut; scattered islands inside it make the hormones that keep your blood sugar steady.</p>
+    <div class="two"><a href="#digest">Job 1: digest food</a><a href="#sugar">Job 2: control blood sugar</a></div>
+    <div id="info" aria-live="polite"><h3>Tap a part of the drawing</h3><p>Each label opens a short note on what that part does.</p></div>
+  </div>
+
+  <svg id="anat" viewBox="0 0 620 420" role="img" aria-label="Pancreas lying across the abdomen: its head sits in the curve of the duodenum, its tail reaches the spleen, and a main duct runs its length to empty into the duodenum beside the bile duct.">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <!-- stomach ghost -->
+    <path d="M250 30 C330 10 470 20 520 70 C560 110 520 150 450 140 C380 132 330 150 290 120 C260 98 230 60 250 30Z" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2" stroke-dasharray="5 6"/>
+    <text x="390" y="62" class="lbl" fill-opacity=".55" style="opacity:.55">stomach (in front)</text>
+    <!-- spleen -->
+    <g class="hot" tabindex="0" data-k="spleen"><ellipse class="shape" cx="570" cy="150" rx="32" ry="52" fill="#9a3b4f"/><text x="570" y="225" text-anchor="middle" class="lbl">spleen</text></g>
+    <!-- duodenum -->
+    <g class="hot" tabindex="0" data-k="duo">
+      <path class="shape" d="M250 120 C170 112 128 160 128 230 C128 305 165 352 235 352 C290 352 320 345 345 335" fill="none" stroke="var(--duo)" stroke-width="34" stroke-linecap="round"/>
+      <text x="60" y="300" class="lbl">duodenum</text><text x="60" y="316" class="lbl" style="opacity:.6">(first part of gut)</text>
+    </g>
+    <!-- pancreas -->
+    <g class="hot" tabindex="0" data-k="head"><path class="shape" d="M160 200 C150 255 168 312 228 318 C262 320 285 296 300 268 L300 190 C270 188 240 176 222 168 C195 158 166 172 160 200Z" fill="var(--panc)"/></g>
+    <g class="hot" tabindex="0" data-k="body"><path class="shape" d="M300 190 C340 192 380 186 420 170 L432 228 C390 240 340 252 300 268Z" fill="var(--panc)"/></g>
+    <g class="hot" tabindex="0" data-k="tail"><path class="shape" d="M420 170 C465 152 505 130 530 128 C552 128 556 152 540 170 C512 196 472 214 432 228Z" fill="var(--panc)"/></g>
+    <!-- lobule texture -->
+    <g fill="none" stroke="#2a1219" stroke-opacity=".12" stroke-width="1.5">
+      <path d="M190 220c10-8 22-6 28 4M200 280c12-6 26-2 30 8M330 220c10-8 24-6 30 4M460 180c10-8 22-6 28 4M380 210c8-6 20-4 24 4"/>
+    </g>
+    <!-- bile duct -->
+    <g class="hot" tabindex="0" data-k="bile">
+      <path class="shape" d="M232 20 C230 100 205 190 160 262" fill="none" stroke="#b49a2c" stroke-width="7" stroke-linecap="round"/>
+      <text x="240" y="36" class="lbl">bile duct (from liver)</text>
+    </g>
+    <!-- main duct -->
+    <g class="hot" tabindex="0" data-k="duct">
+      <path class="shape" d="M528 150 C480 172 420 196 360 214 C300 232 240 240 200 252 C182 257 168 262 156 266" fill="none" stroke="#fff6f2" stroke-width="7" stroke-linecap="round"/>
+      <path class="flow" d="M528 150 C480 172 420 196 360 214 C300 232 240 240 200 252 C182 257 168 262 156 266" fill="none" stroke="var(--pancd)" stroke-width="4" stroke-linecap="round"/>
+      <text x="330" y="318" class="lbl">main pancreatic duct</text>
+      <path d="M380 304 L368 226" stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)"/>
+    </g>
+    <!-- ampulla -->
+    <g class="hot" tabindex="0" data-k="amp"><circle class="shape" cx="152" cy="266" r="10" fill="var(--sug)"/><text x="40" y="250" class="lbl">ampulla</text></g>
+    <!-- islets -->
+    <g class="hot" tabindex="0" data-k="islets">
+      <g class="shape" fill="var(--ins)" stroke="#fff" stroke-width="1.5">
+        <circle cx="215" cy="208" r="5"/><circle cx="262" cy="290" r="5"/><circle cx="330" cy="246" r="5"/><circle cx="398" cy="194" r="5"/><circle cx="455" cy="200" r="6"/><circle cx="482" cy="170" r="6"/><circle cx="510" cy="152" r="6"/><circle cx="470" cy="214" r="5"/>
+      </g>
+      <text x="470" y="260" class="lbl">islets of Langerhans</text>
+      <path d="M500 246 L482 222" stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)"/>
+    </g>
+        <text x="245" y="290" text-anchor="middle" class="lbl" style="pointer-events:none">head</text>
+    <text x="365" y="236" text-anchor="middle" class="lbl" style="pointer-events:none">body</text>
+    <text x="492" y="190" text-anchor="middle" class="lbl" style="pointer-events:none">tail</text>
+  </svg>
+</header>
+
+<section id="digest">
+  <div class="wrap">
+    <h2>Job 1: it makes about 1.5 litres of digestive juice a day</h2>
+    <p>About 98% of the gland is <strong>acinar tissue</strong>, grape-like clusters of cells that make enzymes. Their juice drains through tiny ducts into the main duct, then out through the ampulla into the duodenum, right where food leaves the stomach.</p>
+    <div class="steps">
+      <div><b>1 · Food arrives</b>Acidic, half-digested food squirts from the stomach into the duodenum.</div>
+      <div><b>2 · The gut signals</b>The duodenal lining releases <em>secretin</em> (in response to acid) and <em>CCK</em> (in response to fat and protein) into the blood.</div>
+      <div><b>3 · The pancreas answers</b>Secretin makes duct cells pour out bicarbonate; CCK makes acinar cells release enzymes.</div>
+      <div><b>4 · Digestion happens in the gut</b>Bicarbonate neutralises stomach acid so the enzymes can work, and food is broken into absorbable pieces.</div>
+    </div>
+    <h3>What is in the juice</h3>
+    <div class="enz" id="enz"></div>
+    <p class="note" style="margin-top:16px">Why it doesn't digest itself: protein-cutting enzymes leave the pancreas as inactive precursors (trypsinogen) and are switched on only in the duodenum, by an enzyme called enteropeptidase.</p>
+    <div class="figs">
+      <div><b>~1.5 L</b>pancreatic juice per day</div>
+      <div><b>pH ~8</b>alkaline, to cancel stomach acid</div>
+      <div><b>~98%</b>of the gland is enzyme-making tissue</div>
+    </div>
+  </div>
+</section>
+
+<section id="sugar" class="band">
+  <div class="wrap">
+    <h2>Job 2: islets keep blood sugar near 70–140 mg/dL</h2>
+    <p>About a million tiny islets, only 1–2% of the gland, sit in a dense web of capillaries and sense blood glucose directly. <strong style="color:var(--ins)">Beta cells</strong> release <strong>insulin</strong> when sugar rises, telling muscle, fat and liver to take it in. <strong style="color:var(--glu)">Alpha cells</strong> release <strong>glucagon</strong> when sugar falls, telling the liver to release its stored glucose. The two push against each other like a thermostat.</p>
+    <div class="sim">
+      <div>
+        <svg id="islet" viewBox="0 0 300 300" role="img" aria-label="One islet: blue beta cells in the centre brighten as insulin output rises; amber alpha cells around the edge brighten as glucagon output rises.">
+          <circle cx="150" cy="150" r="138" fill="none" stroke="#e5487b" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 8"/>
+          <g id="cells"></g>
+          <text x="150" y="292" text-anchor="middle" class="lbl" fill="#fbeef1">capillary web around one islet</text>
+        </svg>
+        <p class="note" style="text-align:center;margin:8px auto 0">Blue: beta cells (insulin). Amber: alpha cells (glucagon). Brighter means releasing more.</p>
+      </div>
+      <div>
+        <div class="reads">
+          <div>Blood glucose<b id="rG" style="color:var(--sug)">90</b>mg/dL</div>
+          <div>Insulin output<b id="rI" style="color:var(--ins)">low</b></div>
+          <div>Glucagon output<b id="rN" style="color:var(--glu)">low</b></div>
+        </div>
+        <svg id="chart" role="img" aria-label="Live chart of blood glucose with insulin and glucagon output beneath it, over the last six hours."></svg>
+        <div class="ctrl">
+          <button id="meal">Eat a meal</button>
+          <button id="run">Go for a run</button>
+          <button id="t1" aria-pressed="false">Type 1: no beta cells</button>
+          <button id="inj" hidden>Inject insulin</button>
+          <button id="fast" aria-pressed="false">Speed ×4</button>
+          <button id="reset">Reset</button>
+        </div>
+        <p id="say" aria-live="polite">Fasting and calm: a trickle of insulin and glucagon holds glucose steady.</p>
+        <small>A simplified teaching model, not a clinical one: shapes are realistic, exact numbers are not.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>When either job fails</h2>
+    <div class="wrong" id="wrong"></div>
+  </div>
+</section>
+
+<footer class="wrap">An educational overview, not medical advice.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+
+/* ---------- anatomy notes ---------- */
+const notes={
+ head:['Head','The widest part, cradled in the C-shaped curve of the duodenum. The bile duct passes through it to meet the main pancreatic duct.'],
+ body:['Body','The middle stretch, lying across the spine behind the stomach, next to major blood vessels that feed the gland.'],
+ tail:['Tail','The narrow end reaching toward the spleen. Islets are most concentrated here.'],
+ duct:['Main pancreatic duct','Runs the full length of the gland, collecting enzyme-rich juice from thousands of small ducts and carrying it toward the duodenum.'],
+ bile:['Bile duct','Brings bile from the liver and gallbladder. It joins the pancreatic duct, so bile (which breaks fat into droplets) and enzymes enter the gut together.'],
+ amp:['Ampulla of Vater','The shared exit into the duodenum, guarded by a ring of muscle (the sphincter of Oddi) that opens when food arrives. A gallstone stuck here can back juice up into the pancreas.'],
+ duo:['Duodenum','The first 25 cm of the small intestine. It receives food from the stomach, sends hormone signals to the pancreas, and is where pancreatic enzymes do their work.'],
+ islets:['Islets of Langerhans','Clusters of hormone-making cells scattered through the gland. They release insulin and glucagon straight into the blood rather than into the duct. Shown enlarged here; real ones are about 0.1 mm across.'],
+ spleen:['Spleen','Not part of the pancreas, but a neighbour: the tail touches it, and they share blood vessels.']
+};
+const hots=[...document.querySelectorAll('.hot')];
+const pick=g=>{hots.forEach(h=>h.classList.toggle('sel',h===g));const[n,t]=notes[g.dataset.k];$('info').innerHTML=`<h3>${n}</h3><p>${t}</p>`};
+hots.forEach(g=>{g.addEventListener('click',()=>pick(g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g)}})});
+
+/* ---------- enzymes ---------- */
+const enz=[
+ ['Proteases','Proteins → amino acids',92,'trypsin, chymotrypsin'],
+ ['Amylase','Starch → sugars',70,''],
+ ['Lipase','Fats → fatty acids + glycerol',82,'needs bile to reach the fat'],
+ ['Nucleases','DNA, RNA → nucleotides',40,''],
+ ['Bicarbonate','Neutralises stomach acid',100,'from duct cells, not an enzyme']
+];
+$('enz').innerHTML=enz.map(([n,w,p,x])=>`<div class="row"><div><div class="name">${n}</div>${x?`<small>${x}</small>`:''}</div><div class="bar" style="width:${p}%">${w}</div></div>`).join('');
+
+/* ---------- when it fails ---------- */
+const wrong=[
+ ['Type 1 diabetes','The immune system destroys beta cells, so no insulin is made. Glucose climbs and cells starve amid plenty. Treated with insulin injections or a pump. Try it in the simulator above.'],
+ ['Type 2 diabetes','Body tissues respond weakly to insulin, so beta cells must work harder and may gradually fail. Managed with activity, diet, medicines and sometimes insulin.'],
+ ['Pancreatitis','Enzymes switch on inside the pancreas and start digesting it, often after gallstones block the ampulla or heavy alcohol use. Causes severe upper-abdominal pain.'],
+ ['Exocrine insufficiency','Too little enzyme reaches the gut, so fat passes undigested: greasy stools, weight loss. Treated with enzyme capsules taken with meals.'],
+ ['Cystic fibrosis','Thick secretions plug the small ducts, so enzymes cannot get out and the gland scars over time.']
+];
+$('wrong').innerHTML=wrong.map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('');
+
+/* ---------- islet cells ---------- */
+const cells=[];
+{
+ let s='';const add=(x,y,r,k)=>{cells.push(k);s+=`<circle cx="${x}" cy="${y}" r="${r}" data-k="${k}"/>`};
+ for(let i=0;i<16;i++){const a=i*2.4,d=18+Math.sqrt(i)*16;add(150+Math.cos(a)*d,145+Math.sin(a)*d,15,'b')}
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2;add(150+Math.cos(a)*104,145+Math.sin(a)*104,13,'a')}
+ add(150,145,11,'d');
+ $('cells').innerHTML=s;
+}
+const bc=[...document.querySelectorAll('#cells [data-k=b]')],ac=[...document.querySelectorAll('#cells [data-k=a]')];
+document.querySelector('#cells [data-k=d]').setAttribute('fill','#c9a3d9');
+
+/* ---------- model (1 step = 1 simulated minute) ---------- */
+let S,hist,ex,last='';
+const reset=()=>{S={G:89,I:4.5,N:50,gut:0,run:0,inj:0,t1:false,t:0};hist=[];for(let i=0;i<360;i++)step();};
+function step(){
+ const absorb=S.gut*0.035;S.gut-=absorb;
+ const It=S.t1?0.3:Math.max(0,S.G-80)*0.5;S.I+=(It-S.I)*0.15;
+ let Nt=Math.min(200,Math.max(15,50+(90-S.G)*2.5));if(S.t1)Nt=Math.max(Nt,60);S.N+=(Nt-S.N)*0.15;
+ S.inj*=0.985;const Ieff=S.I+S.inj;
+ const liver=Math.max(0.05,0.6+(S.N-50)*0.03-S.inj*0.02);
+ const use=0.4*Math.min(1,S.G/70)+Ieff*0.05*(S.G/100)+(S.run>0?1.5:0);
+ if(S.run>0)S.run--;
+ S.G=Math.min(450,Math.max(35,S.G+absorb*2.5+liver-use));
+ S.t++;hist.push([S.G,S.I+S.inj,S.N,S.inj>2]);if(hist.length>360)hist.shift();
+}
+reset();
+
+/* ---------- drawing ---------- */
+const svg=$('chart');
+const lvl=(v,lo,hi)=>v<lo?'low':v<hi?'medium':'high';
+function draw(){
+ const W=svg.clientWidth||600,H=320,top=10,gh=190,hy=gh+40,hh=H-hy-10,R=W-86;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const x=i=>8+i/359*(R-8),y=g=>top+gh-(Math.min(g,300)-40)/260*gh;
+ const yh=(v,m)=>hy+hh-Math.min(v/m,1)*hh;
+ const line=(f)=>hist.map((h,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+f(h).toFixed(1)).join('');
+ const last=hist[hist.length-1];
+ let s=`<rect x="8" y="${y(140)}" width="${R-8}" height="${y(70)-y(140)}" fill="#fff" fill-opacity=".07"/>`;
+ s+=`<text x="${R+8}" y="${y(140)+4}" class="lbl" fill="#d9b9c1" style="font-size:12px">140</text><text x="${R+8}" y="${y(70)+4}" class="lbl" fill="#d9b9c1" style="font-size:12px">70</text>`;
+ s+=`<text x="14" y="${y(140)+16}" class="lbl" fill="#d9b9c1" style="font-size:12px">healthy range</text>`;
+ s+=`<path d="${line(h=>y(h[0]))}" fill="none" stroke="var(--sug)" stroke-width="3" stroke-linejoin="round"/>`;
+ s+=`<text x="${R+8}" y="${Math.min(Math.max(y(last[0])+5,24),gh)}" class="lbl" fill="#fbeef1" style="font-weight:700">glucose</text>`;
+ s+=`<line x1="8" x2="${R}" y1="${hy+hh}" y2="${hy+hh}" stroke="#fbeef1" stroke-opacity=".25"/>`;
+ s+=`<path d="${line(h=>yh(h[1],60))}" fill="none" stroke="var(--ins)" stroke-width="2.5"/>`;
+ s+=`<path d="${line(h=>yh(h[2],160))}" fill="none" stroke="var(--glu)" stroke-width="2.5"/>`;
+ const li=yh(last[1],60),ln=yh(last[2],160),gap=Math.abs(li-ln)<14?(li<ln?-7:7):0;
+ s+=`<text x="${R+8}" y="${li+4+gap}" class="lbl" fill="var(--ins)">insulin</text><text x="${R+8}" y="${ln+4-gap}" class="lbl" fill="var(--glu)">glucagon</text>`;
+ s+=`<text x="8" y="${H-0}" class="lbl" fill="#d9b9c1" style="font-size:12px">6 hours ago</text><text x="${R}" y="${H}" text-anchor="end" class="lbl" fill="#d9b9c1" style="font-size:12px">now</text>`;
+ svg.innerHTML=s;
+ $('rG').textContent=Math.round(S.G)+(S.G>=300?'+':'');
+ $('rI').textContent=S.t1&&S.inj<2?'none':lvl(S.I+S.inj,8,25);
+ $('rN').textContent=lvl(S.N,40,90);
+ const bi=Math.min(1,(S.I+S.inj*0)/40),ai=Math.min(1,(S.N-15)/120);
+ bc.forEach(c=>{c.setAttribute('fill',S.t1?'#4a3a40':'#4c8cf0');c.setAttribute('fill-opacity',S.t1?.5:(.25+.75*bi).toFixed(2))});
+ ac.forEach(c=>{c.setAttribute('fill','#f3a62b');c.setAttribute('fill-opacity',(.25+.75*ai).toFixed(2))});
+ narrate();
+}
+function narrate(){
+ let t;
+ if(S.t1&&S.G>180)t='No insulin: cells can\'t take in glucose, glucagon is unchecked and the liver keeps pouring sugar out. Glucose keeps rising.'+(S.inj<2?' Try injecting insulin.':'');
+ else if(S.inj>2)t='Injected insulin is doing the beta cells\' job, pulling glucose into muscle and fat.';
+ else if(S.gut>3&&S.G>110)t='Sugar from the meal is entering the blood. Beta cells release insulin, glucagon shuts off, and tissues soak up the glucose.';
+ else if(S.run>0&&S.G<85)t='Working muscles burn glucose. Insulin falls, alpha cells release glucagon, and the liver releases stored glucose to make up the difference.';
+ else if(S.run>0)t='Running: muscles are pulling glucose from the blood.';
+ else if(S.G>110)t='Glucose is coming back down as insulin does its work.';
+ else t='Steady state: a trickle of insulin and glucagon holds glucose near 90 mg/dL.';
+ if(t!==last){$('say').textContent=t;last=t}
+}
+new ResizeObserver(draw).observe(svg);
+
+let speed=1;
+const tick=setInterval(()=>{for(let i=0;i<speed;i++)step();draw()},70);
+
+$('meal').onclick=()=>{S.gut+=60};
+$('run').onclick=()=>{S.run=50};
+$('t1').onclick=e=>{S.t1=!S.t1;e.currentTarget.classList.toggle('on',S.t1);e.currentTarget.setAttribute('aria-pressed',S.t1);$('inj').hidden=!S.t1};
+$('inj').onclick=()=>{S.inj+=35};
+$('fast').onclick=e=>{speed=speed===1?4:1;e.currentTarget.classList.toggle('on',speed>1);e.currentTarget.setAttribute('aria-pressed',speed>1)};
+$('reset').onclick=()=>{reset();speed=1;['t1','fast'].forEach(i=>{$(i).classList.remove('on');$(i).setAttribute('aria-pressed','false')});$('inj').hidden=true;draw()};
+}
+</script>
+</body>
+</html>

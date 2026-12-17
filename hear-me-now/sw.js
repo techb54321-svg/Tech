@@ -1,5 +1,5 @@
 /* Offline support: serve from cache, refresh the cache in the background. */
-const CACHE = 'hearmenow-v12';
+const CACHE = 'hearmenow-v13';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'claude-brain.js', 'data.js', 'config.js', 'icon.svg', 'manifest.webmanifest',
   'callers/arjun.jpg', 'callers/elsa.jpg', 'callers/giulia.jpg', 'callers/haruto.jpg', 'callers/hugo.jpg', 'callers/ines.jpg', 'callers/layla.jpg', 'callers/lea.jpg', 'callers/lena.jpg', 'callers/lukas.jpg', 'callers/marco.jpg', 'callers/mateo.jpg', 'callers/omar.jpg', 'callers/oscar.jpg', 'callers/priya.jpg', 'callers/rafael.jpg', 'callers/sofia.jpg', 'callers/yuki.jpg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

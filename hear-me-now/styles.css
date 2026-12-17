@@ -299,3 +299,12 @@ p.think { color: var(--muted); }
 
 /* "Voice doesn't match?" link under the caller's name on the call screen */
 .swapv { display: block; margin: 2px auto 0; font-size: 12.5px; color: var(--muted); text-decoration: underline; background: none; border: 0; }
+
+/* Recap: the whole conversation, both sides, so you can read it back as a chat. */
+.chat { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.chat .cl { position: relative; max-width: 88%; padding: 10px 52px 10px 14px; border-radius: 18px; background: var(--card2); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 6px; }
+.chat .cl.me { align-self: flex-end; background: var(--card); border-color: rgba(255, 138, 61, .45); border-bottom-left-radius: 18px; border-bottom-right-radius: 6px; }
+.chat .who { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+.chat .cl.me .who { color: var(--a1); }
+.chat .es { font-weight: 600; font-size: 16.5px; } .chat .en { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.chat .play { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; }

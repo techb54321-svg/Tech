@@ -3,6 +3,7 @@
  * POST /chat    the character's next line in a practice call (REPLY_SCHEMA)
  * POST /lesson  six key phrases for a lesson (LESSON_SCHEMA)
  * POST /word    what one word means in its sentence (WORD_SCHEMA)
+ * POST /break   a line split into words with meanings, for "Break it down" (BREAK_SCHEMA)
  * POST /coach   feedback on a finished call (COACH_SCHEMA)
  * GET  /speak   a line spoken by a studio voice (audio, via ElevenLabs)
  * POST /hear    what the learner said, from a short recording (via ElevenLabs)
@@ -53,6 +54,24 @@ const WORD_SCHEMA = {
     meaning: { type: "string", description: "The word's English meaning in this sentence, at most six words." },
     base: { type: "string", description: "Dictionary form in the target language's script; the word itself if it already is one." },
     note: { type: "string", description: "One short, plain-English tip a beginner would want (for example the tense or gender), or an empty string." },
+  },
+};
+
+const BREAK_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["parts"],
+  properties: {
+    parts: {
+      type: "array", description: "The sentence's words in order, at most ten.",
+      items: {
+        type: "object", additionalProperties: false, required: ["text", "meaning", "romanization", "syllables"],
+        properties: {
+          text: { type: "string", description: "The word exactly as written in the sentence, without punctuation." },
+          meaning: { type: "string", description: "Its English meaning in this sentence, one to four words." },
+          romanization: { type: "string", description: "Romanization when the language is not written in Latin letters; otherwise an empty string." },
+          syllables: { type: "string", description: "For a word of three or more syllables, the word split into spoken syllables with hyphens (in romanization for non-Latin scripts); otherwise an empty string." },
+        },
+      },
+    },
   },
 };
 
@@ -173,6 +192,17 @@ async function word(client, body) {
     [{ role: "user", content: `Word: ${w}\nSentence: ${sentence || w}` }], WORD_SCHEMA);
 }
 
+export const BREAK_RULES = (language) => `You help a beginner learning ${language} say a sentence one word at a time. Split the sentence into its words, in order, spelled exactly as in the sentence, leaving out punctuation. Keep together pieces that are said as one: a short particle with its word in Japanese, an elided article with its word in French or Italian (l'ami), a Hindi postposition with its noun only when they are written together. Give at most ten parts; if the sentence has more words, join the smallest ones with their neighbours. For each part give its plain English meaning in this sentence (one to four words). ${ROMAN} Only for a word of three or more syllables, split it into spoken syllables with hyphens (use the romanization for non-Latin scripts); otherwise leave syllables empty.`;
+
+async function breakLine(client, body) {
+  const language = clip(body.language, 30), text = clip(body.text, 300), en = clip(body.en, 300);
+  if (!language || !text) return undefined;
+  const v = await askJson(client, BREAK_RULES(language),
+    [{ role: "user", content: `Sentence: ${text}${en ? `\nIt means: ${en}` : ""}` }], BREAK_SCHEMA);
+  if (v) v.parts = (v.parts || []).filter((x) => x && clip(x.text, 60)).slice(0, 10);
+  return v && v.parts.length ? v : null;
+}
+
 async function coach(client, body) {
   const language = clip(body.language, 30);
   const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY)
@@ -277,7 +307,7 @@ export default {
       if (overLimit("hear " + ip, max * 2)) return json({ error: "slow_down" }, 429, cors);
       try { return await hearClip(request, env, cors); } catch { return json({ error: "server" }, 500, cors); }
     }
-    const jobs = { "/chat": null, "/lesson": lesson, "/word": word, "/coach": coach };
+    const jobs = { "/chat": null, "/lesson": lesson, "/word": word, "/break": breakLine, "/coach": coach };
     if (!Object.hasOwn(jobs, url.pathname) || request.method !== "POST") return json({ error: "not_found" }, 404, cors);
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "origin_not_allowed" }, 403, cors);
     if (!env.ANTHROPIC_API_KEY) return json({ error: "not_configured" }, 503, cors);

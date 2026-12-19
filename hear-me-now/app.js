@@ -62,7 +62,7 @@
 
   /* ---------- state ---------- */
   const fresh = () => ({ name: '', lang: 'es', xp: 0, streak: { n: 0, last: '', best: 0 }, day: { d: '', n: 0 }, goal: 10,
-    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, studio: {}, lessons: {}, memo: {}, words: {}, heard: {}, days: {}, log: [], callAt: null, missed: null, welcomed: false, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
+    done: {}, recaps: {}, deck: {}, next: 0, remind: false, who: {}, voice: {}, studio: {}, lessons: {}, memo: {}, words: {}, brk: {}, heard: {}, days: {}, log: [], callAt: null, missed: null, welcomed: false, settings: { help: 'full', pace: 0.8, live: true, rec: true, open: false } });
   let S = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -378,6 +378,16 @@
     ar: ['عفواً، لم أفهم. مرة أخرى؟', 'Afwan, lam afham. Marra ukhra?'], sv: ['Förlåt, jag förstod inte. En gång till?'],
     hi: g => (g === 'm' ? ['माफ़ कीजिए, मैं समझा नहीं। फिर से कहिए?', 'Maaf kijiye, main samjha nahin. Phir se kahiye?'] : ['माफ़ कीजिए, मैं समझी नहीं। फिर से कहिए?', 'Maaf kijiye, main samjhi nahin. Phir se kahiye?']),
   };
+  /* "No problem, let's go slowly", said in role when the learner asks to break a line down. */
+  const OKAY = {
+    es: ['No pasa nada, vamos poco a poco.', '', 'No problem, let’s go bit by bit.'], fr: ['Pas de souci, on y va doucement.', '', 'No worries, let’s take it slowly.'],
+    it: ['Nessun problema, andiamo piano.', '', 'No problem, let’s go slowly.'], de: ['Kein Problem, wir machen es langsam.', '', 'No problem, let’s take it slowly.'],
+    pt: ['Sem problema, vamos devagar.', '', 'No problem, let’s go slowly.'], sv: ['Inga problem, vi tar det långsamt.', '', 'No problem, let’s take it slowly.'],
+    ja: ['大丈夫、ゆっくり行きましょう。', 'Daijōbu, yukkuri ikimashō.', 'It’s fine, let’s go slowly.'],
+    ar: ['لا مشكلة، كلمة كلمة.', 'La mushkila, kalima kalima.', 'No problem, word by word.'],
+    hi: ['कोई बात नहीं, धीरे-धीरे चलते हैं।', 'Koi baat nahin, dheere-dheere chalte hain.', 'No problem, let’s go slowly.'],
+  };
+  const okay = L => { const x = OKAY[L.code] || OKAY.es; return { t: x[0], rom: x[1], en: x[2] }; };
   const sorry = L => { const x = typeof SORRY[L.code] === 'function' ? SORRY[L.code](L.who.g) : SORRY[L.code]; return { t: x[0], rom: x[1] || '', en: 'Sorry, I didn’t catch that. Once more?' }; };
 
   const clean = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}\p{M} ]/gu, ' ');
@@ -536,6 +546,27 @@
       if (v && v.meaning) { info = S.words[k] = { meaning: v.meaning, base: v.base || wd, note: v.note || '' }; save(); } else failed = true;
       draw();
     }
+  }
+  /* Break a line into its words, each with its meaning, for practising one word at a time.
+   * Asks the conversation server once per line and keeps the answer; without it, splits the words itself. */
+  function plainParts(t, L) {
+    let ws;
+    try { ws = Array.from(new Intl.Segmenter(L.code, { granularity: 'word' }).segment(t)).filter(x => x.isWordLike).map(x => x.segment); }
+    catch (e) { ws = t.split(/\s+/).map(x => x.replace(/[^\p{L}\p{N}\p{M}'’-]/gu, '')).filter(Boolean); }
+    return ws.slice(0, 12).map(wd => { const k = S.words[L.code + '|' + wd.toLowerCase()]; return { t: wd, en: k ? k.meaning : '', rom: '', syl: '' }; });
+  }
+  async function breakParts(p, L) {
+    const key = L.code + '|' + p.t;
+    if (S.brk[key]) return S.brk[key];
+    const v = brainOn() ? await post('/break', { language: L.name, text: p.t, en: p.en || '' }, 20000) : null;
+    const whole = L.code === 'ja' ? p.t : clean(p.t);
+    const ok = ((v && v.parts) || []).map(x => ({ t: String(x.text || '').trim(), en: String(x.meaning || '').trim(), rom: String(x.romanization || '').trim(), syl: String(x.syllables || '').trim() }))
+      .filter(x => x.t && whole.includes(L.code === 'ja' ? x.t : clean(x.t).trim()));
+    if (!ok.length || ok.length < (v && v.parts ? v.parts.length : 1) / 2) return plainParts(p.t, L); // not kept, so it is asked again next time
+    ok.forEach(x => { const k = L.code + '|' + x.t.toLowerCase(); if (!S.words[k] && x.en) S.words[k] = { meaning: x.en, base: x.t, note: '' }; });
+    const keys = Object.keys(S.brk); if (keys.length > 150) keys.slice(0, keys.length - 150).forEach(k => delete S.brk[k]);
+    S.brk[key] = ok; save();
+    return ok;
   }
   const romLine = p => (p.rom ? `<span class="rom">${esc(p.rom)}</span>` : '');
   const dirOf = L => (L.rtl ? ' dir="rtl"' : '');
@@ -869,6 +900,75 @@
       portrait.classList.remove('talking'); mood('you', 'Your turn');
     };
 
+    /* Break it down: the line as word chips with meanings, practised one word at a time, then whole.
+     * Takes over the tray and hands it back as it was. srcs: [{ label, p }], start: which one first. */
+    const breakDown = (srcs, start, back) => {
+      const prevClick = tray.onclick, prevSubmit = tray.onsubmit;
+      let src = start, parts = null, i = 0, whole = false, listening = false, msg = '', ask = 0, open = true;
+      const cur = () => srcs[src].p;
+      const draw = () => {
+        if (!open || !alive()) return;
+        const p = cur(), w0 = parts && parts[i];
+        tray.innerHTML = `<div class="lbl"><span>🧩 Break it down</span><button class="link" data-b="close">Back to the call</button></div>
+          ${srcs.length > 1 ? `<div class="bsrc">${srcs.map((x, k) => `<button class="${k === src ? 'on' : ''}" data-b="src" data-i="${k}">${esc(x.label)}</button>`).join('')}</div>` : ''}
+          ${!parts ? '<div class="heard"><span class="think">Splitting it into words</span></div>' : `
+          <div class="chips"${dirOf(L)}>${parts.map((x, k) => `<button class="wchip ${!whole && k === i ? 'on' : ''} ${whole || k < i ? 'done' : ''}" data-b="w" data-i="${k}"><span class="wt">${esc(x.t)}</span>${x.rom ? `<span class="rom">${esc(x.rom)}</span>` : ''}${x.en ? `<small>${esc(x.en)}</small>` : ''}</button>`).join('')}</div>
+          <div class="bstep">${whole ? `<div class="bn">Now the whole line</div><div class="bw"${dirOf(L)}>${esc(p.t)}</div>${romLine(p)}<small>${esc(p.en || '')}</small>`
+            : `<div class="bn">Word ${i + 1} of ${parts.length}</div><div class="bw"${dirOf(L)}>${esc(w0.t)}</div>${w0.syl ? `<div class="syl">${esc(w0.syl)}</div>` : w0.rom ? `<div class="syl">${esc(w0.rom)}</div>` : ''}${w0.en ? `<small>${esc(w0.en)}</small>` : ''}`}</div>
+          <div class="heard">${listening ? 'Listening…' : msg || (canHear ? 'Listen, then tap the mic and say it.' : 'Listen, say it out loud, then tap Next.')}</div>
+          <div class="ctl"><button class="rnd" data-b="hear" aria-label="Hear it">${I.play}<em>Hear</em></button><button class="rnd" data-b="slow" aria-label="Hear it slowly">🐢<em>Slower</em></button>
+            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-b="mic" aria-label="Say it">${I.mic}<em>Speak</em></button>` : ''}
+            ${whole ? '<button class="rnd" data-b="again" aria-label="Go through the words again">↺<em>Start over</em></button>' : '<button class="rnd nx" data-b="next" aria-label="Next word">→<em>Next</em></button>'}</div>
+          ${whole ? '<button class="btn sm wide" data-b="close">Back to the call</button>' : ''}`}`;
+      };
+      const say = (slow = true) => { if (!parts) return; return theySay(whole ? cur() : parts[i], slow); };
+      const goTo = k => { hush(); stopListening(); whole = k >= parts.length; i = Math.min(k, parts.length - 1); msg = ''; draw(); return say(true); };
+      const load = async () => {
+        const me = ++ask; parts = null; i = 0; whole = false; msg = ''; draw();
+        const got = await breakParts(cur(), L);
+        if (me !== ask || !open || !alive()) return;
+        parts = got.length ? got : [{ t: cur().t, en: cur().en || '', rom: cur().rom || '', syl: '' }];
+        draw(); say(true);
+      };
+      const close = () => { if (!open) return; open = false; ask++; hush(); stopListening(); tray.onclick = prevClick; tray.onsubmit = prevSubmit; back(); };
+      tray.onsubmit = e => e.preventDefault();
+      tray.onclick = async e => {
+        const cb = e.target.closest('[data-clip]'); if (cb) return playClip(cb.dataset.clip);
+        const b = e.target.closest('[data-b]'); if (!b || !open) return;
+        const t = b.dataset.b;
+        if (t === 'close') return close();
+        if (t === 'src') { if (+b.dataset.i !== src) { hush(); stopListening(); src = +b.dataset.i; load(); } return; }
+        if (!parts) return;
+        if (t === 'w') return goTo(+b.dataset.i);
+        if (t === 'hear' || t === 'slow') { hush(); return say(t === 'slow'); }
+        if (t === 'next') return goTo(i + 1);
+        if (t === 'again') return goTo(0);
+        if (t === 'mic') {
+          if (listening) return stopListening();
+          hush(); listening = true; msg = ''; draw();
+          const h = await hearIt(), at = whole ? -1 : i, target = whole ? cur().t : parts[i].t;
+          listening = false;
+          if (!open || !alive()) return;
+          if (h.text === '!denied') { msg = 'Microphone is blocked. Say it out loud, then tap Next.'; return draw(); }
+          const x = h.text ? similarity(h.text, target, L.code) : 0, c = tone(x);
+          msg = `<span class="score ${c}">${TONE[c]}</span> ` + (c === 'g' ? 'Nice!' : c === 'y' ? 'Close. Once more, or move on.' : h.text ? `I heard “${esc(h.text.split('|')[0].trim())}”. Listen and try again.` : 'I didn’t catch that. Try again, a little closer to the phone.')
+            + (h.clip ? ` <span class="clip" data-clip="${h.clip}" role="button">▶ You</span>` : '');
+          draw();
+          if (c === 'g' && !whole) { await wait(900); if (open && alive() && !whole && i === at) goTo(i + 1); }
+        }
+      };
+      // The caller stays in role, then starts on the first word.
+      bubble('them', okay(L));
+      draw();
+      theySay(okay(L)).then(() => { if (open && alive()) load(); });
+    };
+    /* Which lines can be broken down: the caller's line, and any reply already showing. */
+    const breakSrcs = (line, opts, mineFirst) => {
+      const mine = opts.filter(o => o.t && o.shown !== false).map((o, k, all) => ({ label: all.length > 1 ? `Reply ${k + 1}` : 'Your reply', p: o }));
+      const srcs = [{ label: `${w.name}’s line`, p: line }].concat(mine);
+      return { srcs, start: mineFirst && mine.length ? 1 : 0 };
+    };
+
     /* Ask for the learner's reply to one turn. */
     const reply = turn => new Promise(done => {
       const opts = turn.replies.map(r => Object.assign({ seen: false }, r));
@@ -879,10 +979,10 @@
       const draw = () => {
         tray.innerHTML = `<div class="lbl"><span>${sc.guided ? `Answer ${esc(w.name)}` : again ? `Repeat after ${esc(w.name)}` : 'Your turn'}${canHear ? ' — say it out loud' : ' — tap your reply'}</span>${mode === 'none' ? '<button class="link" data-t="hint">Need a hint?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${near && near.o === o ? near.html : esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this reply">${I.play}</button>`}</div>`; }).join('')}
-          <div class="heard">${listening ? 'Listening…' : heard ? `<span class="score r">Hard to hear</span> I heard “${esc(heard)}”. ${clip ? '<span class="clip" data-clip-t role="button">▶ You</span> ' : ''}${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply first, then say it.' : ''}</div>
-          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
-            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
-            <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
+          <div class="heard">${listening ? 'Listening…' : heard ? `<span class="score r">Hard to hear</span> I heard “${esc(heard)}”. ${clip ? '<span class="clip" data-clip-t role="button">▶ You</span> ' : ''}${near ? 'Green words were right — try the rest again.' : 'Try again, or tap a reply.'}` : mode === 'full' && !tries ? 'Tap 🔊 to hear a reply, or 🧩 to go word by word.' : ''}</div>
+          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻<em>Again</em></button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢<em>Slower</em></button><button class="rnd" data-t="break" aria-label="Break it down word by word">🧩<em>Word by word</em></button>
+            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}<em>Speak</em></button>` : ''}
+            <button class="rnd" data-t="type" aria-label="Type your reply">Aa<em>Type</em></button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A<em>English</em></button></div>
           ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
         if (typing) document.getElementById('typed').focus();
       };
@@ -915,6 +1015,7 @@
         else if (t === 'type') { typing = !typing; draw(); }
         else if (t === 'show') { const on = !log.classList.contains('all'); log.classList.toggle('all', on); log.querySelectorAll('.bub').forEach(x => x.classList.toggle('show', on)); }
         else if (t === 'again' || t === 'slow') theySay(turn.line, t === 'slow');
+        else if (t === 'break') { hush(); stopListening(); const b = breakSrcs(turn.line, opts.filter(o => mode === 'full' || o.seen), again); breakDown(b.srcs, b.start, draw); }
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; heard = ''; draw();
@@ -954,9 +1055,9 @@
         tray.innerHTML = `<div class="lbl"><span>Your turn — ${canHear ? 'say anything' : 'type anything'}</span>${mode === 'none' && opts.length ? '<button class="link" data-t="hint">Stuck?</button>' : ''}</div>
           ${mode === 'none' ? '' : opts.map((o, i) => { const hid = mode === 'meaning' && !o.seen; return `<div class="optrow"><button class="opt idea ${hid ? 'blind' : ''}" data-o="${i}"><span class="tx"${dirOf(L)}>${esc(o.t)}</span>${hid ? '' : romLine(o)}<small>${esc(o.en)}${hid ? ' · tap to reveal' : ''}</small></button>${hid ? '' : `<button class="play" data-h="${i}" aria-label="Hear this idea">${I.play}</button>`}</div>`; }).join('')}
           <div class="heard">${listening ? 'Listening…' : msg || (mode === 'none' || !opts.length ? '' : 'Ideas, not rules — say whatever you want.')}</div>
-          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻</button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button>
-            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}</button>` : ''}
-            <button class="rnd" data-t="type" aria-label="Type your reply">Aa</button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A</button></div>
+          <div class="ctl"><button class="rnd" data-t="again" aria-label="Hear it again">↻<em>Again</em></button><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢<em>Slower</em></button><button class="rnd" data-t="break" aria-label="Break it down word by word">🧩<em>Word by word</em></button>
+            ${canHear ? `<button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Speak your reply">${I.mic}<em>Speak</em></button>` : ''}
+            <button class="rnd" data-t="type" aria-label="Type your reply">Aa<em>Type</em></button><button class="rnd" data-t="show" aria-label="Show or hide translations">文A<em>English</em></button></div>
           ${typing ? `<form class="type"><input id="typed" placeholder="Type your reply in ${esc(L.name)}…" autocomplete="off" autocapitalize="off" maxlength="300" lang="${L.code}"${dirOf(L)}><button class="btn sm">Send</button></form>` : ''}`;
         if (typing && canHear) document.getElementById('typed').focus();
       };
@@ -976,6 +1077,7 @@
         else if (t === 'type') { typing = !typing; draw(); }
         else if (t === 'show') { const on = !log.classList.contains('all'); log.classList.toggle('all', on); log.querySelectorAll('.bub').forEach(x => x.classList.toggle('show', on)); }
         else if (t === 'again' || t === 'slow') theySay(line, t === 'slow');
+        else if (t === 'break') { hush(); stopListening(); const b = breakSrcs(line, mode === 'none' ? [] : opts.filter(o => mode === 'full' || o.seen), false); breakDown(b.srcs, b.start, draw); }
         else if (t === 'mic') {
           if (listening) return stopListening();
           hush(); listening = true; msg = ''; draw();
@@ -1003,8 +1105,8 @@
         tray.innerHTML = `<div class="lbl"><span>Let’s say that one again</span><button class="link" data-t="skip">Skip</button></div>
           <div class="optrow"><div class="opt idea"><span class="tx"${dirOf(L)}>${res && res.html ? res.html : esc(target.t)}</span>${romLine(target)}<small>${esc(target.en)}</small></div><button class="play" data-t="model" aria-label="Hear it">${I.play}</button></div>
           <div class="heard">${listening ? 'Listening…' : res ? res.msg : `Listen to ${esc(w.name)}, then tap the mic and repeat.`}</div>
-          <div class="ctl"><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢</button><button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Say it">${I.mic}</button>
-            ${res && res.clip ? `<button class="rnd" data-clip="${res.clip}" aria-label="Play back what you said">▶</button>` : '<span class="rnd ghosted"></span>'}</div>`;
+          <div class="ctl"><button class="rnd" data-t="slow" aria-label="Hear it slowly">🐢<em>Slower</em></button><button class="rnd" data-t="break" aria-label="Break it down word by word">🧩<em>Word by word</em></button><button class="mic ${listening ? 'on' : ''}" data-t="mic" aria-label="Say it">${I.mic}<em>Speak</em></button>
+            ${res && res.clip ? `<button class="rnd" data-clip="${res.clip}" aria-label="Play back what you said">▶<em>Hear me</em></button>` : '<span class="rnd ghosted"></span>'}</div>`;
       };
       tray.onsubmit = null;
       tray.onclick = async e => {
@@ -1014,6 +1116,7 @@
         const t = tb.dataset.t;
         if (t === 'skip') { hush(); return done(''); }
         if (t === 'model' || t === 'slow') return theySay(target, t === 'slow');
+        if (t === 'break') { hush(); return breakDown([{ label: 'This line', p: target }], 0, draw); }
         hush(); listening = true; draw();
         const h = await hearIt();
         listening = false;

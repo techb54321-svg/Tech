@@ -308,3 +308,26 @@ p.think { color: var(--muted); }
 .chat .cl.me .who { color: var(--a1); }
 .chat .es { font-weight: 600; font-size: 16.5px; } .chat .en { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
 .chat .play { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; }
+
+/* Break it down: a line as word chips, practised one word at a time */
+.bsrc { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; }
+.bsrc button { flex: none; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.bsrc button.on { border-color: var(--a1); color: var(--ink); background: var(--card2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; max-height: 128px; overflow-y: auto; }
+.wchip { display: flex; flex-direction: column; align-items: center; padding: 5px 10px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); line-height: 1.25; }
+.wchip .wt { font-size: 16px; } .wchip .rom { font-size: 11px; color: var(--muted); } .wchip small { font-size: 11.5px; color: var(--muted); }
+.wchip.done { border-color: rgba(53, 200, 135, .5); } .wchip.on { border-color: var(--a1); background: var(--card2); box-shadow: 0 0 0 1px var(--a1); }
+.bstep { text-align: center; padding: 4px 0 2px; }
+.bstep .bn { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.bstep .bw { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 2px 0; }
+.bstep .syl { font-size: 15px; color: var(--a1); letter-spacing: .04em; } .bstep small { display: block; color: var(--muted); font-size: 13.5px; }
+.rnd.nx { font-size: 20px; }
+@media (max-width: 400px) { .ctl { gap: 9px; } .rnd { width: 42px; height: 42px; } .mic { width: 62px; height: 62px; } }
+
+/* Short words under the round call buttons, so each one explains itself (tooltips don't work on phones). */
+.ctl { align-items: flex-start; padding-bottom: 16px; }
+.rnd, .mic { position: relative; }
+.ctl .rnd { margin-top: 11px; } .ctl .rnd.ghosted { margin-top: 11px; }
+.rnd em, .mic em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 3px; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: 0; white-space: nowrap; color: var(--muted); pointer-events: none; }
+.mic em { color: var(--ink); }
+@media (max-width: 400px) { .ctl .rnd { margin-top: 10px; } }

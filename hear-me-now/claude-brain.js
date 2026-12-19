@@ -89,6 +89,17 @@ Sentence: ${clip(body.sentence, 400) || clip(body.word, 40)}` +
       json('{"meaning": "English meaning in this sentence, at most six words", "base": "dictionary form in the target script", "note": "one short plain-English tip for a beginner, or empty"}'), { modelTier: 'quick' });
   }
 
+  async function breakLine(ask, body) {
+    const language = clip(body.language, 30), text = clip(body.text, 300), en = clip(body.en, 300);
+    const v = await ask(`You help a beginner learning ${language} say a sentence one word at a time. Split the sentence into its words, in order, spelled exactly as in the sentence, leaving out punctuation. Keep together pieces that are said as one: a short particle with its word in Japanese, an elided article with its word in French or Italian (l'ami), a Hindi postposition with its noun only when they are written together. Give at most ten parts; if the sentence has more words, join the smallest ones with their neighbours. ${ROMAN} Only for a word of three or more syllables, split it into spoken syllables with hyphens (use the romanization for non-Latin scripts); otherwise leave syllables empty.
+
+Sentence: ${text}${en ? `\nIt means: ${en}` : ''}` +
+      json('{"parts": [{"text": "the word exactly as written in the sentence", "meaning": "English meaning in this sentence, one to four words", "romanization": "romanization or empty", "syllables": "hyphenated syllables for words of three or more syllables, or empty"}]}'), { modelTier: 'quick' });
+    if (!v || !Array.isArray(v.parts)) return null;
+    v.parts = v.parts.filter(x => x && x.text).slice(0, 10);
+    return v.parts.length ? v : null;
+  }
+
   async function coach(ask, body) {
     const hist = (body.history || []).filter(m => m && clip(m.text, 400));
     if (!hist.some(m => m.role === 'user')) return null;
@@ -104,5 +115,5 @@ Give the feedback.` + json(`{"wins": [three short English sentences, each naming
     return v;
   }
 
-  window.HMN_BRAIN = { '/chat': chat, '/lesson': lesson, '/word': word, '/coach': coach };
+  window.HMN_BRAIN = { '/chat': chat, '/lesson': lesson, '/word': word, '/break': breakLine, '/coach': coach };
 })();
